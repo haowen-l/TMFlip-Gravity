@@ -450,7 +450,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -483,7 +487,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -516,7 +524,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -549,7 +561,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -582,7 +598,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -614,7 +634,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -646,7 +670,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -678,7 +706,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -710,7 +742,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -742,7 +778,11 @@
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"

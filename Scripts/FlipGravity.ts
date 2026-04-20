@@ -68,7 +68,6 @@ import {
   POPUP_DURATION,
   DEATH_DELAY,
   SPEED_UP_DURATION,
-  BLINK_INTERVAL,
   EMERGENCY_COOLDOWN,
   LIGHTNING_DURATION,
   BTN_DELETE_X,
@@ -1353,8 +1352,9 @@ export class FlipGravity extends Component {
 
   private updateTitleBlink(dt: number) {
     this.blinkTimer += dt;
-    const phase = (this.blinkTimer % (BLINK_INTERVAL * 2)) < BLINK_INTERVAL;
-    this.viewModel.TapOp = phase ? 1.0 : 0.3;
+    const wave = 0.5 + 0.5 * Math.sin(this.blinkTimer * Math.PI * 2 / 1.2);
+    const dimShape = Math.pow(wave, 6);
+    this.viewModel.TapOp = 1 - 0.7 * dimShape;
   }
 
   // ══════════════════════════════════════════════

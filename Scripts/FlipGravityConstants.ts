@@ -107,9 +107,6 @@ export const POPUP_DURATION = 0.8;    // 秒
 export const DEATH_DELAY = 1.0;       // 死亡からGameOver UIまでの遅延
 export const SPEED_UP_DURATION = 1.5; // SPEED UP! 表示時間
 
-// ══════════════════════ Blink ══════════════════════
-export const BLINK_INTERVAL = 0.5;
-
 // ══════════════════════ Emergency Delete ══════════════════════
 export const EMERGENCY_COOLDOWN = 12.0; // 秒
 export const LIGHTNING_DURATION = 0.5;  // 雷エフェクト時間
