@@ -1,0 +1,15 @@
+{
+    "id": "26584659327862980",
+    "author": "emporiumofwonders",
+    "name": "FlipGravoty_1",
+    "dependencies": [
+        {
+            "name": "meta/worlds_sdk",
+            "version": "*"
+        },
+        {
+            "name": "meta/editor_starter_kit",
+            "version": "1.13.2"
+        }
+    ]
+}
