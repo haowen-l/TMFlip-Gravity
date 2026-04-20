@@ -5,10 +5,10 @@
         "ingestionId": "1636857248181436120",
         "targetId": "2719744159"
     },
-    "organizationId": "661087583756217",
-    "organizationName": "Emporium of Wonders",
-    "organizationScope": "emporiumofwonders",
-    "worldId": "26931315229786040",
+    "organizationId": "766289019911489",
+    "organizationName": "umezy's team",
+    "organizationScope": "umezysteam",
+    "worldId": "26639297619044643",
     "collisionLayers": [
         "Player",
         "World",
