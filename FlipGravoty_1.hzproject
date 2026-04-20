@@ -43,5 +43,8 @@
         "",
         ""
     ],
+    "playerSettings": {
+        "screenOrientation": "Portrait"
+    },
     "editorVersion": "76.0.0.29.105"
 }

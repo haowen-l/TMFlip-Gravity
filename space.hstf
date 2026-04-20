@@ -432,19 +432,15 @@
             "attributes": []
         },
         {
-            "id": "69dfcd31-6ba2-4aa4-abf7-94a057d5631a",
-            "name": "New Entity",
+            "id": "a10a5e01-b001-4b01-9001-fb11a5bea001",
+            "name": "BgmMain",
             "components": [
                 {
                     "data": {
                         "class": "horizon::platform_api::TransformPlatformComponent",
                         "version": 3,
                         "data": {
-                            "localPosition": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -453,7 +449,306 @@
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
                         "version": 14,
-                        "data": {}
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "10233166262048894005",
+                                "targetId": "1366267635"
+                            },
+                            "loop": true
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e02-b002-4b02-9002-fb11a5bea002",
+            "name": "TitleBgm",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "11307433457425611087",
+                                "targetId": "1366267635"
+                            },
+                            "loop": true
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e03-b003-4b03-9003-fb11a5bea003",
+            "name": "PlayingBgm",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "16927755829984194928",
+                                "targetId": "1366267635"
+                            },
+                            "loop": true
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e04-b004-4b04-9004-fb11a5bea004",
+            "name": "ResultBgm",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "10993871088672718089",
+                                "targetId": "1366267635"
+                            },
+                            "loop": true
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e05-b005-4b05-9005-fb11a5bea005",
+            "name": "ButtonSe",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "9820695535645440464",
+                                "targetId": "1366267635"
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e06-b006-4b06-9006-fb11a5bea006",
+            "name": "CoinSe",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "6894398039465584134",
+                                "targetId": "1366267635"
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e07-b007-4b07-9007-fb11a5bea007",
+            "name": "DeathSe",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "9409902675291993353",
+                                "targetId": "1366267635"
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e08-b008-4b08-9008-fb11a5bea008",
+            "name": "DoubleFlipSe",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "8746010547666434522",
+                                "targetId": "1366267635"
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e09-b009-4b09-9009-fb11a5bea009",
+            "name": "FlipSe",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "6366080262712680542",
+                                "targetId": "1366267635"
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "a10a5e0a-b00a-4b0a-900a-fb11a5bea00a",
+            "name": "SpeedupSe",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": { "x": 0.0, "y": 0.0, "z": 0.0 }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "soundEmitterType": "NonSpatial",
+                            "soundAsset": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "14581038013226195150",
+                                "targetId": "1366267635"
+                            }
+                        }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
                 }
@@ -504,7 +799,52 @@
         },
         {
             "relationshipType": "RelationChildOf",
-            "source": "69dfcd31-6ba2-4aa4-abf7-94a057d5631a",
+            "source": "a10a5e01-b001-4b01-9001-fb11a5bea001",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e02-b002-4b02-9002-fb11a5bea002",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e03-b003-4b03-9003-fb11a5bea003",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e04-b004-4b04-9004-fb11a5bea004",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e05-b005-4b05-9005-fb11a5bea005",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e06-b006-4b06-9006-fb11a5bea006",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e07-b007-4b07-9007-fb11a5bea007",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e08-b008-4b08-9008-fb11a5bea008",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e09-b009-4b09-9009-fb11a5bea009",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "a10a5e0a-b00a-4b0a-900a-fb11a5bea00a",
             "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
         }
     ]
