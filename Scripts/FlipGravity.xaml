@@ -1,0 +1,658 @@
+<!--
+  FlipGravity.xaml - Portrait 390x844, Slot-based XAML
+  @see ".steering/20260410-mhs-port/design.md"
+  @see ".steering/20260410-canvas-390x844-ceiling-fix/design.md"
+
+  Layer order (back to front):
+    1. Background (Background.png x2, parallax scroll)
+    2. Obstacles x16 (Rectangle, Opacity toggled)
+    3. Coins x8 (Ellipse)
+    4. Player (Border + RotateTransform)
+    5. Ground frame (base.png x2, full-speed scroll)
+    6. Particles x12
+    7. Score popups x3
+    8. Lightning flash overlay
+    9. HUD (Score, SpeedUp)
+    10. Control panel (UI_base + 3 buttons + CD overlay)
+    10.5. Lives heart panel (heart_0..3 dynamic swap)
+    11. Title screen overlay
+    12. GameOver screen overlay
+
+  NoesisGUI notes:
+    - Slot elements use Opacity (0/1) to avoid Collapsed->Visible glitch
+    - Top-level screen states use Visibility with FallbackValue=Collapsed
+    - Text is ASCII only
+-->
+<Grid
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Background="Black">
+  <Viewbox Stretch="Uniform" IsHitTestVisible="False">
+    <Border Width="390" Height="844" Background="Black" ClipToBounds="True">
+    <Canvas Width="390" Height="844" IsHitTestVisible="False" ClipToBounds="True">
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 1: Background (horizontal parallax only, 0.5x speed)
+           Covers the full 390x844 canvas; ceiling/floor frames render on
+           top, so the background is seen through the corridor window and
+           behind the frame artwork (no black band at edges).
+           Tile width = 1668.3125 = 844 * 2024 / 1024 (natural width when
+           the 2024x1024 image is scaled to height 844). Kept as float to
+           preserve sub-pixel tile alignment and avoid a visible seam.
+           ImageBrush attributes are set explicitly (AlignmentX/Y, TileMode,
+           Viewport) because NoesisGUI defaults have produced a mirrored
+           second tile in this project — being explicit prevents that.
+           Vertical parallax was intentionally omitted (caused motion
+           sickness during playtesting).
+           ══════════════════════════════════════════════════ -->
+      <Border Width="1668.3125" Height="844" Canvas.Top="0"
+              Canvas.Left="{Binding Path=Bg0L, FallbackValue=0}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/Background.png" Stretch="Fill"
+                      AlignmentX="Left" AlignmentY="Top" TileMode="None"
+                      Viewport="0,0,1,1" ViewportUnits="RelativeToBoundingBox"/>
+        </Border.Background>
+      </Border>
+      <Border Width="1668.3125" Height="844" Canvas.Top="0"
+              Canvas.Left="{Binding Path=Bg1L, FallbackValue=1668}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/Background.png" Stretch="Fill"
+                      AlignmentX="Left" AlignmentY="Top" TileMode="None"
+                      Viewport="0,0,1,1" ViewportUnits="RelativeToBoundingBox"/>
+        </Border.Background>
+      </Border>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 2: Ground frame (pre-cropped ceiling + floor PNGs)
+             - base2_ceiling.png (585x304) : fully opaque ceiling slice
+             - base2_floor.png   (585x486) : fully opaque floor slice
+           Stretch="Uniform" preserves the image aspect ratio (no artwork
+           distortion). Border sizes are chosen so the image fills the full
+           width 390 at its natural aspect.
+             - ceiling border 390x210 at Canvas.Top=-110 — image scales to
+               390x202.67 (full width, natural aspect). AlignmentY="Bottom"
+               pins the image bottom to the border bottom = canvas Y=100
+               (= CEILING_Y), symmetric with the floor layout.
+               If the player still appears "embedded in the ceiling" in
+               the actual MHS game, bump Canvas.Top MORE NEGATIVE (e.g.
+               -114, -116) to shift the image upward in small increments.
+               The matching TypeScript constant is CEILING_VISUAL_OFFSET
+               (positive value = canvas pixels to shift image upward).
+             - floor border 390x324 at Canvas.Top=500 — image scales to
+               390x324 (aspect-matched, uniform fill). Y=500..644 is the
+               visible strip above the UI panel; Y=644..824 sits behind
+               UI_base2 which renders on top (floor is intentionally
+               allowed to be hidden by the UI panel per design).
+           Moved BEFORE game objects so obstacles/player render on top.
+           ══════════════════════════════════════════════════ -->
+      <!-- Ceiling frame -> Y=-110..100 (image bottom at CEILING_Y, symmetric w/ floor) -->
+      <Border Width="390" Height="210" Canvas.Top="-110" IsHitTestVisible="False"
+              Canvas.Left="{Binding Path=Gnd0L, FallbackValue=0}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/base2_ceiling.png" Stretch="Uniform"
+                      AlignmentY="Bottom"/>
+        </Border.Background>
+      </Border>
+      <Border Width="390" Height="210" Canvas.Top="-110" IsHitTestVisible="False"
+              Canvas.Left="{Binding Path=Gnd1L, FallbackValue=390}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/base2_ceiling.png" Stretch="Uniform"
+                      AlignmentY="Bottom"/>
+        </Border.Background>
+      </Border>
+      <!-- Floor frame -> Y=500..824 (Y>=644 hidden behind UI panel)
+           Image natural size after scale-to-width: 390x324 (aspect-exact) -->
+      <Border Width="390" Height="324" Canvas.Top="500" IsHitTestVisible="False"
+              Canvas.Left="{Binding Path=Gnd0L, FallbackValue=0}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/base2_floor.png" Stretch="Uniform"
+                      AlignmentY="Top"/>
+        </Border.Background>
+      </Border>
+      <Border Width="390" Height="324" Canvas.Top="500" IsHitTestVisible="False"
+              Canvas.Left="{Binding Path=Gnd1L, FallbackValue=390}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/base2_floor.png" Stretch="Uniform"
+                      AlignmentY="Top"/>
+        </Border.Background>
+      </Border>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 3: Obstacles x16 (Rectangle, red)
+           - Position is top-left corner (L = center_x - w/2)
+           - Opacity 0/1 for active/inactive
+           ══════════════════════════════════════════════════ -->
+      <Rectangle Opacity="{Binding Path=Obs00Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs00W, FallbackValue=0}" Height="{Binding Path=Obs00H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs00L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs00T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs00Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs00Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs00Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs01Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs01W, FallbackValue=0}" Height="{Binding Path=Obs01H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs01L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs01T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs01Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs01Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs01Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs02Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs02W, FallbackValue=0}" Height="{Binding Path=Obs02H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs02L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs02T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs02Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs02Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs02Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs03Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs03W, FallbackValue=0}" Height="{Binding Path=Obs03H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs03L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs03T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs03Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs03Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs03Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs04Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs04W, FallbackValue=0}" Height="{Binding Path=Obs04H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs04L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs04T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs04Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs04Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs04Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs05Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs05W, FallbackValue=0}" Height="{Binding Path=Obs05H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs05L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs05T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs05Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs05Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs05Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs06Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs06W, FallbackValue=0}" Height="{Binding Path=Obs06H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs06L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs06T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs06Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs06Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs06Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs07Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs07W, FallbackValue=0}" Height="{Binding Path=Obs07H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs07L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs07T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs07Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs07Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs07Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs08Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs08W, FallbackValue=0}" Height="{Binding Path=Obs08H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs08L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs08T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs08Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs08Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs08Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs09Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs09W, FallbackValue=0}" Height="{Binding Path=Obs09H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs09L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs09T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs09Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs09Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs09Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs10Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs10W, FallbackValue=0}" Height="{Binding Path=Obs10H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs10L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs10T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs10Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs10Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs10Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs11Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs11W, FallbackValue=0}" Height="{Binding Path=Obs11H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs11L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs11T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs11Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs11Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs11Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs12Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs12W, FallbackValue=0}" Height="{Binding Path=Obs12H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs12L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs12T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs12Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs12Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs12Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs13Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs13W, FallbackValue=0}" Height="{Binding Path=Obs13H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs13L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs13T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs13Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs13Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs13Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs14Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs14W, FallbackValue=0}" Height="{Binding Path=Obs14H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs14L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs14T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs14Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs14Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs14Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Opacity="{Binding Path=Obs15Op, FallbackValue=0}"
+                 Width="{Binding Path=Obs15W, FallbackValue=0}" Height="{Binding Path=Obs15H, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Obs15L, FallbackValue=-200}" Canvas.Top="{Binding Path=Obs15T, FallbackValue=-200}"
+                 RenderTransformOrigin="0.5,0.5">
+        <Rectangle.Fill>
+          <ImageBrush ImageSource="{Binding Path=Obs15Src}" Stretch="Uniform"/>
+        </Rectangle.Fill>
+        <Rectangle.RenderTransform>
+          <ScaleTransform ScaleX="{Binding Path=Obs15Sx, FallbackValue=1}" ScaleY="{Binding Path=Obs15Sy, FallbackValue=1}"/>
+        </Rectangle.RenderTransform>
+      </Rectangle>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 3: Coins x8 (Border + ImageBrush sprite)
+           - 表示枠は画像アスペクト(2:3)に合わせ 40x60。Stretch=Uniform で
+             コイン本体が元のEllipse(26径)と同等サイズに見える。
+             衝突判定は TS 側 COIN_HITBOX_SIZE (COIN_SIZE × COIN_HITBOX_SCALE) で別管理。
+           - Margin="-20,-30,0,0" で座標中心揃え。
+           ══════════════════════════════════════════════════ -->
+      <Border Width="40" Height="60" Margin="-20,-30,0,0"
+              Opacity="{Binding Path=Cn00Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=Cn00L, FallbackValue=-200}" Canvas.Top="{Binding Path=Cn00T, FallbackValue=-200}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/coin.png" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+      <Border Width="40" Height="60" Margin="-20,-30,0,0"
+              Opacity="{Binding Path=Cn01Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=Cn01L, FallbackValue=-200}" Canvas.Top="{Binding Path=Cn01T, FallbackValue=-200}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/coin.png" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+      <Border Width="40" Height="60" Margin="-20,-30,0,0"
+              Opacity="{Binding Path=Cn02Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=Cn02L, FallbackValue=-200}" Canvas.Top="{Binding Path=Cn02T, FallbackValue=-200}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/coin.png" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+      <Border Width="40" Height="60" Margin="-20,-30,0,0"
+              Opacity="{Binding Path=Cn03Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=Cn03L, FallbackValue=-200}" Canvas.Top="{Binding Path=Cn03T, FallbackValue=-200}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/coin.png" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+      <Border Width="40" Height="60" Margin="-20,-30,0,0"
+              Opacity="{Binding Path=Cn04Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=Cn04L, FallbackValue=-200}" Canvas.Top="{Binding Path=Cn04T, FallbackValue=-200}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/coin.png" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+      <Border Width="40" Height="60" Margin="-20,-30,0,0"
+              Opacity="{Binding Path=Cn05Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=Cn05L, FallbackValue=-200}" Canvas.Top="{Binding Path=Cn05T, FallbackValue=-200}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/coin.png" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+      <Border Width="40" Height="60" Margin="-20,-30,0,0"
+              Opacity="{Binding Path=Cn06Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=Cn06L, FallbackValue=-200}" Canvas.Top="{Binding Path=Cn06T, FallbackValue=-200}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/coin.png" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+      <Border Width="40" Height="60" Margin="-20,-30,0,0"
+              Opacity="{Binding Path=Cn07Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=Cn07L, FallbackValue=-200}" Canvas.Top="{Binding Path=Cn07T, FallbackValue=-200}">
+        <Border.Background>
+          <ImageBrush ImageSource="/Root;component/images/coin.png" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 4: Player (Border + ImageBrush + Rotate + ScaleX)
+           - 72x72 sprite (PlayerSrc = player_1 / player_air_1)
+           - PlayerAngle: 回転アニメ (0° ⇄ 180°)
+           - PlayerScaleX: gravityDir と連動 (1=床, -1=天井)。Rotate(180°)*ScaleX(-1)=ScaleY(-1) で
+             天井でも左右の向きを維持。フリップ押下の瞬間に scaleX が snap する
+           - Shown only when PlayerOp > 0
+           ══════════════════════════════════════════════════ -->
+      <Border Width="72" Height="72" Margin="-36,-36,0,0"
+              Opacity="{Binding Path=PlayerOp, FallbackValue=0}"
+              Canvas.Left="80" Canvas.Top="{Binding Path=PlayerTop, FallbackValue=464}">
+        <Border.Background>
+          <ImageBrush ImageSource="{Binding Path=PlayerSrc}" Stretch="Uniform"/>
+        </Border.Background>
+        <Border.RenderTransform>
+          <TransformGroup>
+            <!-- 先に Rotate(アニメ) を適用し、その後 ScaleX で左右反転を打ち消す
+                 末端状態: Rotate(180°)→ScaleX(-1) = ScaleY(-1) = 上下反転のみ -->
+            <RotateTransform Angle="{Binding Path=PlayerAngle, FallbackValue=0}" CenterX="36" CenterY="36"/>
+            <ScaleTransform ScaleX="{Binding Path=PlayerScaleX, FallbackValue=1}" CenterX="36" CenterY="36"/>
+          </TransformGroup>
+        </Border.RenderTransform>
+      </Border>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 5: Particles x12 (small Ellipse, cyan/gold/red)
+           - Fixed 8x8, Margin="-4,-4,0,0" centered
+           ══════════════════════════════════════════════════ -->
+      <Ellipse Fill="{Binding Path=Pt00Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt00Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt00L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt00T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt01Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt01Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt01L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt01T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt02Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt02Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt02L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt02T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt03Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt03Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt03L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt03T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt04Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt04Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt04L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt04T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt05Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt05Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt05L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt05T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt06Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt06Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt06L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt06T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt07Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt07Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt07L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt07T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt08Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt08Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt08L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt08T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt09Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt09Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt09L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt09T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt10Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt10Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt10L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt10T, FallbackValue=-100}"/>
+      <Ellipse Fill="{Binding Path=Pt11Color, FallbackValue=#FFFFFFFF}" Width="8" Height="8" Margin="-4,-4,0,0"
+               Opacity="{Binding Path=Pt11Op, FallbackValue=0}"
+               Canvas.Left="{Binding Path=Pt11L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt11T, FallbackValue=-100}"/>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 7: Score popups x3 (TextBlock "+100" gold)
+           ══════════════════════════════════════════════════ -->
+      <TextBlock Text="{Binding Path=Pop00Tx, FallbackValue=''}" Foreground="#FFFFD700" FontSize="20" FontWeight="Bold"
+                 Opacity="{Binding Path=Pop00Op, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Pop00L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pop00T, FallbackValue=-100}"/>
+      <TextBlock Text="{Binding Path=Pop01Tx, FallbackValue=''}" Foreground="#FFFFD700" FontSize="20" FontWeight="Bold"
+                 Opacity="{Binding Path=Pop01Op, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Pop01L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pop01T, FallbackValue=-100}"/>
+      <TextBlock Text="{Binding Path=Pop02Tx, FallbackValue=''}" Foreground="#FFFFD700" FontSize="20" FontWeight="Bold"
+                 Opacity="{Binding Path=Pop02Op, FallbackValue=0}"
+                 Canvas.Left="{Binding Path=Pop02L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pop02T, FallbackValue=-100}"/>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 8: Lightning flash overlay (white rect, opacity only)
+           Covers full game area above the control panel.
+           ══════════════════════════════════════════════════ -->
+      <Rectangle Width="390" Height="644" Fill="#FFFFFFFF" IsHitTestVisible="False"
+                 Canvas.Left="0" Canvas.Top="0"
+                 Opacity="{Binding Path=LtFlashOp, FallbackValue=0}"/>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 9: HUD (Score top-left, SpeedUp center)
+           ══════════════════════════════════════════════════ -->
+      <!-- Score shadow + body (2-layer)
+           Canvas.Top >= 93 required (system HUD occupies top 11% of 844px canvas) -->
+      <TextBlock Text="{Binding Path=ScoreText, FallbackValue=SCORE: 0}" Foreground="#FF000000"
+                 FontSize="22" FontWeight="Bold"
+                 Width="390" TextAlignment="Center"
+                 Canvas.Left="2" Canvas.Top="77"
+                 Opacity="{Binding Path=HudOp, FallbackValue=0}"/>
+      <TextBlock Text="{Binding Path=ScoreText, FallbackValue=SCORE: 0}" Foreground="#FFFFFFFF"
+                 FontSize="22" FontWeight="Bold"
+                 Width="390" TextAlignment="Center"
+                 Canvas.Left="0" Canvas.Top="75"
+                 Opacity="{Binding Path=HudOp, FallbackValue=0}"/>
+
+      <!-- GOD mode indicator (top-right, shown only when godMode active) -->
+      <TextBlock Text="GOD MODE" Foreground="#FF000000"
+                 FontSize="20" FontWeight="Bold"
+                 Canvas.Left="252" Canvas.Top="96"
+                 Opacity="{Binding Path=GodOp, FallbackValue=0}"/>
+      <TextBlock Text="GOD MODE" Foreground="#FFFFD700"
+                 FontSize="20" FontWeight="Bold"
+                 Canvas.Left="250" Canvas.Top="94"
+                 Opacity="{Binding Path=GodOp, FallbackValue=0}"/>
+
+      <!-- SpeedUp! notification (center of 390x844 canvas) -->
+      <TextBlock Text="SPEED UP!" Foreground="#FF000000" FontSize="38" FontWeight="Bold"
+                 Canvas.Left="57" Canvas.Top="284"
+                 Opacity="{Binding Path=SpeedUpShadowOp, FallbackValue=0}"/>
+      <TextBlock Text="SPEED UP!" Foreground="#FF00FFFF" FontSize="38" FontWeight="Bold"
+                 Canvas.Left="55" Canvas.Top="282"
+                 Opacity="{Binding Path=SpeedUpOp, FallbackValue=0}"/>
+
+      <!-- Tutorial overlay (first-session FLIP hint, 2層シャドウ + 点滅) -->
+      <TextBlock Text="Tap anywhere to FLIP" Foreground="#FF000000"
+                 FontSize="24" FontWeight="Bold"
+                 Canvas.Left="72" Canvas.Top="322"
+                 Opacity="{Binding Path=TutorialShadowOp, FallbackValue=0}"/>
+      <TextBlock Text="Tap anywhere to FLIP" Foreground="#FFFFFFFF"
+                 FontSize="24" FontWeight="Bold"
+                 Canvas.Left="70" Canvas.Top="320"
+                 Opacity="{Binding Path=TutorialOp, FallbackValue=0}"/>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 10: Control panel (UI_base.png + 3 buttons)
+           Panel Y=535..735 (390 wide, 200 tall).
+           ══════════════════════════════════════════════════ -->
+      <Canvas Canvas.Left="0" Canvas.Top="535" Width="390" Height="200"
+              Opacity="{Binding Path=PanelOp, FallbackValue=0}">
+        <!-- Panel background
+             UI_base2.png (585x1266) has transparent top (y=0..835, Alpha=0).
+             Pedestal body is x=10..573, y=836..1218 (solid, includes rounded
+             top corners and bottom foot protrusion).
+             Viewbox matches the exact opaque bbox so the rounded top edge and
+             the bottom foot are not clipped. -->
+        <Border Width="390" Height="200" Canvas.Left="0" Canvas.Top="0">
+          <Border.Background>
+            <ImageBrush ImageSource="/Root;component/images/UI_base2.png" Stretch="Fill"
+                        Viewbox="0.0171,0.6604,0.9641,0.3025" ViewboxUnits="RelativeToBoundingBox"/>
+          </Border.Background>
+        </Border>
+
+        <!-- Emergency delete button (left, center x=58)
+             Use UniformToFill + Viewbox to crop transparent corners that
+             NoesisGUI otherwise renders as white. -->
+        <Border Width="88" Height="88" Canvas.Left="14" Canvas.Top="56"
+                RenderTransformOrigin="0.5,0.5">
+          <Border.RenderTransform>
+            <TransformGroup>
+              <ScaleTransform ScaleX="{Binding Path=DelBtnS, FallbackValue=1}"
+                              ScaleY="{Binding Path=DelBtnS, FallbackValue=1}"/>
+            </TransformGroup>
+          </Border.RenderTransform>
+          <Border.Background>
+            <ImageBrush ImageSource="/Root;component/images/delete_obstacle.png" Stretch="UniformToFill"
+                        Viewbox="0.08,0.08,0.84,0.84" ViewboxUnits="RelativeToBoundingBox"/>
+          </Border.Background>
+        </Border>
+        <!-- Emergency cooldown overlay -->
+        <Border Width="88" Height="88" Canvas.Left="14" Canvas.Top="56"
+                Background="#CC000000" CornerRadius="44"
+                Opacity="{Binding Path=EmCdOp, FallbackValue=0}">
+          <TextBlock Text="{Binding Path=EmCdTx, FallbackValue=''}" Foreground="#FFFFFFFF"
+                     FontSize="28" FontWeight="Bold"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+
+        <!-- Jump button (right-center, center x=220) -->
+        <Border Width="96" Height="96" Canvas.Left="172" Canvas.Top="52"
+                RenderTransformOrigin="0.5,0.5">
+          <Border.RenderTransform>
+            <TransformGroup>
+              <ScaleTransform ScaleX="{Binding Path=JumpBtnS, FallbackValue=1}"
+                              ScaleY="{Binding Path=JumpBtnS, FallbackValue=1}"/>
+            </TransformGroup>
+          </Border.RenderTransform>
+          <Border.Background>
+            <ImageBrush ImageSource="/Root;component/images/jump_button.png" Stretch="UniformToFill"
+                        Viewbox="0.08,0.08,0.84,0.84" ViewboxUnits="RelativeToBoundingBox"/>
+          </Border.Background>
+        </Border>
+
+        <!-- Flip button (right, center x=326)
+             Crop the transparent border (x,y=0..0.1 and 0.9..1 are Alpha=0) -->
+        <Border Width="96" Height="96" Canvas.Left="278" Canvas.Top="52"
+                RenderTransformOrigin="0.5,0.5">
+          <Border.RenderTransform>
+            <TransformGroup>
+              <ScaleTransform ScaleX="{Binding Path=FlipBtnS, FallbackValue=1}"
+                              ScaleY="{Binding Path=FlipBtnS, FallbackValue=1}"/>
+            </TransformGroup>
+          </Border.RenderTransform>
+          <Border.Background>
+            <ImageBrush ImageSource="/Root;component/images/flip_button2.png" Stretch="UniformToFill"
+                        Viewbox="0.08,0.08,0.84,0.84" ViewboxUnits="RelativeToBoundingBox"/>
+          </Border.Background>
+        </Border>
+      </Canvas>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 10.5: Lives heart panel (heart_0..3 dynamic swap)
+           Border は Y=695..844 (H=149)。PNG 上側の透明 40px 分を
+           メインパネル (Y=535..735) と重ねることで、見た目の上端が
+           Y=735 でメインパネル下端とぴったり接する。
+           Border 下端 (Y=844) は Canvas 下端とちょうど一致。
+           ══════════════════════════════════════════════════ -->
+      <Border Width="180" Height="149" Canvas.Left="105" Canvas.Top="695"
+              Opacity="{Binding Path=HeartPanelOp, FallbackValue=0}">
+        <Border.Background>
+          <ImageBrush ImageSource="{Binding Path=HeartSrc}" Stretch="Uniform"/>
+        </Border.Background>
+      </Border>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 11: Title screen overlay (key visual)
+           ══════════════════════════════════════════════════ -->
+      <Grid Width="390" Height="844" Canvas.Left="0" Canvas.Top="0"
+            Visibility="{Binding Path=TitleV, FallbackValue=Collapsed}">
+        <!-- Key visual (full screen, aspect-preserving) -->
+        <Border Width="390" Height="844">
+          <Border.Background>
+            <ImageBrush ImageSource="/Root;component/images/FlipGravityKV.png" Stretch="UniformToFill"/>
+          </Border.Background>
+        </Border>
+        <!-- Tap to Start button (Y=610-674) -->
+        <Border Width="250" Height="64" CornerRadius="32"
+                HorizontalAlignment="Center" VerticalAlignment="Top"
+                Margin="0,610,0,0"
+                Opacity="{Binding Path=TapOp, FallbackValue=1}">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+              <GradientStop Color="#FF00FFFF" Offset="0"/>
+              <GradientStop Color="#FF0088FF" Offset="1"/>
+            </LinearGradientBrush>
+          </Border.Background>
+          <TextBlock Text="Tap to Start!" Foreground="#FFFFFFFF"
+                     FontSize="22" FontWeight="Bold"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <!-- Best score -->
+        <TextBlock Text="{Binding Path=BestTitle, FallbackValue=''}"
+                   Foreground="#FFFFD700" FontSize="20" FontWeight="Bold"
+                   HorizontalAlignment="Center" VerticalAlignment="Top"
+                   Margin="0,700,0,0"/>
+      </Grid>
+
+      <!-- ══════════════════════════════════════════════════
+           Layer 12: GameOver screen overlay
+           ══════════════════════════════════════════════════ -->
+      <Grid Width="390" Height="844" Canvas.Left="0" Canvas.Top="0"
+            Background="#CC000000"
+            Visibility="{Binding Path=GameOverV, FallbackValue=Collapsed}">
+        <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,242,0,0">
+          <!-- GAME OVER title (shadow + main) -->
+          <Grid Margin="0,0,0,30" HorizontalAlignment="Center">
+            <TextBlock Text="GAME OVER" Foreground="#FF000000" FontSize="40" FontWeight="Bold"
+                       Margin="3,3,0,0"/>
+            <TextBlock Text="GAME OVER" Foreground="#FFFFFFFF" FontSize="40" FontWeight="Bold"/>
+          </Grid>
+          <!-- Final score (cyan) -->
+          <TextBlock Text="{Binding Path=FinalScore, FallbackValue=SCORE: 0}" Foreground="#FF00FFFF"
+                     FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+          <!-- Best score (gold) -->
+          <TextBlock Text="{Binding Path=BestScoreText, FallbackValue=BEST: 0}" Foreground="#FFFFD700"
+                     FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+          <!-- NEW! label -->
+          <TextBlock Text="NEW!" Foreground="#FFFF4444" FontSize="26" FontWeight="Bold"
+                     HorizontalAlignment="Center" Margin="0,0,0,20"
+                     Opacity="{Binding Path=NewHighOp, FallbackValue=0}"/>
+          <!-- RETRY button (y = 450-510) -->
+          <Border Background="#33FFFFFF" BorderBrush="#FF00FFFF" BorderThickness="2"
+                  CornerRadius="8" Padding="50,12" HorizontalAlignment="Center" Margin="0,10,0,8">
+            <TextBlock Text="RETRY" Foreground="#FF00FFFF" FontSize="24" FontWeight="Bold"/>
+          </Border>
+          <!-- TITLE button (y = 525-585) -->
+          <Border Background="#33FFFFFF" BorderBrush="#FF00FFFF" BorderThickness="2"
+                  CornerRadius="8" Padding="54,12" HorizontalAlignment="Center" Margin="0,0,0,0">
+            <TextBlock Text="TITLE" Foreground="#FF00FFFF" FontSize="24" FontWeight="Bold"/>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+    </Canvas>
+    </Border>
+  </Viewbox>
+</Grid>

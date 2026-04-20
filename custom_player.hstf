@@ -1,0 +1,58 @@
+{
+    "version": 6,
+    "entities": [
+        {
+            "id": "15948c86-d858-4d7b-a208-1a35a4487b24",
+            "name": "Root",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::BasePlayerPlatformComponent",
+                        "version": 3,
+                        "data": {}
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "8d93cec7-0d5c-461b-afee-f20d80b2fdb6",
+            "name": "New Entity",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": {
+                                "x": -7.549789984295785e-7,
+                                "y": 10.0,
+                                "z": -27.0
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::CameraPlatformComponent",
+                        "version": 2,
+                        "data": {
+                            "cameraMode": "Fixed"
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        }
+    ],
+    "relationships": [
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "8d93cec7-0d5c-461b-afee-f20d80b2fdb6",
+            "destination": "15948c86-d858-4d7b-a208-1a35a4487b24"
+        }
+    ]
+}
