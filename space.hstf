@@ -361,6 +361,104 @@
                 }
             ],
             "attributes": []
+        },
+        {
+            "id": "4d6ff52d-8b31-4794-906f-9a70432a4358",
+            "name": "CustomUi",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": {
+                                "x": -0.000004831865226151422,
+                                "y": 10.0,
+                                "z": -0.000003814697265625
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::CustomUiPlatformComponent",
+                        "version": 14,
+                        "data": {
+                            "customUiType": "ScreenSpace",
+                            "xaml": {
+                                "packageOrRemoteId": "26584659327862980",
+                                "ingestionId": "7635439026694127845",
+                                "targetId": "2149638574"
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "FlipGravity",
+                        "definitionAsset": {
+                            "packageOrRemoteId": "26584659327862980",
+                            "ingestionId": "17400243963648346914",
+                            "targetId": "4237980480"
+                        },
+                        "data": {}
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "43f883bc-158d-4100-8ea9-c3031a7a3134",
+            "name": "Audio",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": {
+                                "x": -0.000004824315510632005,
+                                "y": 10.0,
+                                "z": -0.0500030517578125
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
+        },
+        {
+            "id": "69dfcd31-6ba2-4aa4-abf7-94a057d5631a",
+            "name": "New Entity",
+            "components": [
+                {
+                    "data": {
+                        "class": "horizon::platform_api::TransformPlatformComponent",
+                        "version": 3,
+                        "data": {
+                            "localPosition": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        }
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                },
+                {
+                    "data": {
+                        "class": "horizon::platform_api::SoundPlatformComponent",
+                        "version": 14,
+                        "data": {}
+                    },
+                    "dataType": "horizon::DataDefinitionAsset"
+                }
+            ],
+            "attributes": []
         }
     ],
     "relationships": [
@@ -393,6 +491,21 @@
             "relationshipType": "RelationChildOf",
             "source": "7adfbd5d-431a-431e-853d-363cc8953f5b",
             "destination": "aaf979d5-e8a0-4531-bde0-1d155013f144"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "4d6ff52d-8b31-4794-906f-9a70432a4358",
+            "destination": "9e815eae-7845-4092-917e-7fb5e488ea63"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "43f883bc-158d-4100-8ea9-c3031a7a3134",
+            "destination": "9e815eae-7845-4092-917e-7fb5e488ea63"
+        },
+        {
+            "relationshipType": "RelationChildOf",
+            "source": "69dfcd31-6ba2-4aa4-abf7-94a057d5631a",
+            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
         }
     ]
 }
