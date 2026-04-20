@@ -403,7 +403,17 @@
                             "ingestionId": "17400243963648346914",
                             "targetId": "4237980480"
                         },
-                        "data": {}
+                        "data": {
+                            "seFlip": "a10a5e09-b009-4b09-9009-fb11a5bea009",
+                            "seDoubleFlip": "a10a5e08-b008-4b08-9008-fb11a5bea008",
+                            "seCoin": "a10a5e06-b006-4b06-9006-fb11a5bea006",
+                            "seDeath": "a10a5e07-b007-4b07-9007-fb11a5bea007",
+                            "seButton": "a10a5e05-b005-4b05-9005-fb11a5bea005",
+                            "seSpeedup": "a10a5e0a-b00a-4b0a-900a-fb11a5bea00a",
+                            "bgmTitle": "a10a5e02-b002-4b02-9002-fb11a5bea002",
+                            "bgmPlaying": "a10a5e03-b003-4b03-9003-fb11a5bea003",
+                            "bgmResult": "a10a5e04-b004-4b04-9004-fb11a5bea004"
+                        }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
                 }
