@@ -1,7 +1,7 @@
 {
-    "id": "26584659327862980",
+    "id": "35429141750032818",
     "author": "umezysteam",
-    "name": "FlipGravoty_1",
+    "name": "flip_gravity",
     "dependencies": [
         {
             "name": "meta/worlds_sdk",
