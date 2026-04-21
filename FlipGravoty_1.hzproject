@@ -1,14 +1,14 @@
 {
     "id": "7a561a37-3f18-465a-ac8d-84654d89366b",
     "defaultTemplateAssetId": {
-        "packageOrRemoteId": "35429141750032818", 
+        "packageOrRemoteId": "26584659327862980",
         "ingestionId": "1636857248181436120",
         "targetId": "2719744159"
     },
     "organizationId": "766289019911489",
     "organizationName": "umezy's team",
     "organizationScope": "umezysteam",
-    "worldId": "27818020717797657",
+    "worldId": "26639297619044643",
     "collisionLayers": [
         "Player",
         "World",
