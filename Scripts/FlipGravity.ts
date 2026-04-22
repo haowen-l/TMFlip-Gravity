@@ -23,16 +23,15 @@ import {
   OnWorldUpdateEventPayload,
   OnFocusedInteractionInputStartedEvent,
   OnFocusedInteractionInputEventPayload,
-  SoundComponent,
   uiViewModel,
   UiViewModel,
   subscribe,
   property,
-  editor,
   TextureAsset,
   type Maybe,
-  type Entity,
 } from 'meta/worlds';
+
+import { GameAudio } from './AudioManager';
 
 import {
   CANVAS_W,
@@ -178,9 +177,6 @@ interface Popup {
 
 type GameState = 'title' | 'playing' | 'dead' | 'gameover';
 
-const BGM_FADE_IN = 1.8;
-const BGM_FADE_OUT = 1.8;
-
 // ══════════════════════════════════════════════
 // ViewModel
 // ══════════════════════════════════════════════
@@ -303,30 +299,6 @@ class FlipGravityVM extends UiViewModel {
 @component()
 export class FlipGravity extends Component {
 
-  // ── エディタ設定プロパティ (音声・任意) ──
-  @editor({ description: 'SE: flip (grounded)' })
-  @property() seFlip: Maybe<Entity> = null;
-  @editor({ description: 'SE: double flip (airborne)' })
-  @property() seDoubleFlip: Maybe<Entity> = null;
-  @editor({ description: 'SE: jump' })
-  @property() seJump: Maybe<Entity> = null;
-  @editor({ description: 'SE: coin' })
-  @property() seCoin: Maybe<Entity> = null;
-  @editor({ description: 'SE: death' })
-  @property() seDeath: Maybe<Entity> = null;
-  @editor({ description: 'SE: button' })
-  @property() seButton: Maybe<Entity> = null;
-  @editor({ description: 'SE: lightning (emergency)' })
-  @property() seLightning: Maybe<Entity> = null;
-  @editor({ description: 'SE: speed up (level up)' })
-  @property() seSpeedup: Maybe<Entity> = null;
-  @editor({ description: 'BGM: title' })
-  @property() bgmTitle: Maybe<Entity> = null;
-  @editor({ description: 'BGM: playing' })
-  @property() bgmPlaying: Maybe<Entity> = null;
-  @editor({ description: 'BGM: result' })
-  @property() bgmResult: Maybe<Entity> = null;
-
   // ── ViewModel ──
   private viewModel: FlipGravityVM = new FlipGravityVM();
 
@@ -448,9 +420,11 @@ export class FlipGravity extends Component {
 
   @subscribe(OnPlayerCreateEvent, { execution: ExecuteOn.Owner })
   onPlayerCreate(payload: OnPlayerCreateEventPayload) {
+    console.log(`[FlipGravity] onPlayerCreate isServer=${NetworkingService.get().isServerContext()} isLocal=${payload.isLocal}`);
     if (NetworkingService.get().isServerContext()) return;
     if (!payload.isLocal) return;
     setTimeout(() => {
+      console.log('[FlipGravity] setTimeout fired, calling showTitle');
       try {
         FocusedInteractionService.get().enableFocusedInteraction({
           disableFocusExitButton: true,
@@ -528,7 +502,7 @@ export class FlipGravity extends Component {
 
     if (this.state === 'title') {
       if (inGodZone) return;
-      this.playSound(this.seButton);
+      GameAudio.playButton();
       this.startGame();
       return;
     }
@@ -536,10 +510,10 @@ export class FlipGravity extends Component {
     if (this.state === 'gameover') {
       if (tapX >= GO_BTN_X_MIN && tapX <= GO_BTN_X_MAX) {
         if (tapY >= GO_RETRY_Y_MIN && tapY <= GO_RETRY_Y_MAX) {
-          this.playSound(this.seButton);
+          GameAudio.playButton();
           this.startGame();
         } else if (tapY >= GO_TITLE_Y_MIN && tapY <= GO_TITLE_Y_MAX) {
-          this.playSound(this.seButton);
+          GameAudio.playButton();
           this.showTitle();
         }
       }
@@ -567,19 +541,19 @@ export class FlipGravity extends Component {
     if (dDel <= rSq && dDel <= dFlip && dDel <= dJump) {
       this.viewModel.DelBtnS = BTN_PRESS_SCALE;
       this.delPressT = BTN_PRESS_DURATION;
-      this.playSound(this.seButton);
+      GameAudio.playButton();
       this.doEmergencyDelete();
       this.syncViewModel();
     } else if (dFlip <= rSq && dFlip <= dJump) {
       this.viewModel.FlipBtnS = BTN_PRESS_SCALE;
       this.flipPressT = BTN_PRESS_DURATION;
-      this.playSound(this.seButton);
+      GameAudio.playButton();
       this.doFlip();
       this.syncViewModel();
     } else if (dJump <= rSq) {
       this.viewModel.JumpBtnS = BTN_PRESS_SCALE;
       this.jumpPressT = BTN_PRESS_DURATION;
-      this.playSound(this.seButton);
+      GameAudio.playButton();
       this.doJump();
       this.syncViewModel();
     }
@@ -590,6 +564,7 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════
 
   private showTitle() {
+    console.log('[FlipGravity] showTitle called');
     this.state = 'title';
     this.isDead = false;
     this.godMode = false;
@@ -622,9 +597,7 @@ export class FlipGravity extends Component {
     this.viewModel.BestTitle = this.highScore > 0 ? `BEST: ${this.highScore}` : '';
 
     // BGM: title へクロスフェード
-    this.stopSoundFade(this.bgmPlaying, BGM_FADE_OUT);
-    this.stopSoundFade(this.bgmResult, BGM_FADE_OUT);
-    this.playSoundFade(this.bgmTitle, BGM_FADE_IN);
+    GameAudio.playTitleBGM();
   }
 
   private startGame() {
@@ -672,9 +645,7 @@ export class FlipGravity extends Component {
     this.updateDifficulty();
 
     // BGM: playing へクロスフェード
-    this.stopSoundFade(this.bgmTitle, BGM_FADE_OUT);
-    this.stopSoundFade(this.bgmResult, BGM_FADE_OUT);
-    this.playSoundFade(this.bgmPlaying, BGM_FADE_IN);
+    GameAudio.playPlayBGM();
 
     // チュートリアル: セッション初回のみ起動
     if (!this.tutorialShown) {
@@ -719,7 +690,7 @@ export class FlipGravity extends Component {
       this.die();
       return;
     }
-    this.playSound(this.seDeath);
+    GameAudio.playDeath();
     this.invulnTimer = INVULN_DURATION;
     this.invulnBlinkTimer = 0;
     this.invulnBlinkOn = true;
@@ -760,7 +731,7 @@ export class FlipGravity extends Component {
     this.viewModel.TutorialShadowOp = 0;
     this.tutorialTimer = -1;
 
-    this.playSound(this.seDeath);
+    GameAudio.playDeath();
     // BGM: 死亡演出中は playing BGM を継続（showGameOver でリザルトへフェード）
   }
 
@@ -790,8 +761,7 @@ export class FlipGravity extends Component {
     this.viewModel.BestScoreText = `BEST: ${this.highScore}`;
 
     // BGM: result へクロスフェード
-    this.stopSoundFade(this.bgmPlaying, BGM_FADE_OUT);
-    this.playSoundFade(this.bgmResult, BGM_FADE_IN);
+    GameAudio.playResultBGM();
   }
 
   // ══════════════════════════════════════════════
@@ -879,14 +849,14 @@ export class FlipGravity extends Component {
       this.isGrounded = false;
       this.syncBirdFlip();
       this.startFlipAnim();
-      this.playSound(this.seFlip);
+      GameAudio.playFlip();
     } else if (!this.hasDoubleFlipped) {
       this.gravityDir *= -1;
       this.playerVY = 0;
       this.hasDoubleFlipped = true;
       this.syncBirdFlip();
       this.startFlipAnim();
-      this.playSound(this.seDoubleFlip);
+      GameAudio.playDoubleFlip();
     }
   }
 
@@ -912,7 +882,7 @@ export class FlipGravity extends Component {
     // 重力と逆方向に初速
     this.playerVY = -this.gravityDir * JUMP_VELOCITY;
     this.isGrounded = false;
-    this.playSound(this.seJump);
+    GameAudio.playJump();
   }
 
   // ══════════════════════════════════════════════
@@ -942,7 +912,7 @@ export class FlipGravity extends Component {
     // クールダウン開始
     this.emergencyCD = EMERGENCY_COOLDOWN;
 
-    this.playSound(this.seLightning);
+    GameAudio.playLightning();
   }
 
   private updateLightning(dt: number) {
@@ -1019,7 +989,7 @@ export class FlipGravity extends Component {
       if (!isInit && newLevel > 0) {
         // 初期化でない昇格時に SPEED UP! 表示
         this.speedUpTimer = SPEED_UP_DURATION;
-        this.playSound(this.seSpeedup);
+        GameAudio.playSpeedup();
       }
     }
   }
@@ -1174,7 +1144,7 @@ export class FlipGravity extends Component {
         this.coinsCollected++;
         this.spawnCoinParticles(c.x, c.y);
         this.spawnCoinPopup(c.x, c.y);
-        this.playSound(this.seCoin);
+        GameAudio.playCoin();
       }
     }
   }
@@ -1513,39 +1483,4 @@ export class FlipGravity extends Component {
     vm[`Pop${nn}Tx`] = text;
   }
 
-  // ══════════════════════════════════════════════
-  // オーディオヘルパー
-  // ══════════════════════════════════════════════
-
-  private playSound(entity: Maybe<Entity>) {
-    if (!entity) return;
-    try {
-      const sc = entity.getComponent(SoundComponent);
-      if (sc) sc.play();
-    } catch (_e) { /* ignore */ }
-  }
-
-  private stopSound(entity: Maybe<Entity>) {
-    if (!entity) return;
-    try {
-      const sc = entity.getComponent(SoundComponent);
-      if (sc) sc.stop();
-    } catch (_e) { /* ignore */ }
-  }
-
-  private playSoundFade(entity: Maybe<Entity>, fadeInDuration: number) {
-    if (!entity) return;
-    try {
-      const sc = entity.getComponent(SoundComponent);
-      if (sc) sc.play({ fadeInDuration } as any);
-    } catch (_e) { /* ignore */ }
-  }
-
-  private stopSoundFade(entity: Maybe<Entity>, fadeOutDuration: number) {
-    if (!entity) return;
-    try {
-      const sc = entity.getComponent(SoundComponent);
-      if (sc) sc.stop(fadeOutDuration);
-    } catch (_e) { /* ignore */ }
-  }
 }

@@ -403,17 +403,7 @@
                             "ingestionId": "17400243963648346914",
                             "targetId": "4237980480"
                         },
-                        "data": {
-                            "seFlip": "a10a5e09-b009-4b09-9009-fb11a5bea009",
-                            "seDoubleFlip": "a10a5e08-b008-4b08-9008-fb11a5bea008",
-                            "seCoin": "a10a5e06-b006-4b06-9006-fb11a5bea006",
-                            "seDeath": "a10a5e07-b007-4b07-9007-fb11a5bea007",
-                            "seButton": "a10a5e05-b005-4b05-9005-fb11a5bea005",
-                            "seSpeedup": "a10a5e0a-b00a-4b0a-900a-fb11a5bea00a",
-                            "bgmTitle": "a10a5e02-b002-4b02-9002-fb11a5bea002",
-                            "bgmPlaying": "a10a5e03-b003-4b03-9003-fb11a5bea003",
-                            "bgmResult": "a10a5e04-b004-4b04-9004-fb11a5bea004"
-                        }
+                        "data": {}
                     },
                     "dataType": "horizon::DataDefinitionAsset"
                 }
@@ -423,27 +413,6 @@
         {
             "id": "43f883bc-158d-4100-8ea9-c3031a7a3134",
             "name": "Audio",
-            "components": [
-                {
-                    "data": {
-                        "class": "horizon::platform_api::TransformPlatformComponent",
-                        "version": 3,
-                        "data": {
-                            "localPosition": {
-                                "x": -0.000004824315510632005,
-                                "y": 10.0,
-                                "z": -0.0500030517578125
-                            }
-                        }
-                    },
-                    "dataType": "horizon::DataDefinitionAsset"
-                }
-            ],
-            "attributes": []
-        },
-        {
-            "id": "a10a5e01-b001-4b01-9001-fb11a5bea001",
-            "name": "BgmMain",
             "components": [
                 {
                     "data": {
@@ -461,17 +430,13 @@
                 },
                 {
                     "data": {
-                        "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 14,
-                        "data": {
-                            "soundEmitterType": "NonSpatial",
-                            "soundAsset": {
-                                "packageOrRemoteId": "26584659327862980",
-                                "ingestionId": "10233166262048894005",
-                                "targetId": "1366267635"
-                            },
-                            "loop": true
-                        }
+                        "class": "FlipGravityAudioComponent",
+                        "definitionAsset": {
+                            "packageOrRemoteId": "26584659327862980",
+                            "ingestionId": "8504398474594890388",
+                            "targetId": "4237980480"
+                        },
+                        "data": {}
                     },
                     "dataType": "horizon::DataDefinitionAsset"
                 }
@@ -504,7 +469,7 @@
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
                                 "packageOrRemoteId": "26584659327862980",
-                                "ingestionId": "11307433457425611087",
+                                "ingestionId": "12813825472251945555",
                                 "targetId": "1366267635"
                             },
                             "loop": true
@@ -541,7 +506,7 @@
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
                                 "packageOrRemoteId": "26584659327862980",
-                                "ingestionId": "16927755829984194928",
+                                "ingestionId": "4487615906278750535",
                                 "targetId": "1366267635"
                             },
                             "loop": true
@@ -578,7 +543,7 @@
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
                                 "packageOrRemoteId": "26584659327862980",
-                                "ingestionId": "10993871088672718089",
+                                "ingestionId": "2433896895573002711",
                                 "targetId": "1366267635"
                             },
                             "loop": true
@@ -846,11 +811,6 @@
             "relationshipType": "RelationChildOf",
             "source": "43f883bc-158d-4100-8ea9-c3031a7a3134",
             "destination": "9e815eae-7845-4092-917e-7fb5e488ea63"
-        },
-        {
-            "relationshipType": "RelationChildOf",
-            "source": "a10a5e01-b001-4b01-9001-fb11a5bea001",
-            "destination": "43f883bc-158d-4100-8ea9-c3031a7a3134"
         },
         {
             "relationshipType": "RelationChildOf",
