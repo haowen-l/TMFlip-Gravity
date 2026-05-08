@@ -290,6 +290,9 @@ class FlipGravityVM extends UiViewModel {
   @property() Pop00Op: number = 0; @property() Pop00L: number = -100; @property() Pop00T: number = -100; @property() Pop00Tx: string = '';
   @property() Pop01Op: number = 0; @property() Pop01L: number = -100; @property() Pop01T: number = -100; @property() Pop01Tx: string = '';
   @property() Pop02Op: number = 0; @property() Pop02L: number = -100; @property() Pop02T: number = -100; @property() Pop02Tx: string = '';
+
+  // ── Loading overlay (hides world until title is ready) ──
+  @property() LoadingOp: number = 1;
 }
 
 // ══════════════════════════════════════════════
@@ -572,6 +575,9 @@ export class FlipGravity extends Component {
     this.isDead = false;
     this.godMode = false;
     this.godTapCount = 0;
+
+    // Hide loading overlay (one-time, covers the gap between world load and title display)
+    this.viewModel.LoadingOp = 0;
 
     // UI 切替
     this.viewModel.TitleV = 'Visible';

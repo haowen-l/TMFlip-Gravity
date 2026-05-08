@@ -652,6 +652,15 @@
         </StackPanel>
       </Grid>
 
+      <!-- ══════════════════════════════════════════════════
+           Layer 13: Loading overlay (opaque black, hides world until title ready)
+           FallbackValue=1 ensures it is opaque even before dataContext binds.
+           IsHitTestVisible=False so it never blocks input once hidden.
+           ══════════════════════════════════════════════════ -->
+      <Rectangle Width="390" Height="844" Fill="#FF000000" IsHitTestVisible="False"
+                 Canvas.Left="0" Canvas.Top="0"
+                 Opacity="{Binding Path=LoadingOp, FallbackValue=1}"/>
+
     </Canvas>
     </Border>
   </Viewbox>

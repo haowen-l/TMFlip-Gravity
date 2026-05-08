@@ -1,4 +1,8 @@
 tasks:
+  - name: Fix partially loaded world flash on startup
+    status: done
+    summary: "Added full-screen black overlay with FallbackValue=1 that hides world until title screen is ready"
+    files: [FlipGravityVM, FlipGravity XAML]
   - name: Fix jump button unresponsive on platform
     status: done
     summary: "Fixed grounded state flickering on step platforms by adding groundedStepIndex tracking"
