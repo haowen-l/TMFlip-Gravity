@@ -364,6 +364,9 @@ export class FlipGravity extends Component {
   // ── クールダウン ──
   private emergencyCD: number = 0;
 
+  // ── ステップ着地追跡 (床/天井以外の step 障害物に立っている場合の index) ──
+  private groundedStepIndex: number = -1;
+
   // ── ボタン押下タイマー (秒、0 = 通常サイズ) ──
   private jumpPressT: number = 0;
   private flipPressT: number = 0;
@@ -667,6 +670,7 @@ export class FlipGravity extends Component {
     this.currentAngle = 0;
     this.hasDoubleFlipped = false;
     this.isDead = false;
+    this.groundedStepIndex = -1;
     this.viewModel.PlayerColor = '#FF00FFFF';
   }
 
@@ -821,7 +825,32 @@ export class FlipGravity extends Component {
         this.hasDoubleFlipped = false;
       }
     } else {
-      this.isGrounded = false;
+      // Check if player is still standing on a tracked step platform
+      if (this.groundedStepIndex >= 0) {
+        const o = this.obstacles[this.groundedStepIndex];
+        // Verify step is still active and player horizontally overlaps it
+        const horizontalOverlap = o.active && o.type === 'step' &&
+          Math.abs(PLAYER_X - o.x) * 2 < PLAYER_HITBOX_SIZE + o.w;
+        if (horizontalOverlap) {
+          // Snap player to step surface and keep grounded
+          if (this.gravityDir === 1) {
+            // Gravity down: player stands on top of the step
+            const stepTop = o.y - o.h / 2;
+            this.playerY = stepTop - PLAYER_HALF;
+          } else {
+            // Gravity up: player stands on bottom of the step
+            const stepBottom = o.y + o.h / 2;
+            this.playerY = stepBottom + PLAYER_HALF;
+          }
+          this.playerVY = 0;
+          this.isGrounded = true;
+        } else {
+          this.groundedStepIndex = -1;
+          this.isGrounded = false;
+        }
+      } else {
+        this.isGrounded = false;
+      }
     }
 
     // walk アニメタイマー (接地中のみ進める。空中では最初のフレームでリセット)
@@ -847,6 +876,7 @@ export class FlipGravity extends Component {
       this.gravityDir *= -1;
       this.playerVY = 0;
       this.isGrounded = false;
+      this.groundedStepIndex = -1;
       this.syncBirdFlip();
       this.startFlipAnim();
       GameAudio.playFlip();
@@ -854,6 +884,7 @@ export class FlipGravity extends Component {
       this.gravityDir *= -1;
       this.playerVY = 0;
       this.hasDoubleFlipped = true;
+      this.groundedStepIndex = -1;
       this.syncBirdFlip();
       this.startFlipAnim();
       GameAudio.playDoubleFlip();
@@ -882,6 +913,7 @@ export class FlipGravity extends Component {
     // 重力と逆方向に初速
     this.playerVY = -this.gravityDir * JUMP_VELOCITY;
     this.isGrounded = false;
+    this.groundedStepIndex = -1;
     GameAudio.playJump();
   }
 
@@ -1100,7 +1132,8 @@ export class FlipGravity extends Component {
     const ps = PLAYER_HITBOX_SIZE;
 
     // 障害物
-    for (const o of this.obstacles) {
+    for (let i = 0; i < this.obstacles.length; i++) {
+      const o = this.obstacles[i];
       if (!o.active) continue;
       if (!this.aabbHit(px, py, ps, ps, o.x, o.y, o.w, o.h)) continue;
 
@@ -1124,6 +1157,7 @@ export class FlipGravity extends Component {
             this.isFlipAir = false;
             this.hasDoubleFlipped = false;
           }
+          this.groundedStepIndex = i;
           continue;
         }
         // 左右接触 → 死亡へ
