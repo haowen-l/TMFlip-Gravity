@@ -1,0 +1,12 @@
+tasks:
+  - name: Fix jump button unresponsive on platform
+    status: done
+    summary: "Fixed grounded state flickering on step platforms by adding groundedStepIndex tracking"
+    files: [Scripts/FlipGravity.ts]
+
+chopping_block:
+  disabled_systems: []
+  temp_scaffolding: []
+  failed_attempts: []
+
+notes: []
