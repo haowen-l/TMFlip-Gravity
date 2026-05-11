@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1,viewport-fit=cover">
+<title>FlipGravity</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+  body{display:flex;align-items:center;justify-content:center;}
+  canvas{display:block;touch-action:none;}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:bold 18px/1.2 system-ui,sans-serif;background:#000;z-index:100;transition:opacity .4s;}
+  #loading .bar{width:240px;height:6px;background:#222;margin-top:14px;border-radius:3px;overflow:hidden;}
+  #loading .bar>div{height:100%;background:#0ff;width:0;transition:width .15s;}
+  #err{position:fixed;left:0;right:0;bottom:0;padding:12px;color:#f88;font:12px/1.4 monospace;background:#200;display:none;z-index:200;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+</head>
+<body>
+<div id="loading">FlipGravity<div class="bar"><div id="prog"></div></div></div>
+<div id="err"></div>
+<script>
+// Classic script (not type="module") so that browsers don't apply module CORS
+// restrictions when this file is opened directly via file://. Wrapping the
+// whole body in an IIFE preserves strict mode and module-like scope isolation.
+(function () {
+'use strict';
+
+// ════════════════════════════════════════════════════════════════
+// §1  Constants  (ported from Scripts/FlipGravityConstants.ts)
+// ════════════════════════════════════════════════════════════════
+const CANVAS_W = 390, CANVAS_H = 844;
+const PANEL_Y  = 535;
+const CEILING_Y = 100, FLOOR_Y = 500;
+
+const PLAYER_X = 80;
+const PLAYER_SIZE = 72, PLAYER_HALF = PLAYER_SIZE/2;
+const PLAYER_HITBOX_SCALE = 0.55;
+const PLAYER_HITBOX_SIZE = PLAYER_SIZE * PLAYER_HITBOX_SCALE;
+const PLAYER_Y_ON_FLOOR = FLOOR_Y - PLAYER_HALF;
+const PLAYER_Y_ON_CEIL  = CEILING_Y + PLAYER_HALF;
+
+const GRAVITY = 1500, JUMP_VELOCITY = 560, MAX_FALL_SPEED = 900;
+const FLIP_DURATION = 0.2;
+
+const SCROLL_SPEEDS    = [200, 280, 360, 400, 440];
+const SPAWN_INTERVALS  = [2.5, 2.2, 1.8, 1.5, 1.3];
+const LEVEL_THRESHOLDS = [0, 20, 40, 60, 90];
+const BG_PARALLAX = 0.5;
+const BG_TILE_W   = 1668.3125;
+
+const SPAWN_X = 450, DESPAWN_X = -80;
+
+const OBSTACLE_SLOTS = 16, COIN_SLOTS = 8, PARTICLE_SLOTS = 12, POPUP_SLOTS = 3;
+const COIN_SIZE = 26;
+const COIN_HITBOX_SCALE = 3.0;
+const COIN_HITBOX_SIZE = COIN_SIZE * COIN_HITBOX_SCALE;
+
+const COIN_SCORE = 100, DISTANCE_SCORE_MULT = 10;
+
+const POPUP_RISE_SPEED = 50, POPUP_DURATION = 0.8;
+const DEATH_DELAY = 1.0;
+const SPEED_UP_DURATION = 1.5;
+
+const EMERGENCY_COOLDOWN = 12.0, LIGHTNING_DURATION = 0.5;
+
+const GOD_HIT_X_MIN = 300, GOD_HIT_Y_MAX = 90, GOD_TAP_REQUIRED = 5;
+
+const BTN_DELETE_X = 58,  BTN_DELETE_Y = 635;
+const BTN_FLIP_X   = 326, BTN_FLIP_Y   = 635;
+const BTN_JUMP_X   = 220, BTN_JUMP_Y   = 635;
+const BTN_HIT_RADIUS = 60;
+const BTN_PRESS_SCALE = 0.88, BTN_PRESS_DURATION = 0.12;
+
+const INITIAL_LIVES = 3;
+const INVULN_DURATION = 1.5, BLINK_CYCLE = 0.12, BLINK_OPACITY_DIM = 0.3;
+
+const HEART_PANEL_W = 180, HEART_PANEL_H = 149;
+const HEART_PANEL_LEFT = 105, HEART_PANEL_TOP = 695;
+
+const GO_RETRY_Y_MIN = 472, GO_RETRY_Y_MAX = 532;
+const GO_TITLE_Y_MIN = 547, GO_TITLE_Y_MAX = 607;
+const GO_BTN_X_MIN = 95, GO_BTN_X_MAX = 295;
+
+// Obstacle patterns (port from Constants.ts)
+const PATTERNS = [
+  // Level 0 (Beginner)
+  { level:0, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:460, w:56, h:56 },
+    { type:'spike', rx:120, cy:460, w:56, h:56 },
+  ], coins:[{rx:40,cy:220}] },
+  { level:0, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:140, w:56, h:56 },
+    { type:'spike', rx:160, cy:140, w:56, h:56 },
+  ], coins:[{rx:80,cy:380}] },
+  { level:0, weight:0.8, obstacles:[], coins:[
+    {rx:0,cy:220},{rx:120,cy:220},{rx:240,cy:220},
+  ] },
+  { level:0, weight:0.8, obstacles:[
+    { type:'spike', rx:0,   cy:460, w:56, h:56 },
+    { type:'spike', rx:160, cy:460, w:56, h:56 },
+  ], coins:[{rx:80,cy:220},{rx:200,cy:220}] },
+  // Level 1
+  { level:1, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:460, w:56, h:56 },
+    { type:'spike', rx:80,  cy:460, w:56, h:56 },
+    { type:'spike', rx:160, cy:460, w:56, h:56 },
+    { type:'spike', rx:240, cy:460, w:56, h:56 },
+    { type:'spike', rx:320, cy:460, w:56, h:56 },
+  ], coins:[{rx:160,cy:220}] },
+  { level:1, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:460, w:56, h:56 },
+    { type:'spike', rx:80,  cy:460, w:56, h:56 },
+    { type:'spike', rx:240, cy:140, w:56, h:56 },
+    { type:'spike', rx:320, cy:140, w:56, h:56 },
+  ], coins:[{rx:160,cy:300}] },
+  { level:1, weight:1.0, obstacles:[
+    { type:'moving', rx:0, cy:300, w:73, h:73, moveRange:120, moveSpeed:2 },
+  ], coins:[{rx:160,cy:220}] },
+  { level:1, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:460, w:56, h:56 },
+    { type:'spike', rx:80,  cy:460, w:56, h:56 },
+    { type:'spike', rx:160, cy:460, w:56, h:56 },
+  ], coins:[{rx:0,cy:220},{rx:80,cy:220},{rx:160,cy:220}] },
+  // Level 2
+  { level:2, weight:1.0, obstacles:[
+    { type:'step', rx:0, cy:132, w:220, h:48 },
+    { type:'step', rx:0, cy:468, w:220, h:48 },
+  ], coins:[{rx:160,cy:300}] },
+  { level:2, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:460, w:56, h:56 },
+    { type:'spike', rx:80,  cy:460, w:56, h:56 },
+    { type:'spike', rx:240, cy:140, w:56, h:56 },
+    { type:'spike', rx:320, cy:140, w:56, h:56 },
+  ], coins:[{rx:160,cy:300},{rx:400,cy:380}] },
+  { level:2, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:140, w:56, h:56 },
+    { type:'spike', rx:80,  cy:140, w:56, h:56 },
+    { type:'step',  rx:300, cy:132, w:220, h:48 },
+    { type:'step',  rx:300, cy:468, w:220, h:48 },
+  ], coins:[{rx:460,cy:300}] },
+  // Level 4 (Expert)
+  { level:4, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:460, w:56, h:56 },
+    { type:'spike', rx:40,  cy:140, w:56, h:56 },
+    { type:'spike', rx:120, cy:460, w:56, h:56 },
+    { type:'spike', rx:160, cy:140, w:56, h:56 },
+    { type:'spike', rx:240, cy:460, w:56, h:56 },
+    { type:'spike', rx:280, cy:140, w:56, h:56 },
+  ], coins:[] },
+  { level:4, weight:1.0, obstacles:[
+    { type:'spike',  rx:0,   cy:140, w:56, h:56 },
+    { type:'spike',  rx:80,  cy:140, w:56, h:56 },
+    { type:'moving', rx:200, cy:300, w:73, h:73, moveRange:120, moveSpeed:2.5 },
+    { type:'step',   rx:320, cy:132, w:220, h:48 },
+    { type:'step',   rx:320, cy:468, w:220, h:48 },
+  ], coins:[] },
+  { level:4, weight:1.0, obstacles:[
+    { type:'spike', rx:0,   cy:460, w:56, h:56 },
+    { type:'spike', rx:80,  cy:460, w:56, h:56 },
+    { type:'spike', rx:160, cy:140, w:56, h:56 },
+    { type:'spike', rx:240, cy:140, w:56, h:56 },
+    { type:'step',  rx:420, cy:132, w:220, h:48 },
+    { type:'step',  rx:420, cy:468, w:220, h:48 },
+  ], coins:[] },
+  { level:4, weight:1.0, obstacles:[
+    { type:'spike',  rx:0,   cy:460, w:56, h:56 },
+    { type:'spike',  rx:80,  cy:460, w:56, h:56 },
+    { type:'spike',  rx:160, cy:140, w:56, h:56 },
+    { type:'spike',  rx:240, cy:140, w:56, h:56 },
+    { type:'step',   rx:420, cy:132, w:220, h:48 },
+    { type:'step',   rx:420, cy:468, w:220, h:48 },
+    { type:'moving', rx:580, cy:300, w:73, h:73, moveRange:140, moveSpeed:3 },
+  ], coins:[] },
+];
+
+const WALK_FRAME_DUR_BASE = 0.12;
+
+// ════════════════════════════════════════════════════════════════
+// §2  Asset list
+// ════════════════════════════════════════════════════════════════
+const IMG = {
+  bg:           'assets/images/Background.png',
+  ceiling:      'assets/images/base2_ceiling.png',
+  floor:        'assets/images/base2_floor.png',
+  kv:           'assets/images/FlipGravityKV.png',
+  uiBase:       'assets/images/UI_base2.png',
+  jumpBtn:      'assets/images/jump_button.png',
+  flipBtn:      'assets/images/flip_button2.png',
+  deleteBtn:    'assets/images/delete_obstacle.png',
+  coin:         'assets/images/coin.png',
+  player:       'assets/images/player_1.png',
+  playerAir:    'assets/images/player_air_1.png',
+  slimeRed:     'assets/images/slime_red_0.png',
+  slimePurple:  'assets/images/slime_purple_0.png',
+  birdBlue:     'assets/images/bird_blue_0.png',
+  step:         'assets/images/step_obstacle_0.png',
+  heart0:       'assets/images/heart_0.png',
+  heart1:       'assets/images/heart_1.png',
+  heart2:       'assets/images/heart_2.png',
+  heart3:       'assets/images/heart_3.png',
+  walk1:        'assets/images/player_walk_1.png',
+  walk3:        'assets/images/player_walk_3.png',
+  walk5:        'assets/images/player_walk_5.png',
+  walk7:        'assets/images/player_walk_7.png',
+  walk9:        'assets/images/player_walk_9.png',
+  walk11:       'assets/images/player_walk_11.png',
+};
+
+const AUDIO = {
+  titleBgm:   'assets/audio/title_bgm.mp3',
+  playBgm:    'assets/audio/playing_bgm.mp3',
+  resultBgm:  'assets/audio/result_bgm.mp3',
+  flip:       'assets/audio/flip_se.wav',
+  doubleFlip: 'assets/audio/double_flip_se.wav',
+  jump:       'assets/audio/flip_se.wav', // jump SE not in audio dir; reuse flip
+  coin:       'assets/audio/coin_se.wav',
+  death:      'assets/audio/death_se.wav',
+  button:     'assets/audio/button_se.wav',
+  speedup:    'assets/audio/speedup_se.wav',
+};
+
+// ════════════════════════════════════════════════════════════════
+// §3  Image loader (works under file:// via Image() element)
+// ════════════════════════════════════════════════════════════════
+const tex = {};
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('img load failed: ' + src));
+    img.src = src;
+  });
+}
+
+async function loadAllImages(onProgress) {
+  const keys = Object.keys(IMG);
+  let done = 0;
+  for (const k of keys) {
+    try {
+      const img = await loadImage(IMG[k]);
+      tex[k] = PIXI.Texture.from(img);
+    } catch (e) {
+      console.warn(e.message);
+    }
+    done++;
+    if (onProgress) onProgress(done / keys.length);
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// §4  Audio (Howler with HTML5 mode for file:// compatibility)
+// ════════════════════════════════════════════════════════════════
+const BGM_VOLUME = 0.3, SE_VOLUME = 0.5;
+const BGM_FADE = 1800;
+const sfx = {};
+const bgm = {};
+let currentBgm = null;
+
+function initAudio() {
+  // HTML5 Audio mode (html5:true): plays via <audio> element instead of Web Audio.
+  // Web Audio requires fetch() which is CORS-blocked on file:// origins; <audio>
+  // src loads directly without fetch. Tradeoff: each Howl needs an individual
+  // user-gesture unlock — handled in unlockAudio() by a silent play+pause across
+  // all BGMs at the first tap.
+  for (const k of ['flip','doubleFlip','jump','coin','death','button','speedup']) {
+    sfx[k] = new Howl({ src:[AUDIO[k]], volume:SE_VOLUME, html5:true, preload:true, pool:5 });
+  }
+  for (const k of ['titleBgm','playBgm','resultBgm']) {
+    bgm[k] = new Howl({ src:[AUDIO[k]], loop:true, volume:0, html5:true, preload:true });
+  }
+}
+
+function playSfx(name) {
+  const s = sfx[name];
+  if (!s) return;
+  try { s.play(); } catch(e) {}
+}
+
+function switchBgm(name) {
+  const target = bgm[name];
+  if (!target || target === currentBgm) return;
+  if (currentBgm) {
+    const old = currentBgm;
+    try { old.fade(old.volume(), 0, BGM_FADE); } catch(_) {}
+    setTimeout(() => { try { old.stop(); } catch(_){} }, BGM_FADE + 50);
+  }
+  try {
+    target.volume(0);
+    const id = target.play();
+    // fade with explicit sound id so the right instance ramps up
+    target.fade(0, BGM_VOLUME, BGM_FADE, id);
+  } catch(e) { console.warn('BGM play failed', name, e); }
+  currentBgm = target;
+}
+
+const GameAudio = {
+  playTitleBGM:  () => switchBgm('titleBgm'),
+  playPlayBGM:   () => switchBgm('playBgm'),
+  playResultBGM: () => switchBgm('resultBgm'),
+  playFlip:       () => playSfx('flip'),
+  playDoubleFlip: () => playSfx('doubleFlip'),
+  playJump:       () => playSfx('jump'),
+  playCoin:       () => playSfx('coin'),
+  playDeath:      () => playSfx('death'),
+  playButton:     () => playSfx('button'),
+  playLightning:  () => playSfx('death'),
+  playSpeedup:    () => playSfx('speedup'),
+};
+
+// ════════════════════════════════════════════════════════════════
+// §5  Pixi App + letterbox resize
+// ════════════════════════════════════════════════════════════════
+const app = new PIXI.Application();
+let stageScale = 1;
+let stageOffsetX = 0, stageOffsetY = 0;
+
+async function initApp() {
+  await app.init({
+    background: 0x000000,
+    resizeTo: window,
+    antialias: true,
+    autoDensity: true,
+    resolution: Math.max(1, Math.min(2, window.devicePixelRatio || 1)),
+  });
+  document.body.appendChild(app.canvas);
+  // Disable system gestures on the canvas
+  app.canvas.style.touchAction = 'none';
+  window.addEventListener('resize', layoutStage);
+}
+
+function layoutStage() {
+  // app.screen is Pixi's CSS-pixel rectangle (independent of devicePixelRatio).
+  const W = app.screen.width;
+  const H = app.screen.height;
+  stageScale = Math.min(W / CANVAS_W, H / CANVAS_H);
+  stageOffsetX = (W - CANVAS_W * stageScale) / 2;
+  stageOffsetY = (H - CANVAS_H * stageScale) / 2;
+  root.scale.set(stageScale);
+  root.position.set(stageOffsetX, stageOffsetY);
+}
+
+// Root container (design space 390x844, scaled to fit window)
+const root = new PIXI.Container();
+// Mask clips overflow outside the 390x844 design area
+const rootMask = new PIXI.Graphics().rect(0, 0, CANVAS_W, CANVAS_H).fill(0xffffff);
+root.addChild(rootMask);
+root.mask = rootMask;
+
+// ════════════════════════════════════════════════════════════════
+// §6  Layer containers (back to front)
+// ════════════════════════════════════════════════════════════════
+const layerBg        = new PIXI.Container();
+const layerGround    = new PIXI.Container();
+const layerObs       = new PIXI.Container();
+const layerCoin      = new PIXI.Container();
+const layerPlayer    = new PIXI.Container();
+const layerParticle  = new PIXI.Container();
+const layerPopup     = new PIXI.Container();
+const layerLightning = new PIXI.Container();
+const layerHud       = new PIXI.Container();
+const layerPanel     = new PIXI.Container();
+const layerHeart     = new PIXI.Container();
+const layerTitle     = new PIXI.Container();
+const layerGameOver  = new PIXI.Container();
+
+for (const L of [layerBg, layerGround, layerObs, layerCoin, layerPlayer, layerParticle,
+                 layerPopup, layerLightning, layerHud, layerPanel, layerHeart,
+                 layerTitle, layerGameOver]) {
+  root.addChild(L);
+}
+
+// ════════════════════════════════════════════════════════════════
+// §7  Build static visuals
+// ════════════════════════════════════════════════════════════════
+
+// --- Background (parallax x2) ---
+const bg0 = new PIXI.Sprite();
+const bg1 = new PIXI.Sprite();
+function setupBg(s) {
+  s.texture = tex.bg;
+  // Scale so height = 844 keeping aspect (Background.png is 2024x1024)
+  const aspect = s.texture.height > 0 ? s.texture.width / s.texture.height : 2;
+  s.height = CANVAS_H;
+  s.width  = CANVAS_H * aspect;
+  s.y = 0;
+}
+
+// --- Ground frame: ceiling + floor tiles x2 each ---
+const ceiling0 = new PIXI.Sprite();
+const ceiling1 = new PIXI.Sprite();
+const floor0   = new PIXI.Sprite();
+const floor1   = new PIXI.Sprite();
+
+function setupCeiling(s) {
+  s.texture = tex.ceiling;
+  // Scale to width 390 keeping aspect; anchor bottom = CEILING_Y (100)
+  const aspect = s.texture.width / s.texture.height; // 585/304 ≈ 1.924
+  s.width = CANVAS_W;
+  s.height = CANVAS_W / aspect;       // ≈ 202.67
+  s.y = CEILING_Y - s.height;          // bottom-aligned at y=100
+}
+function setupFloor(s) {
+  s.texture = tex.floor;
+  const aspect = s.texture.width / s.texture.height; // 585/486 ≈ 1.204
+  s.width = CANVAS_W;
+  s.height = CANVAS_W / aspect;
+  s.y = FLOOR_Y;
+}
+
+// --- Player (texture & size set in boot() / syncRender()) ---
+const playerSprite = new PIXI.Sprite();
+playerSprite.anchor.set(0.5);
+
+// --- Obstacles pool (16) ---
+const obsSprites = [];
+for (let i = 0; i < OBSTACLE_SLOTS; i++) {
+  const s = new PIXI.Sprite();
+  s.anchor.set(0.5);
+  s.visible = false;
+  obsSprites.push(s);
+  layerObs.addChild(s);
+}
+
+// --- Coin pool (8) - textures bound in boot() ---
+const coinSprites = [];
+for (let i = 0; i < COIN_SLOTS; i++) {
+  const s = new PIXI.Sprite();
+  s.anchor.set(0.5);
+  s.visible = false;
+  coinSprites.push(s);
+  layerCoin.addChild(s);
+}
+
+// --- Particle pool (12, simple circles) - texture generated in boot() ---
+let particleTex = null;
+const ptSprites = [];
+for (let i = 0; i < PARTICLE_SLOTS; i++) {
+  const s = new PIXI.Sprite();
+  s.anchor.set(0.5);
+  s.visible = false;
+  ptSprites.push(s);
+  layerParticle.addChild(s);
+}
+
+// --- Popups (3 text slots) ---
+const popupTexts = [];
+const popupStyle = new PIXI.TextStyle({
+  fill: 0xffd700,
+  fontSize: 20,
+  fontWeight: 'bold',
+  fontFamily: 'system-ui, "Segoe UI", Helvetica, Arial, sans-serif',
+});
+for (let i = 0; i < POPUP_SLOTS; i++) {
+  const t = new PIXI.Text({ text: '', style: popupStyle });
+  t.visible = false;
+  popupTexts.push(t);
+  layerPopup.addChild(t);
+}
+
+// --- Lightning flash ---
+const lightning = new PIXI.Graphics().rect(0, 0, CANVAS_W, 644).fill(0xffffff);
+lightning.alpha = 0;
+layerLightning.addChild(lightning);
+
+// --- HUD: score text (2-layer shadow) ---
+const scoreStyleMain = new PIXI.TextStyle({
+  fill: 0xffffff, fontSize: 22, fontWeight: 'bold',
+  fontFamily: 'system-ui, "Segoe UI", Helvetica, Arial, sans-serif',
+  align: 'center',
+});
+const scoreStyleShadow = new PIXI.TextStyle({
+  fill: 0x000000, fontSize: 22, fontWeight: 'bold',
+  fontFamily: 'system-ui, "Segoe UI", Helvetica, Arial, sans-serif',
+  align: 'center',
+});
+const scoreShadow = new PIXI.Text({ text: 'SCORE: 0', style: scoreStyleShadow });
+const scoreText   = new PIXI.Text({ text: 'SCORE: 0', style: scoreStyleMain });
+scoreShadow.anchor.set(0.5, 0); scoreText.anchor.set(0.5, 0);
+scoreShadow.x = CANVAS_W/2 + 2; scoreShadow.y = 77;
+scoreText.x   = CANVAS_W/2;     scoreText.y   = 75;
+scoreShadow.alpha = 0; scoreText.alpha = 0;
+layerHud.addChild(scoreShadow, scoreText);
+
+// --- GOD MODE indicator ---
+const godStyleShadow = new PIXI.TextStyle({ fill: 0x000000, fontSize: 20, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif' });
+const godStyleMain   = new PIXI.TextStyle({ fill: 0xffd700, fontSize: 20, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif' });
+const godShadow = new PIXI.Text({ text: 'GOD MODE', style: godStyleShadow });
+const godText   = new PIXI.Text({ text: 'GOD MODE', style: godStyleMain });
+godShadow.x = 252; godShadow.y = 96;
+godText.x   = 250; godText.y   = 94;
+godShadow.alpha = 0; godText.alpha = 0;
+layerHud.addChild(godShadow, godText);
+
+// --- SPEED UP! text ---
+const suStyleShadow = new PIXI.TextStyle({ fill: 0x000000, fontSize: 38, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif' });
+const suStyleMain   = new PIXI.TextStyle({ fill: 0x00ffff, fontSize: 38, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif' });
+const suShadow = new PIXI.Text({ text: 'SPEED UP!', style: suStyleShadow });
+const suText   = new PIXI.Text({ text: 'SPEED UP!', style: suStyleMain });
+suShadow.x = 57; suShadow.y = 284;
+suText.x   = 55; suText.y   = 282;
+suShadow.alpha = 0; suText.alpha = 0;
+layerHud.addChild(suShadow, suText);
+
+// --- Tutorial overlay ---
+const tutStyleShadow = new PIXI.TextStyle({ fill: 0x000000, fontSize: 24, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif' });
+const tutStyleMain   = new PIXI.TextStyle({ fill: 0xffffff, fontSize: 24, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif' });
+const tutShadow = new PIXI.Text({ text: 'Tap anywhere to FLIP', style: tutStyleShadow });
+const tutText   = new PIXI.Text({ text: 'Tap anywhere to FLIP', style: tutStyleMain });
+tutShadow.x = 72; tutShadow.y = 322;
+tutText.x   = 70; tutText.y   = 320;
+tutShadow.alpha = 0; tutText.alpha = 0;
+layerHud.addChild(tutShadow, tutText);
+
+// --- Control panel ---
+const panelBg = new PIXI.Sprite();  // UI_base2 cropped to bottom region
+const jumpBtn = new PIXI.Sprite();
+const flipBtn = new PIXI.Sprite();
+const delBtn  = new PIXI.Sprite();
+const btnBaseScale = { jump: 1, flip: 1, del: 1 };  // captured after setupPanel
+const cdOverlay = new PIXI.Graphics();   // black circle for cooldown
+const cdText = new PIXI.Text({ text: '', style: new PIXI.TextStyle({ fill: 0xffffff, fontSize: 28, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif' }) });
+
+function setupPanel() {
+  // UI_base2 PNG: 585x1266. Cropped visible region is x≈10, y≈836, w≈564, h≈383
+  const src = tex.uiBase.source;
+  const fx = Math.round(0.0171 * src.width);
+  const fy = Math.round(0.6604 * src.height);
+  const fw = Math.round(0.9641 * src.width);
+  const fh = Math.round(0.3025 * src.height);
+  panelBg.texture = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(fx, fy, fw, fh) });
+  panelBg.width = CANVAS_W; panelBg.height = 200;
+  panelBg.x = 0; panelBg.y = PANEL_Y;
+
+  // Buttons (Viewbox 0.08,0.08,0.84,0.84 crops off transparent border)
+  function btnTex(t) {
+    const s = t.source;
+    const fx = Math.round(0.08 * s.width), fy = Math.round(0.08 * s.height);
+    const fw = Math.round(0.84 * s.width), fh = Math.round(0.84 * s.height);
+    return new PIXI.Texture({ source: s, frame: new PIXI.Rectangle(fx, fy, fw, fh) });
+  }
+
+  delBtn.texture = btnTex(tex.deleteBtn);
+  delBtn.anchor.set(0.5);
+  delBtn.width = 88; delBtn.height = 88;
+  delBtn.x = BTN_DELETE_X; delBtn.y = BTN_DELETE_Y;
+
+  jumpBtn.texture = btnTex(tex.jumpBtn);
+  jumpBtn.anchor.set(0.5);
+  jumpBtn.width = 96; jumpBtn.height = 96;
+  jumpBtn.x = BTN_JUMP_X; jumpBtn.y = BTN_JUMP_Y;
+
+  flipBtn.texture = btnTex(tex.flipBtn);
+  flipBtn.anchor.set(0.5);
+  flipBtn.width = 96; flipBtn.height = 96;
+  flipBtn.x = BTN_FLIP_X; flipBtn.y = BTN_FLIP_Y;
+
+  // Capture base scales after width/height have set them
+  btnBaseScale.del  = delBtn.scale.x;
+  btnBaseScale.jump = jumpBtn.scale.x;
+  btnBaseScale.flip = flipBtn.scale.x;
+
+  // Cooldown overlay (circle over delete button)
+  cdOverlay.clear().circle(0, 0, 44).fill({ color: 0x000000, alpha: 0.8 });
+  cdOverlay.x = BTN_DELETE_X; cdOverlay.y = BTN_DELETE_Y;
+  cdOverlay.alpha = 0;
+  cdText.anchor.set(0.5);
+  cdText.x = BTN_DELETE_X; cdText.y = BTN_DELETE_Y;
+  cdText.alpha = 0;
+
+  layerPanel.addChild(panelBg, delBtn, jumpBtn, flipBtn, cdOverlay, cdText);
+}
+
+// --- Heart panel (width/height set after texture binding in updateHeartUI) ---
+const heartSprite = new PIXI.Sprite();
+heartSprite.x = HEART_PANEL_LEFT; heartSprite.y = HEART_PANEL_TOP;
+heartSprite.alpha = 0;
+layerHeart.addChild(heartSprite);
+
+// --- Title screen ---
+const titleKv = new PIXI.Sprite();
+const tapBtnBg = new PIXI.Graphics();
+const tapBtnText = new PIXI.Text({ text: 'Tap to Start!', style: new PIXI.TextStyle({
+  fill: 0xffffff, fontSize: 22, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+const bestText = new PIXI.Text({ text: '', style: new PIXI.TextStyle({
+  fill: 0xffd700, fontSize: 20, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+
+function setupTitle() {
+  titleKv.texture = tex.kv;
+  // UniformToFill behavior: scale so larger axis covers, centered
+  const src = tex.kv;
+  const tw = src.width, th = src.height;
+  const sc = Math.max(CANVAS_W/tw, CANVAS_H/th);
+  titleKv.width = tw * sc; titleKv.height = th * sc;
+  titleKv.x = (CANVAS_W - titleKv.width)/2;
+  titleKv.y = (CANVAS_H - titleKv.height)/2;
+
+  // Tap button (gradient cyan->blue, rounded, 250x64, centered at top 610)
+  tapBtnBg.clear()
+    .roundRect(0, 0, 250, 64, 32)
+    .fill({ color: 0x0088ff });
+  // overlay lighter cyan for fake gradient
+  const grad = new PIXI.Graphics()
+    .roundRect(0, 0, 250, 64, 32)
+    .fill({ color: 0x00ffff, alpha: 0.5 });
+  tapBtnBg.addChild(grad);
+  // Mask cyan to left half via simple gradient approximation
+  grad.alpha = 0.5;
+  tapBtnBg.x = (CANVAS_W - 250)/2;
+  tapBtnBg.y = 610;
+
+  tapBtnText.anchor.set(0.5);
+  tapBtnText.x = CANVAS_W/2;
+  tapBtnText.y = 610 + 32;
+
+  bestText.anchor.set(0.5, 0);
+  bestText.x = CANVAS_W/2;
+  bestText.y = 700;
+
+  layerTitle.addChild(titleKv, tapBtnBg, tapBtnText, bestText);
+  layerTitle.visible = false;
+}
+
+// --- GameOver screen ---
+const goOverlay = new PIXI.Graphics().rect(0, 0, CANVAS_W, CANVAS_H).fill({ color: 0x000000, alpha: 0.8 });
+const goTitle = new PIXI.Text({ text: 'GAME OVER', style: new PIXI.TextStyle({
+  fill: 0xffffff, fontSize: 40, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+const goTitleShadow = new PIXI.Text({ text: 'GAME OVER', style: new PIXI.TextStyle({
+  fill: 0x000000, fontSize: 40, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+const goFinalScore = new PIXI.Text({ text: 'SCORE: 0', style: new PIXI.TextStyle({
+  fill: 0x00ffff, fontSize: 30, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+const goBestScore = new PIXI.Text({ text: 'BEST: 0', style: new PIXI.TextStyle({
+  fill: 0xffd700, fontSize: 22, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+const goNew = new PIXI.Text({ text: 'NEW!', style: new PIXI.TextStyle({
+  fill: 0xff4444, fontSize: 26, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+const goRetryBg = new PIXI.Graphics();
+const goRetryText = new PIXI.Text({ text: 'RETRY', style: new PIXI.TextStyle({
+  fill: 0x00ffff, fontSize: 24, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+const goTitleBtnBg = new PIXI.Graphics();
+const goTitleBtnText = new PIXI.Text({ text: 'TITLE', style: new PIXI.TextStyle({
+  fill: 0x00ffff, fontSize: 24, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif',
+}) });
+
+function setupGameOver() {
+  goTitleShadow.anchor.set(0.5, 0);
+  goTitle.anchor.set(0.5, 0);
+  goTitleShadow.x = CANVAS_W/2 + 3; goTitleShadow.y = 242 + 3;
+  goTitle.x = CANVAS_W/2; goTitle.y = 242;
+
+  goFinalScore.anchor.set(0.5, 0);
+  goFinalScore.x = CANVAS_W/2; goFinalScore.y = 312;
+
+  goBestScore.anchor.set(0.5, 0);
+  goBestScore.x = CANVAS_W/2; goBestScore.y = 360;
+
+  goNew.anchor.set(0.5, 0);
+  goNew.x = CANVAS_W/2; goNew.y = 400;
+  goNew.alpha = 0;
+
+  goRetryBg.clear()
+    .roundRect(0, 0, 200, 60, 8)
+    .fill({ color: 0xffffff, alpha: 0.2 })
+    .stroke({ width: 2, color: 0x00ffff });
+  goRetryBg.x = (CANVAS_W - 200)/2;
+  goRetryBg.y = GO_RETRY_Y_MIN;
+  goRetryText.anchor.set(0.5);
+  goRetryText.x = CANVAS_W/2; goRetryText.y = (GO_RETRY_Y_MIN + GO_RETRY_Y_MAX)/2;
+
+  goTitleBtnBg.clear()
+    .roundRect(0, 0, 200, 60, 8)
+    .fill({ color: 0xffffff, alpha: 0.2 })
+    .stroke({ width: 2, color: 0x00ffff });
+  goTitleBtnBg.x = (CANVAS_W - 200)/2;
+  goTitleBtnBg.y = GO_TITLE_Y_MIN;
+  goTitleBtnText.anchor.set(0.5);
+  goTitleBtnText.x = CANVAS_W/2; goTitleBtnText.y = (GO_TITLE_Y_MIN + GO_TITLE_Y_MAX)/2;
+
+  layerGameOver.addChild(goOverlay, goTitleShadow, goTitle, goFinalScore, goBestScore, goNew,
+                        goRetryBg, goRetryText, goTitleBtnBg, goTitleBtnText);
+  layerGameOver.visible = false;
+}
+
+// ════════════════════════════════════════════════════════════════
+// §8  Game state
+// ════════════════════════════════════════════════════════════════
+const state = {
+  mode: 'title',           // 'title' | 'playing' | 'dead' | 'gameover'
+  // Player
+  playerY: PLAYER_Y_ON_FLOOR,
+  playerVY: 0,
+  gravityDir: 1,
+  isGrounded: true,
+  isFlipping: false,
+  isFlipAir: false,
+  walkTimer: 0,
+  walkFrameIndex: 0,
+  flipTimer: 0,
+  flipFromAngle: 0,
+  flipToAngle: 0,
+  currentAngle: 0,
+  hasDoubleFlipped: false,
+  isDead: false,
+  godMode: false,
+  godTapCount: 0,
+  // Lives
+  lives: INITIAL_LIVES,
+  invulnTimer: 0,
+  invulnBlinkTimer: 0,
+  invulnBlinkOn: true,
+  // Scroll
+  scrollSpeed: 0,
+  bgOffset: 0,
+  gndOffset: 0,
+  // Difficulty
+  elapsedTime: 0,
+  currentLevel: -1,
+  spawnTimer: 0,
+  // Pools
+  obstacles: [],
+  coins: [],
+  particles: [],
+  popups: [],
+  // Score
+  score: 0,
+  distanceTraveled: 0,
+  coinsCollected: 0,
+  highScore: 0,
+  wasNewHighScore: false,
+  // Tutorial
+  tutorialShown: false,
+  tutorialTimer: -1,
+  // Effects
+  speedUpTimer: 0,
+  lightningTimer: 0,
+  blinkTimer: 0,
+  emergencyCD: 0,
+  groundedStepIndex: -1,
+  // Button press timers
+  jumpPressT: 0,
+  flipPressT: 0,
+  delPressT: 0,
+  // Death delay / countup
+  deathTimer: 0,
+  scoreCountupTimer: 0,
+  scoreCountupStart: 0,
+};
+
+function initPools() {
+  for (let i = 0; i < OBSTACLE_SLOTS; i++) state.obstacles.push({
+    active:false, type:'spike', x:0, y:0, w:0, h:0, baseY:0,
+    moveRange:0, moveSpeed:0, moveTimer:0,
+    sprite:'slime_red', flipX:false, flipY:false,
+  });
+  for (let i = 0; i < COIN_SLOTS; i++) state.coins.push({ active:false, x:0, y:0 });
+  for (let i = 0; i < PARTICLE_SLOTS; i++) state.particles.push({
+    active:false, x:0, y:0, vx:0, vy:0, life:0, maxLife:0, color:0xffffff,
+  });
+  for (let i = 0; i < POPUP_SLOTS; i++) state.popups.push({
+    active:false, x:0, y:0, text:'', life:0, maxLife:0,
+  });
+}
+
+const OBSTACLE_TEX_KEY = {
+  slime_red: 'slimeRed',
+  slime_purple: 'slimePurple',
+  bird_blue: 'birdBlue',
+  step_obstacle: 'step',
+};
+
+// ════════════════════════════════════════════════════════════════
+// §9  Game logic (ported from FlipGravity.ts)
+// ════════════════════════════════════════════════════════════════
+
+function showTitle() {
+  state.mode = 'title';
+  state.isDead = false;
+  state.godMode = false;
+  state.godTapCount = 0;
+
+  layerTitle.visible = true;
+  layerGameOver.visible = false;
+  for (const s of [scoreShadow, scoreText, godShadow, godText, suShadow, suText, tutShadow, tutText]) s.alpha = 0;
+  panelBg.alpha = jumpBtn.alpha = flipBtn.alpha = delBtn.alpha = 0;
+  playerSprite.alpha = 0;
+  heartSprite.alpha = 0;
+  goNew.alpha = 0;
+  state.tutorialTimer = -1;
+  lightning.alpha = 0;
+  cdOverlay.alpha = 0; cdText.alpha = 0;
+
+  for (const o of state.obstacles) o.active = false;
+  for (const c of state.coins) c.active = false;
+  for (const p of state.particles) p.active = false;
+  for (const p of state.popups) p.active = false;
+
+  bestText.text = state.highScore > 0 ? `BEST: ${state.highScore}` : '';
+
+  GameAudio.playTitleBGM();
+  hideLoading();
+}
+
+function startGame() {
+  state.mode = 'playing';
+
+  layerTitle.visible = false;
+  layerGameOver.visible = false;
+  for (const s of [scoreShadow, scoreText]) s.alpha = 1;
+  panelBg.alpha = jumpBtn.alpha = flipBtn.alpha = delBtn.alpha = 1;
+  playerSprite.alpha = 1;
+  godShadow.alpha = godText.alpha = state.godMode ? 1 : 0;
+
+  state.elapsedTime = 0;
+  state.currentLevel = -1;
+  state.spawnTimer = 0;
+  state.score = 0;
+  state.distanceTraveled = 0;
+  state.coinsCollected = 0;
+  state.wasNewHighScore = false;
+  state.emergencyCD = 0;
+  state.lightningTimer = 0;
+  state.speedUpTimer = 0;
+  state.deathTimer = 0;
+
+  state.lives = INITIAL_LIVES;
+  state.invulnTimer = 0;
+  state.invulnBlinkTimer = 0;
+  state.invulnBlinkOn = true;
+  heartSprite.alpha = 1;
+  updateHeartUI();
+
+  resetPlayer();
+  for (const o of state.obstacles) o.active = false;
+  for (const c of state.coins) c.active = false;
+  for (const p of state.particles) p.active = false;
+  for (const p of state.popups) p.active = false;
+
+  updateDifficulty();
+  GameAudio.playPlayBGM();
+
+  if (!state.tutorialShown) {
+    state.tutorialShown = true;
+    state.tutorialTimer = 0;
+  }
+}
+
+function resetPlayer() {
+  state.playerY = PLAYER_Y_ON_FLOOR;
+  state.playerVY = 0;
+  state.gravityDir = 1;
+  state.isGrounded = true;
+  state.isFlipping = false;
+  state.isFlipAir = false;
+  state.flipTimer = 0;
+  state.flipFromAngle = 0;
+  state.flipToAngle = 0;
+  state.currentAngle = 0;
+  state.hasDoubleFlipped = false;
+  state.isDead = false;
+  state.groundedStepIndex = -1;
+  playerSprite.tint = 0xffffff;
+}
+
+function updateHeartUI() {
+  const idx = Math.max(0, Math.min(3, state.lives));
+  heartSprite.texture = tex['heart' + idx];
+  heartSprite.width = HEART_PANEL_W;
+  heartSprite.height = HEART_PANEL_H;
+}
+
+function isInvulnerable() { return state.invulnTimer > 0; }
+
+function takeDamage() {
+  state.lives = Math.max(0, state.lives - 1);
+  updateHeartUI();
+  if (state.lives <= 0) { die(); return; }
+  GameAudio.playDeath();
+  state.invulnTimer = INVULN_DURATION;
+  state.invulnBlinkTimer = 0;
+  state.invulnBlinkOn = true;
+  playerSprite.alpha = 1;
+}
+
+function tickInvulnerability(dt) {
+  if (state.invulnTimer <= 0) return;
+  state.invulnTimer -= dt;
+  state.invulnBlinkTimer += dt;
+  if (state.invulnBlinkTimer >= BLINK_CYCLE) {
+    state.invulnBlinkTimer -= BLINK_CYCLE;
+    state.invulnBlinkOn = !state.invulnBlinkOn;
+    playerSprite.alpha = state.invulnBlinkOn ? 1 : BLINK_OPACITY_DIM;
+  }
+  if (state.invulnTimer <= 0) {
+    state.invulnTimer = 0;
+    state.invulnBlinkOn = true;
+    playerSprite.alpha = 1;
+  }
+}
+
+function die() {
+  if (state.isDead) return;
+  state.isDead = true;
+  state.mode = 'dead';
+  state.deathTimer = DEATH_DELAY;
+  state.playerVY = 0;
+  spawnParticles(PLAYER_X, state.playerY, 10, 0xff4444);
+  playerSprite.tint = 0xff4444;
+  tutShadow.alpha = tutText.alpha = 0;
+  state.tutorialTimer = -1;
+  GameAudio.playDeath();
+}
+
+function showGameOver() {
+  state.mode = 'gameover';
+  for (const s of [scoreShadow, scoreText]) s.alpha = 0;
+  panelBg.alpha = jumpBtn.alpha = flipBtn.alpha = delBtn.alpha = 0;
+  heartSprite.alpha = 0;
+  cdOverlay.alpha = 0; cdText.alpha = 0;
+  layerGameOver.visible = true;
+
+  if (state.score > state.highScore) {
+    state.highScore = state.score;
+    state.wasNewHighScore = true;
+    try { localStorage.setItem('flipgravity.highscore', String(state.highScore)); } catch(_) {}
+  } else {
+    state.wasNewHighScore = false;
+  }
+
+  state.scoreCountupTimer = 0;
+  state.scoreCountupStart = 0;
+  goNew.alpha = 0;
+  goFinalScore.text = 'SCORE: 0';
+  goBestScore.text = `BEST: ${state.highScore}`;
+
+  GameAudio.playResultBGM();
+}
+
+// --- Player update ---
+function updatePlayer(dt) {
+  tickInvulnerability(dt);
+
+  if (state.isFlipping) {
+    state.flipTimer += dt;
+    const t = Math.min(1, state.flipTimer / FLIP_DURATION);
+    const eased = 1 - (1 - t) * (1 - t);
+    let delta = state.flipToAngle - state.flipFromAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    state.currentAngle = state.flipFromAngle + delta * eased;
+    if (t >= 1) {
+      state.isFlipping = false;
+      state.currentAngle = state.flipToAngle;
+    }
+  }
+
+  if (state.isDead) return;
+
+  state.playerVY += GRAVITY * state.gravityDir * dt;
+  if (Math.abs(state.playerVY) > MAX_FALL_SPEED) {
+    state.playerVY = Math.sign(state.playerVY) * MAX_FALL_SPEED;
+  }
+  state.playerY += state.playerVY * dt;
+
+  if (state.playerY >= PLAYER_Y_ON_FLOOR && state.gravityDir === 1) {
+    state.playerY = PLAYER_Y_ON_FLOOR;
+    state.playerVY = 0;
+    if (!state.isGrounded) {
+      spawnLandingParticles(PLAYER_X, state.playerY + PLAYER_HALF);
+      state.isGrounded = true;
+      state.isFlipAir = false;
+      state.hasDoubleFlipped = false;
+    }
+  } else if (state.playerY <= PLAYER_Y_ON_CEIL && state.gravityDir === -1) {
+    state.playerY = PLAYER_Y_ON_CEIL;
+    state.playerVY = 0;
+    if (!state.isGrounded) {
+      spawnLandingParticles(PLAYER_X, state.playerY - PLAYER_HALF);
+      state.isGrounded = true;
+      state.isFlipAir = false;
+      state.hasDoubleFlipped = false;
+    }
+  } else {
+    if (state.groundedStepIndex >= 0) {
+      const o = state.obstacles[state.groundedStepIndex];
+      const horizontalOverlap = o.active && o.type === 'step' &&
+        Math.abs(PLAYER_X - o.x) * 2 < PLAYER_HITBOX_SIZE + o.w;
+      if (horizontalOverlap) {
+        if (state.gravityDir === 1) {
+          state.playerY = (o.y - o.h/2) - PLAYER_HALF;
+        } else {
+          state.playerY = (o.y + o.h/2) + PLAYER_HALF;
+        }
+        state.playerVY = 0;
+        state.isGrounded = true;
+      } else {
+        state.groundedStepIndex = -1;
+        state.isGrounded = false;
+      }
+    } else {
+      state.isGrounded = false;
+    }
+  }
+
+  if (state.isGrounded && !state.isFlipAir) {
+    const ratio = state.scrollSpeed > 0 ? SCROLL_SPEEDS[0] / state.scrollSpeed : 1;
+    const frameDur = WALK_FRAME_DUR_BASE * ratio;
+    state.walkTimer += dt;
+    while (state.walkTimer >= frameDur) {
+      state.walkTimer -= frameDur;
+      state.walkFrameIndex = (state.walkFrameIndex + 1) % 6;
+    }
+  } else {
+    state.walkTimer = 0;
+    state.walkFrameIndex = 0;
+  }
+}
+
+function doFlip() {
+  if (state.mode !== 'playing' || state.isDead) return;
+  if (state.isGrounded) {
+    state.gravityDir *= -1;
+    state.playerVY = 0;
+    state.isGrounded = false;
+    state.groundedStepIndex = -1;
+    syncBirdFlip();
+    startFlipAnim();
+    GameAudio.playFlip();
+  } else if (!state.hasDoubleFlipped) {
+    state.gravityDir *= -1;
+    state.playerVY = 0;
+    state.hasDoubleFlipped = true;
+    state.groundedStepIndex = -1;
+    syncBirdFlip();
+    startFlipAnim();
+    GameAudio.playDoubleFlip();
+  }
+}
+
+function syncBirdFlip() {
+  const flipped = state.gravityDir === -1;
+  for (const o of state.obstacles) {
+    if (o.active && o.sprite === 'bird_blue') o.flipY = flipped;
+  }
+}
+
+function startFlipAnim() {
+  state.isFlipping = true;
+  state.isFlipAir = true;
+  state.flipTimer = 0;
+  state.flipFromAngle = state.currentAngle;
+  state.flipToAngle = state.gravityDir === 1 ? 0 : 180;
+}
+
+function doJump() {
+  if (state.mode !== 'playing' || state.isDead) return;
+  if (!state.isGrounded) return;
+  state.playerVY = -state.gravityDir * JUMP_VELOCITY;
+  state.isGrounded = false;
+  state.groundedStepIndex = -1;
+  GameAudio.playJump();
+}
+
+function doEmergencyDelete() {
+  if (state.mode !== 'playing' || state.isDead) return;
+  if (state.emergencyCD > 0) return;
+  for (const o of state.obstacles) o.active = false;
+  for (const c of state.coins) c.active = false;
+  state.lightningTimer = LIGHTNING_DURATION;
+  lightning.alpha = 1;
+  state.emergencyCD = EMERGENCY_COOLDOWN;
+  GameAudio.playLightning();
+}
+
+function updateLightning(dt) {
+  if (state.lightningTimer <= 0) {
+    if (lightning.alpha !== 0) lightning.alpha = 0;
+    return;
+  }
+  state.lightningTimer -= dt;
+  const t = Math.max(0, state.lightningTimer / LIGHTNING_DURATION);
+  lightning.alpha = t;
+}
+
+function updateCooldowns(dt) {
+  if (state.emergencyCD > 0) {
+    state.emergencyCD -= dt;
+    if (state.emergencyCD < 0) state.emergencyCD = 0;
+  }
+}
+
+function updateButtonPress(dt) {
+  if (state.jumpPressT > 0) {
+    state.jumpPressT -= dt;
+    if (state.jumpPressT <= 0) { state.jumpPressT = 0; jumpBtn.scale.set(btnBaseScale.jump); }
+  }
+  if (state.flipPressT > 0) {
+    state.flipPressT -= dt;
+    if (state.flipPressT <= 0) { state.flipPressT = 0; flipBtn.scale.set(btnBaseScale.flip); }
+  }
+  if (state.delPressT > 0) {
+    state.delPressT -= dt;
+    if (state.delPressT <= 0) { state.delPressT = 0; delBtn.scale.set(btnBaseScale.del); }
+  }
+}
+
+function updateScroll(dt, speed) {
+  state.bgOffset -= speed * BG_PARALLAX * dt;
+  while (state.bgOffset <= -BG_TILE_W) state.bgOffset += BG_TILE_W;
+  state.gndOffset -= speed * dt;
+  while (state.gndOffset <= -CANVAS_W) state.gndOffset += CANVAS_W;
+}
+
+function updateDifficulty() {
+  let newLevel = 0;
+  for (let i = LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
+    if (state.elapsedTime >= LEVEL_THRESHOLDS[i]) { newLevel = i; break; }
+  }
+  if (newLevel !== state.currentLevel) {
+    const isInit = state.currentLevel === -1;
+    state.currentLevel = newLevel;
+    state.scrollSpeed = SCROLL_SPEEDS[newLevel];
+    if (!isInit && newLevel > 0) {
+      state.speedUpTimer = SPEED_UP_DURATION;
+      GameAudio.playSpeedup();
+    }
+  }
+}
+
+function updateSpawning(dt) {
+  state.spawnTimer -= dt;
+  if (state.spawnTimer > 0) return;
+  state.spawnTimer = SPAWN_INTERVALS[state.currentLevel];
+  spawnPattern();
+}
+
+function spawnPattern() {
+  const pool = PATTERNS.filter(p => p.level <= state.currentLevel);
+  if (pool.length === 0) return;
+  const totalWeight = pool.reduce((s, p) => s + p.weight, 0);
+  let r = Math.random() * totalWeight;
+  let chosen = pool[0];
+  for (const p of pool) {
+    r -= p.weight;
+    if (r <= 0) { chosen = p; break; }
+  }
+  for (const od of chosen.obstacles) {
+    const slot = state.obstacles.find(o => !o.active);
+    if (!slot) break;
+    slot.active = true;
+    slot.type = od.type;
+    slot.x = SPAWN_X + od.rx;
+    slot.y = od.cy;
+    slot.baseY = od.cy;
+    slot.w = od.w;
+    slot.h = od.h;
+    slot.moveRange = od.moveRange ?? 0;
+    slot.moveSpeed = od.moveSpeed ?? 0;
+    slot.moveTimer = 0;
+    if (od.type === 'moving') {
+      slot.sprite = 'bird_blue';
+      slot.flipX = false;
+      slot.flipY = state.gravityDir === -1;
+    } else if (od.type === 'step') {
+      slot.sprite = 'step_obstacle';
+      slot.flipX = false;
+      slot.flipY = od.cy <= 250;
+    } else if (od.cy <= 250) {
+      slot.sprite = 'slime_purple';
+      slot.flipX = false;
+      slot.flipY = true;
+    } else {
+      slot.sprite = 'slime_red';
+      slot.flipX = false;
+      slot.flipY = false;
+    }
+  }
+  for (const cd of chosen.coins) {
+    const slot = state.coins.find(c => !c.active);
+    if (!slot) break;
+    slot.active = true;
+    slot.x = SPAWN_X + cd.rx;
+    slot.y = cd.cy;
+  }
+}
+
+function updateObstacles(dt) {
+  for (const o of state.obstacles) {
+    if (!o.active) continue;
+    o.x -= state.scrollSpeed * dt;
+    if (o.type === 'moving') {
+      o.moveTimer += dt;
+      o.y = o.baseY + Math.sin(o.moveTimer * o.moveSpeed) * o.moveRange;
+    }
+    if (o.x < DESPAWN_X) o.active = false;
+  }
+}
+
+function updateCoins(dt) {
+  for (const c of state.coins) {
+    if (!c.active) continue;
+    c.x -= state.scrollSpeed * dt;
+    if (c.x < DESPAWN_X) c.active = false;
+  }
+}
+
+function aabbHit(ax, ay, aw, ah, bx, by, bw, bh) {
+  return Math.abs(ax - bx) * 2 < aw + bw && Math.abs(ay - by) * 2 < ah + bh;
+}
+
+function checkCollisions() {
+  if (state.isDead) return;
+  const px = PLAYER_X, py = state.playerY, ps = PLAYER_HITBOX_SIZE;
+  for (let i = 0; i < state.obstacles.length; i++) {
+    const o = state.obstacles[i];
+    if (!o.active) continue;
+    if (!aabbHit(px, py, ps, ps, o.x, o.y, o.w, o.h)) continue;
+
+    if (o.type === 'step') {
+      const dx = px - o.x;
+      const dy = py - o.y;
+      const overlapX = (ps + o.w)/2 - Math.abs(dx);
+      const overlapY = (ps + o.h)/2 - Math.abs(dy);
+      if (overlapY < overlapX) {
+        if (dy < 0) state.playerY = o.y - o.h/2 - PLAYER_HALF;
+        else state.playerY = o.y + o.h/2 + PLAYER_HALF;
+        state.playerVY = 0;
+        if (!state.isGrounded) {
+          spawnLandingParticles(PLAYER_X, state.playerY + (dy < 0 ? PLAYER_HALF : -PLAYER_HALF));
+          state.isGrounded = true;
+          state.isFlipAir = false;
+          state.hasDoubleFlipped = false;
+        }
+        state.groundedStepIndex = i;
+        continue;
+      }
+    }
+    if (!state.godMode && !isInvulnerable()) {
+      takeDamage();
+      return;
+    }
+  }
+  for (const c of state.coins) {
+    if (!c.active) continue;
+    if (aabbHit(px, py, ps, ps, c.x, c.y, COIN_HITBOX_SIZE, COIN_HITBOX_SIZE)) {
+      c.active = false;
+      state.coinsCollected++;
+      spawnCoinParticles(c.x, c.y);
+      spawnCoinPopup(c.x, c.y);
+      GameAudio.playCoin();
+    }
+  }
+}
+
+function updateScore(dt) {
+  state.distanceTraveled += state.scrollSpeed * dt;
+  state.score = Math.floor(state.distanceTraveled) * DISTANCE_SCORE_MULT + state.coinsCollected * COIN_SCORE;
+}
+
+function spawnParticles(x, y, count, color) {
+  let remaining = count;
+  for (const p of state.particles) {
+    if (remaining <= 0) break;
+    if (p.active) continue;
+    initParticle(p, x, y, color);
+    remaining--;
+  }
+  while (remaining > 0) {
+    let minIdx = -1, minLife = Infinity;
+    for (let i = 0; i < state.particles.length; i++) {
+      if (state.particles[i].life < minLife) { minLife = state.particles[i].life; minIdx = i; }
+    }
+    if (minIdx === -1) break;
+    initParticle(state.particles[minIdx], x, y, color);
+    remaining--;
+  }
+}
+
+function initParticle(p, x, y, color) {
+  p.active = true;
+  p.x = x; p.y = y;
+  const angle = Math.random() * Math.PI * 2;
+  const speed = 80 + Math.random() * 120;
+  p.vx = Math.cos(angle) * speed;
+  p.vy = Math.sin(angle) * speed;
+  p.life = 0.5 + Math.random() * 0.3;
+  p.maxLife = p.life;
+  p.color = color;
+}
+
+function spawnLandingParticles(x, y) { spawnParticles(x, y, 5, 0x88ffff); }
+function spawnCoinParticles(x, y)    { spawnParticles(x, y, 4, 0xffd700); }
+
+function updateParticles(dt) {
+  const damping = Math.pow(0.05, dt);
+  for (const p of state.particles) {
+    if (!p.active) continue;
+    p.life -= dt;
+    if (p.life <= 0) { p.active = false; continue; }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= damping;
+    p.vy *= damping;
+  }
+}
+
+function spawnCoinPopup(x, y) {
+  let slot = state.popups.find(p => !p.active);
+  if (!slot) slot = state.popups[0];
+  slot.active = true;
+  slot.x = x; slot.y = y;
+  slot.text = '+100';
+  slot.life = POPUP_DURATION;
+  slot.maxLife = POPUP_DURATION;
+}
+
+function updatePopups(dt) {
+  for (const p of state.popups) {
+    if (!p.active) continue;
+    p.life -= dt;
+    if (p.life <= 0) { p.active = false; continue; }
+    p.y -= POPUP_RISE_SPEED * dt;
+    p.x -= state.scrollSpeed * dt;
+  }
+}
+
+function updateSpeedUpEffect(dt) {
+  if (state.speedUpTimer <= 0) {
+    if (suText.alpha !== 0) { suText.alpha = 0; suShadow.alpha = 0; }
+    return;
+  }
+  state.speedUpTimer -= dt;
+  const t = SPEED_UP_DURATION - state.speedUpTimer;
+  let op = 1;
+  if (t < 0.3) {
+    const p = t / 0.3;
+    op = 1 - (1 - p) * (1 - p);
+  } else if (t > 1.0) {
+    op = Math.max(0, 1 - (t - 1.0) / 0.5);
+  }
+  suText.alpha = op;
+  suShadow.alpha = op;
+}
+
+function updateTutorial(dt) {
+  if (state.tutorialTimer < 0) return;
+  state.tutorialTimer += dt;
+  const t = state.tutorialTimer;
+  const MAX_OP = 0.7;
+  let op = 0;
+  if (t < 2.0) op = 0;
+  else if (t < 2.3) { const p = (t-2.0)/0.3; op = MAX_OP * (1 - (1-p)*(1-p)); }
+  else if (t < 4.8) {
+    const pulse = 0.5 + 0.5 * Math.sin((t-2.3) * Math.PI * 2 / 0.5);
+    op = MAX_OP * (0.5 + 0.5 * pulse);
+  }
+  else if (t < 5.3) op = MAX_OP * Math.max(0, 1 - (t-4.8)/0.5);
+  else { op = 0; state.tutorialTimer = -1; }
+  tutText.alpha = op;
+  tutShadow.alpha = op;
+}
+
+function updateTitleBlink(dt) {
+  state.blinkTimer += dt;
+  const wave = 0.5 + 0.5 * Math.sin(state.blinkTimer * Math.PI * 2 / 1.2);
+  const dimShape = Math.pow(wave, 6);
+  tapBtnBg.alpha = 1 - 0.7 * dimShape;
+  tapBtnText.alpha = 1 - 0.7 * dimShape;
+}
+
+function updateDeathDelay(dt) {
+  state.deathTimer -= dt;
+  if (state.deathTimer <= 0) showGameOver();
+}
+
+function updateScoreCountUp(dt) {
+  state.scoreCountupTimer += dt;
+  const dur = 1.5;
+  const t = Math.min(1, state.scoreCountupTimer / dur);
+  const eased = 1 - (1 - t) * (1 - t);
+  const displayed = Math.floor(state.scoreCountupStart + (state.score - state.scoreCountupStart) * eased);
+  goFinalScore.text = `SCORE: ${displayed}`;
+  if (t >= 1 && state.wasNewHighScore && goNew.alpha === 0) goNew.alpha = 1;
+}
+
+// --- Render sync: write state to Pixi sprites ---
+function syncRender() {
+  // Player position
+  playerSprite.x = PLAYER_X;
+  playerSprite.y = Math.round(state.playerY);
+  playerSprite.angle = state.currentAngle;
+
+  // Player texture selection — MUST happen BEFORE scale calc, otherwise old
+  // scale gets applied to a new-size texture for one frame (visible size pop).
+  const isWalking = state.mode === 'playing' && state.isGrounded && !state.isFlipAir;
+  let texKey;
+  if (state.isFlipAir) texKey = 'playerAir';
+  else if (isWalking) {
+    const walkKeys = ['walk1','walk3','walk5','walk7','walk9','walk11'];
+    texKey = walkKeys[state.walkFrameIndex];
+  } else texKey = 'player';
+  if (tex[texKey] && playerSprite.texture !== tex[texKey]) {
+    playerSprite.texture = tex[texKey];
+  }
+
+  // Scale: gravityDir == -1 flips horizontally (combined with 180° rotate = vertical flip overall)
+  const baseScale = PLAYER_SIZE / Math.max(playerSprite.texture.width, 1);
+  playerSprite.scale.x = (state.gravityDir === 1 ? 1 : -1) * baseScale;
+  playerSprite.scale.y = baseScale;
+
+  // Background parallax
+  bg0.x = state.bgOffset;
+  bg1.x = state.bgOffset + BG_TILE_W;
+  ceiling0.x = Math.round(state.gndOffset);
+  ceiling1.x = Math.round(state.gndOffset + CANVAS_W);
+  floor0.x = Math.round(state.gndOffset);
+  floor1.x = Math.round(state.gndOffset + CANVAS_W);
+
+  // Score text (playing+dead)
+  if (state.mode === 'playing' || state.mode === 'dead') {
+    const newText = `SCORE: ${state.score}`;
+    if (scoreText.text !== newText) {
+      scoreText.text = newText;
+      scoreShadow.text = newText;
+    }
+  }
+
+  // Emergency cooldown overlay
+  if (state.mode === 'playing' && state.emergencyCD > 0) {
+    cdOverlay.alpha = 1;
+    cdText.alpha = 1;
+    const newTx = String(Math.ceil(state.emergencyCD));
+    if (cdText.text !== newTx) cdText.text = newTx;
+  } else {
+    if (cdOverlay.alpha !== 0) { cdOverlay.alpha = 0; cdText.alpha = 0; cdText.text = ''; }
+  }
+
+  // Obstacles — use scale.set directly to avoid Pixi's sprite.width sign-preservation
+  // quirk (setting width preserves sign of scale.x, so a slot that was previously
+  // flipped stays flipped even after flipX/flipY reset to false on pool reuse).
+  for (let i = 0; i < OBSTACLE_SLOTS; i++) {
+    const o = state.obstacles[i];
+    const s = obsSprites[i];
+    if (o.active) {
+      const T = tex[OBSTACLE_TEX_KEY[o.sprite]];
+      if (T && s.texture !== T) s.texture = T;
+      s.visible = true;
+      s.x = Math.round(o.x);
+      s.y = Math.round(o.y);
+      const tw = s.texture.width || 1;
+      const th = s.texture.height || 1;
+      const sx = (o.flipX ? -1 : 1) * (o.w / tw);
+      const sy = (o.flipY ? -1 : 1) * (o.h / th);
+      s.scale.set(sx, sy);
+    } else {
+      s.visible = false;
+    }
+  }
+
+  // Coins
+  for (let i = 0; i < COIN_SLOTS; i++) {
+    const c = state.coins[i];
+    const s = coinSprites[i];
+    if (c.active) {
+      s.visible = true;
+      s.x = Math.round(c.x);
+      s.y = Math.round(c.y);
+    } else {
+      s.visible = false;
+    }
+  }
+
+  // Particles
+  for (let i = 0; i < PARTICLE_SLOTS; i++) {
+    const p = state.particles[i];
+    const s = ptSprites[i];
+    if (p.active) {
+      s.visible = true;
+      s.x = Math.round(p.x);
+      s.y = Math.round(p.y);
+      s.alpha = Math.max(0, p.life / p.maxLife);
+      s.tint = p.color;
+    } else {
+      s.visible = false;
+    }
+  }
+
+  // Popups
+  for (let i = 0; i < POPUP_SLOTS; i++) {
+    const p = state.popups[i];
+    const t = popupTexts[i];
+    if (p.active) {
+      t.visible = true;
+      t.x = Math.round(p.x);
+      t.y = Math.round(p.y);
+      t.alpha = Math.max(0, p.life / p.maxLife);
+      if (t.text !== p.text) t.text = p.text;
+    } else {
+      t.visible = false;
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// §10  Input handling (pointer → canvas-space coords)
+// ════════════════════════════════════════════════════════════════
+function pointerToCanvas(ev) {
+  const rect = app.canvas.getBoundingClientRect();
+  const cssX = ev.clientX - rect.left;
+  const cssY = ev.clientY - rect.top;
+  // rect width/height are in CSS px; mapping to design space:
+  const x = (cssX - stageOffsetX) / stageScale;
+  const y = (cssY - stageOffsetY) / stageScale;
+  return { x, y };
+}
+
+function onTap(ev) {
+  const { x: tapX, y: tapY } = pointerToCanvas(ev);
+  if (tapX < 0 || tapX > CANVAS_W || tapY < 0 || tapY > CANVAS_H) return;
+
+  // First tap unlocks audio (browser policy)
+  unlockAudio();
+
+  const inGodZone = tapX >= GOD_HIT_X_MIN && tapY <= GOD_HIT_Y_MAX;
+  if (inGodZone) {
+    state.godTapCount++;
+    if (state.godTapCount >= GOD_TAP_REQUIRED) {
+      state.godMode = true;
+      state.godTapCount = 0;
+      godShadow.alpha = 1; godText.alpha = 1;
+    }
+  } else {
+    state.godTapCount = 0;
+  }
+
+  if (state.mode === 'title') {
+    if (inGodZone) return;
+    GameAudio.playButton();
+    startGame();
+    return;
+  }
+
+  if (state.mode === 'gameover') {
+    if (tapX >= GO_BTN_X_MIN && tapX <= GO_BTN_X_MAX) {
+      if (tapY >= GO_RETRY_Y_MIN && tapY <= GO_RETRY_Y_MAX) {
+        GameAudio.playButton();
+        startGame();
+      } else if (tapY >= GO_TITLE_Y_MIN && tapY <= GO_TITLE_Y_MAX) {
+        GameAudio.playButton();
+        showTitle();
+      }
+    }
+    return;
+  }
+
+  if (state.mode !== 'playing') return;
+
+  if (tapY < PANEL_Y) {
+    doFlip();
+    return;
+  }
+
+  const rSq = BTN_HIT_RADIUS * BTN_HIT_RADIUS;
+  const dDel  = (tapX - BTN_DELETE_X)**2 + (tapY - BTN_DELETE_Y)**2;
+  const dFlip = (tapX - BTN_FLIP_X)**2   + (tapY - BTN_FLIP_Y)**2;
+  const dJump = (tapX - BTN_JUMP_X)**2   + (tapY - BTN_JUMP_Y)**2;
+
+  if (dDel <= rSq && dDel <= dFlip && dDel <= dJump) {
+    delBtn.scale.set(btnBaseScale.del * BTN_PRESS_SCALE);
+    state.delPressT = BTN_PRESS_DURATION;
+    GameAudio.playButton();
+    doEmergencyDelete();
+  } else if (dFlip <= rSq && dFlip <= dJump) {
+    flipBtn.scale.set(btnBaseScale.flip * BTN_PRESS_SCALE);
+    state.flipPressT = BTN_PRESS_DURATION;
+    GameAudio.playButton();
+    doFlip();
+  } else if (dJump <= rSq) {
+    jumpBtn.scale.set(btnBaseScale.jump * BTN_PRESS_SCALE);
+    state.jumpPressT = BTN_PRESS_DURATION;
+    GameAudio.playButton();
+    doJump();
+  }
+}
+
+let audioUnlocked = false;
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  try {
+    if (Howler.ctx && Howler.ctx.state === 'suspended') Howler.ctx.resume();
+  } catch(_) {}
+
+  // HTML5 Audio mode: each <audio> element has its own autoplay lock. Unlock
+  // all 3 BGM Howls in one go by play+pause inside this user-gesture handler.
+  // After this they can be play()ed at any time (even from a timer callback).
+  for (const name of ['titleBgm','playBgm','resultBgm']) {
+    const h = bgm[name];
+    if (!h) continue;
+    try {
+      const prev = h.volume();
+      h.volume(0);          // silence the unlock blip
+      const id = h.play();
+      h.pause(id);
+      h.seek(0, id);
+      h.volume(prev);
+    } catch(_) {}
+  }
+
+  // Now that BGM is unlocked, kick off the current BGM with its proper fade-in.
+  if (currentBgm) {
+    try {
+      currentBgm.stop();
+      currentBgm.volume(0);
+      const id = currentBgm.play();
+      currentBgm.fade(0, BGM_VOLUME, BGM_FADE, id);
+    } catch(_) {}
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// §11  Main loop
+// ════════════════════════════════════════════════════════════════
+function tick(ticker) {
+  const dt = Math.min(0.05, ticker.deltaMS / 1000);  // clamp to avoid huge jumps
+  if (dt <= 0) return;
+
+  switch (state.mode) {
+    case 'title':
+      updateTitleBlink(dt);
+      updateScroll(dt, 100);
+      break;
+    case 'playing':
+      state.elapsedTime += dt;
+      updateDifficulty();
+      updatePlayer(dt);
+      updateObstacles(dt);
+      updateCoins(dt);
+      updateSpawning(dt);
+      checkCollisions();
+      updateScore(dt);
+      updateParticles(dt);
+      updatePopups(dt);
+      updateSpeedUpEffect(dt);
+      updateTutorial(dt);
+      updateLightning(dt);
+      updateCooldowns(dt);
+      updateScroll(dt, state.scrollSpeed);
+      break;
+    case 'dead':
+      updateDeathDelay(dt);
+      updatePlayer(dt);
+      updateParticles(dt);
+      updateLightning(dt);
+      break;
+    case 'gameover':
+      updateScoreCountUp(dt);
+      break;
+  }
+  updateButtonPress(dt);
+  syncRender();
+}
+
+// ════════════════════════════════════════════════════════════════
+// §12  Boot
+// ════════════════════════════════════════════════════════════════
+function showError(msg) {
+  const el = document.getElementById('err');
+  el.style.display = 'block';
+  el.textContent = msg;
+  console.error(msg);
+}
+
+function hideLoading() {
+  const el = document.getElementById('loading');
+  el.style.opacity = '0';
+  setTimeout(() => { el.style.display = 'none'; }, 450);
+}
+
+async function boot() {
+  try {
+    // Load high score from localStorage
+    try {
+      const v = parseInt(localStorage.getItem('flipgravity.highscore') || '0', 10);
+      if (!isNaN(v)) state.highScore = v;
+    } catch(_) {}
+
+    // 1) Pixi
+    await initApp();
+
+    // 2) Images
+    const progEl = document.getElementById('prog');
+    await loadAllImages(p => { progEl.style.width = (p*100) + '%'; });
+
+    // 3) Build static visuals
+    setupBg(bg0); setupBg(bg1);
+    bg0.x = 0; bg1.x = BG_TILE_W;
+    layerBg.addChild(bg0, bg1);
+
+    setupCeiling(ceiling0); setupCeiling(ceiling1);
+    setupFloor(floor0); setupFloor(floor1);
+    ceiling0.x = 0; ceiling1.x = CANVAS_W;
+    floor0.x = 0; floor1.x = CANVAS_W;
+    layerGround.addChild(ceiling0, ceiling1, floor0, floor1);
+
+    playerSprite.texture = tex.player;
+    playerSprite.x = PLAYER_X; playerSprite.y = PLAYER_Y_ON_FLOOR;
+    layerPlayer.addChild(playerSprite);
+
+    // Bind coin texture (preserve aspect — XAML used Stretch="Uniform" inside a 40x60 box)
+    {
+      const ct = tex.coin;
+      const fit = Math.min(40 / ct.width, 60 / ct.height);
+      const cw = ct.width * fit, ch = ct.height * fit;
+      for (const s of coinSprites) {
+        s.texture = ct;
+        s.width = cw; s.height = ch;
+      }
+    }
+
+    // Generate particle texture (requires renderer) and bind
+    const g = new PIXI.Graphics().circle(0, 0, 4).fill(0xffffff);
+    particleTex = app.renderer.generateTexture({ target: g, resolution: 2 });
+    for (const s of ptSprites) {
+      s.texture = particleTex;
+      s.width = 8; s.height = 8;
+    }
+
+    setupPanel();
+    setupTitle();
+    setupGameOver();
+
+    // 4) Audio
+    initAudio();
+
+    // 5) Pools
+    initPools();
+
+    // 6) Stage
+    app.stage.addChild(root);
+    layoutStage();
+
+    // 7) Input
+    app.canvas.addEventListener('pointerdown', onTap);
+
+    // 8) Ticker
+    app.ticker.add(tick);
+
+    // 9) Show title
+    showTitle();
+  } catch (e) {
+    showError('Boot failed: ' + (e && e.message ? e.message : String(e)));
+  }
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
