@@ -255,12 +255,15 @@ const bgm = {};
 let currentBgm = null;
 
 function initAudio() {
-  // html5:true uses <audio> element under the hood — works from file:// where fetch is blocked.
+  // Web Audio mode (html5:false): single AudioContext unlock covers ALL sounds.
+  // Each Howl with html5:true needs its own user-gesture unlock, which is why
+  // play/result BGMs failed before — they were never explicitly played from a
+  // gesture handler. Web Audio sidesteps that limitation entirely.
   for (const k of ['flip','doubleFlip','jump','coin','death','button','speedup']) {
-    sfx[k] = new Howl({ src:[AUDIO[k]], volume:SE_VOLUME, html5:true, preload:true, pool:5 });
+    sfx[k] = new Howl({ src:[AUDIO[k]], volume:SE_VOLUME, html5:false, preload:true, pool:5 });
   }
   for (const k of ['titleBgm','playBgm','resultBgm']) {
-    bgm[k] = new Howl({ src:[AUDIO[k]], loop:true, volume:0, html5:true, preload:true });
+    bgm[k] = new Howl({ src:[AUDIO[k]], loop:true, volume:0, html5:false, preload:true });
   }
 }
 
@@ -275,14 +278,15 @@ function switchBgm(name) {
   if (!target || target === currentBgm) return;
   if (currentBgm) {
     const old = currentBgm;
-    old.fade(old.volume(), 0, BGM_FADE);
+    try { old.fade(old.volume(), 0, BGM_FADE); } catch(_) {}
     setTimeout(() => { try { old.stop(); } catch(_){} }, BGM_FADE + 50);
   }
   try {
     target.volume(0);
-    target.play();
-    target.fade(0, BGM_VOLUME, BGM_FADE);
-  } catch(e) {}
+    const id = target.play();
+    // fade with explicit sound id so the right instance ramps up
+    target.fade(0, BGM_VOLUME, BGM_FADE, id);
+  } catch(e) { console.warn('BGM play failed', name, e); }
   currentBgm = target;
 }
 
@@ -508,6 +512,7 @@ const panelBg = new PIXI.Sprite();  // UI_base2 cropped to bottom region
 const jumpBtn = new PIXI.Sprite();
 const flipBtn = new PIXI.Sprite();
 const delBtn  = new PIXI.Sprite();
+const btnBaseScale = { jump: 1, flip: 1, del: 1 };  // captured after setupPanel
 const cdOverlay = new PIXI.Graphics();   // black circle for cooldown
 const cdText = new PIXI.Text({ text: '', style: new PIXI.TextStyle({ fill: 0xffffff, fontSize: 28, fontWeight: 'bold', fontFamily: 'system-ui,sans-serif' }) });
 
@@ -544,6 +549,11 @@ function setupPanel() {
   flipBtn.anchor.set(0.5);
   flipBtn.width = 96; flipBtn.height = 96;
   flipBtn.x = BTN_FLIP_X; flipBtn.y = BTN_FLIP_Y;
+
+  // Capture base scales after width/height have set them
+  btnBaseScale.del  = delBtn.scale.x;
+  btnBaseScale.jump = jumpBtn.scale.x;
+  btnBaseScale.flip = flipBtn.scale.x;
 
   // Cooldown overlay (circle over delete button)
   cdOverlay.clear().circle(0, 0, 44).fill({ color: 0x000000, alpha: 0.8 });
@@ -1083,15 +1093,15 @@ function updateCooldowns(dt) {
 function updateButtonPress(dt) {
   if (state.jumpPressT > 0) {
     state.jumpPressT -= dt;
-    if (state.jumpPressT <= 0) { state.jumpPressT = 0; jumpBtn.scale.set(1); }
+    if (state.jumpPressT <= 0) { state.jumpPressT = 0; jumpBtn.scale.set(btnBaseScale.jump); }
   }
   if (state.flipPressT > 0) {
     state.flipPressT -= dt;
-    if (state.flipPressT <= 0) { state.flipPressT = 0; flipBtn.scale.set(1); }
+    if (state.flipPressT <= 0) { state.flipPressT = 0; flipBtn.scale.set(btnBaseScale.flip); }
   }
   if (state.delPressT > 0) {
     state.delPressT -= dt;
-    if (state.delPressT <= 0) { state.delPressT = 0; delBtn.scale.set(1); }
+    if (state.delPressT <= 0) { state.delPressT = 0; delBtn.scale.set(btnBaseScale.del); }
   }
 }
 
@@ -1376,16 +1386,13 @@ function updateScoreCountUp(dt) {
 
 // --- Render sync: write state to Pixi sprites ---
 function syncRender() {
-  // Player
+  // Player position
   playerSprite.x = PLAYER_X;
   playerSprite.y = Math.round(state.playerY);
   playerSprite.angle = state.currentAngle;
-  // Scale: gravityDir == -1 flips horizontally (combined with 180° rotate = vertical flip overall)
-  const baseScale = PLAYER_SIZE / Math.max(playerSprite.texture.width, 1);
-  playerSprite.scale.x = (state.gravityDir === 1 ? 1 : -1) * baseScale;
-  playerSprite.scale.y = baseScale;
 
-  // Player texture selection
+  // Player texture selection — MUST happen BEFORE scale calc, otherwise old
+  // scale gets applied to a new-size texture for one frame (visible size pop).
   const isWalking = state.mode === 'playing' && state.isGrounded && !state.isFlipAir;
   let texKey;
   if (state.isFlipAir) texKey = 'playerAir';
@@ -1396,6 +1403,11 @@ function syncRender() {
   if (tex[texKey] && playerSprite.texture !== tex[texKey]) {
     playerSprite.texture = tex[texKey];
   }
+
+  // Scale: gravityDir == -1 flips horizontally (combined with 180° rotate = vertical flip overall)
+  const baseScale = PLAYER_SIZE / Math.max(playerSprite.texture.width, 1);
+  playerSprite.scale.x = (state.gravityDir === 1 ? 1 : -1) * baseScale;
+  playerSprite.scale.y = baseScale;
 
   // Background parallax
   bg0.x = state.bgOffset;
@@ -1424,18 +1436,23 @@ function syncRender() {
     if (cdOverlay.alpha !== 0) { cdOverlay.alpha = 0; cdText.alpha = 0; cdText.text = ''; }
   }
 
-  // Obstacles
+  // Obstacles — use scale.set directly to avoid Pixi's sprite.width sign-preservation
+  // quirk (setting width preserves sign of scale.x, so a slot that was previously
+  // flipped stays flipped even after flipX/flipY reset to false on pool reuse).
   for (let i = 0; i < OBSTACLE_SLOTS; i++) {
     const o = state.obstacles[i];
     const s = obsSprites[i];
     if (o.active) {
-      const texK = OBSTACLE_TEX_KEY[o.sprite];
-      if (tex[texK] && s.texture !== tex[texK]) s.texture = tex[texK];
+      const T = tex[OBSTACLE_TEX_KEY[o.sprite]];
+      if (T && s.texture !== T) s.texture = T;
       s.visible = true;
       s.x = Math.round(o.x);
       s.y = Math.round(o.y);
-      s.width = o.w * (o.flipX ? -1 : 1);
-      s.height = o.h * (o.flipY ? -1 : 1);
+      const tw = s.texture.width || 1;
+      const th = s.texture.height || 1;
+      const sx = (o.flipX ? -1 : 1) * (o.w / tw);
+      const sy = (o.flipY ? -1 : 1) * (o.h / th);
+      s.scale.set(sx, sy);
     } else {
       s.visible = false;
     }
@@ -1550,17 +1567,17 @@ function onTap(ev) {
   const dJump = (tapX - BTN_JUMP_X)**2   + (tapY - BTN_JUMP_Y)**2;
 
   if (dDel <= rSq && dDel <= dFlip && dDel <= dJump) {
-    delBtn.scale.set(BTN_PRESS_SCALE);
+    delBtn.scale.set(btnBaseScale.del * BTN_PRESS_SCALE);
     state.delPressT = BTN_PRESS_DURATION;
     GameAudio.playButton();
     doEmergencyDelete();
   } else if (dFlip <= rSq && dFlip <= dJump) {
-    flipBtn.scale.set(BTN_PRESS_SCALE);
+    flipBtn.scale.set(btnBaseScale.flip * BTN_PRESS_SCALE);
     state.flipPressT = BTN_PRESS_DURATION;
     GameAudio.playButton();
     doFlip();
   } else if (dJump <= rSq) {
-    jumpBtn.scale.set(BTN_PRESS_SCALE);
+    jumpBtn.scale.set(btnBaseScale.jump * BTN_PRESS_SCALE);
     state.jumpPressT = BTN_PRESS_DURATION;
     GameAudio.playButton();
     doJump();
@@ -1574,13 +1591,15 @@ function unlockAudio() {
   try {
     if (Howler.ctx && Howler.ctx.state === 'suspended') Howler.ctx.resume();
   } catch(_) {}
-  // Retry the current BGM in case the auto-start was blocked by browser autoplay policy
+  // Browser autoplay policy: even though Howler queues the play, the first
+  // attempt before any user gesture is silently rejected. Force a fresh
+  // play+fade on the current BGM right after the unlock gesture.
   if (currentBgm) {
     try {
-      if (!currentBgm.playing()) {
-        currentBgm.play();
-        currentBgm.fade(0, BGM_VOLUME, BGM_FADE);
-      }
+      currentBgm.stop();
+      currentBgm.volume(0);
+      currentBgm.play();
+      currentBgm.fade(0, BGM_VOLUME, BGM_FADE);
     } catch(_) {}
   }
 }
@@ -1674,10 +1693,15 @@ async function boot() {
     playerSprite.x = PLAYER_X; playerSprite.y = PLAYER_Y_ON_FLOOR;
     layerPlayer.addChild(playerSprite);
 
-    // Bind coin texture (already in pool sprites)
-    for (const s of coinSprites) {
-      s.texture = tex.coin;
-      s.width = 40; s.height = 60;
+    // Bind coin texture (preserve aspect — XAML used Stretch="Uniform" inside a 40x60 box)
+    {
+      const ct = tex.coin;
+      const fit = Math.min(40 / ct.width, 60 / ct.height);
+      const cw = ct.width * fit, ch = ct.height * fit;
+      for (const s of coinSprites) {
+        s.texture = ct;
+        s.width = cw; s.height = ch;
+      }
     }
 
     // Generate particle texture (requires renderer) and bind
