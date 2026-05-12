@@ -477,6 +477,15 @@
                  Canvas.Left="250" Canvas.Top="94"
                  Opacity="{Binding Path=GodOp, FallbackValue=0}"/>
 
+      <!-- Reset High Score button (below GOD MODE, shown only when godMode active) -->
+      <Border Background="#33FFFFFF" BorderBrush="#FFFFD700" BorderThickness="1"
+              CornerRadius="4" Width="100" Height="22"
+              Canvas.Left="265" Canvas.Top="118"
+              Opacity="{Binding Path=ResetBtnOp, FallbackValue=0}">
+        <TextBlock Text="RESET DATA" Foreground="#FFFFD700" FontSize="12" FontWeight="Bold"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+
       <!-- SpeedUp! notification (center of 390x844 canvas) -->
       <TextBlock Text="SPEED UP!" Foreground="#FF000000" FontSize="38" FontWeight="Bold"
                  Canvas.Left="57" Canvas.Top="284"

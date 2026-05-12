@@ -13,9 +13,15 @@ tasks:
     summary: "Added PlayerVariablesService persistence for high score and tutorial-done flag via NetworkEvents"
     files: [Scripts/FlipGravity.ts]
 
+  - name: Add high score reset button in god mode
+    status: done
+    summary: "Added RESET DATA button visible only in god mode; clears persisted high score and tutorial flag"
+    files: [Scripts/FlipGravity.ts, Scripts/FlipGravityConstants.ts, Scripts/FlipGravity.xaml]
+
 chopping_block:
   disabled_systems: []
-  temp_scaffolding: []
+  temp_scaffolding:
+    - "RESET DATA button (god mode only) - remove before final release"
   failed_attempts: []
 
 notes: []

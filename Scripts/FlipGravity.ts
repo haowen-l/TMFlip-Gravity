@@ -95,6 +95,10 @@ import {
   GOD_HIT_X_MIN,
   GOD_HIT_Y_MAX,
   GOD_TAP_REQUIRED,
+  RESET_BTN_X_MIN,
+  RESET_BTN_X_MAX,
+  RESET_BTN_Y_MIN,
+  RESET_BTN_Y_MAX,
   INITIAL_LIVES,
   INVULN_DURATION,
   BLINK_CYCLE,
@@ -254,6 +258,9 @@ class FlipGravityVM extends UiViewModel {
 
   // ── GOD モード表示 ──
   @property() GodOp: number = 0;
+
+  // ── Reset High Score button (god mode only) ──
+  @property() ResetBtnOp: number = 0;
 
   // ── 残基ハートパネル ──
   @property() HeartSrc: Maybe<TextureAsset> = null;
@@ -596,6 +603,14 @@ export class FlipGravity extends Component {
     const tapX = payload.screenPosition.x * CANVAS_W;
     const tapY = payload.screenPosition.y * CANVAS_H;
 
+    // Reset button check (must be BEFORE god zone so it doesn't count toward god taps)
+    if (this.godMode &&
+        tapX >= RESET_BTN_X_MIN && tapX <= RESET_BTN_X_MAX &&
+        tapY >= RESET_BTN_Y_MIN && tapY <= RESET_BTN_Y_MAX) {
+      this.doResetData();
+      return;
+    }
+
     const inGodZone = tapX >= GOD_HIT_X_MIN && tapY <= GOD_HIT_Y_MAX;
     if (inGodZone) {
       this.godTapCount++;
@@ -603,6 +618,7 @@ export class FlipGravity extends Component {
         this.godMode = true;
         this.godTapCount = 0;
         this.viewModel.GodOp = 1;
+        this.viewModel.ResetBtnOp = 1;
       }
     } else {
       this.godTapCount = 0;
@@ -696,6 +712,7 @@ export class FlipGravity extends Component {
     this.viewModel.LtFlashOp = 0;
     this.viewModel.EmCdOp = 0;
     this.viewModel.GodOp = 0;
+    this.viewModel.ResetBtnOp = 0;
     this.viewModel.HeartPanelOp = 0;
 
     // プール全クリア
@@ -722,6 +739,7 @@ export class FlipGravity extends Component {
     this.viewModel.PlayerOp = 1;
     this.viewModel.NewHighOp = 0;
     this.viewModel.GodOp = this.godMode ? 1 : 0;
+    this.viewModel.ResetBtnOp = this.godMode ? 1 : 0;
 
     // ゲーム状態リセット
     this.elapsedTime = 0;
@@ -1039,6 +1057,48 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════
   // 緊急回避 (全オブジェクト削除 + 雷エフェクト)
   // ══════════════════════════════════════════════
+
+  // ══════════════════════════════════════════════════
+  // Reset persistent data (god mode only)
+  // ══════════════════════════════════════════════════
+
+  private doResetData() {
+    console.log('[FlipGravity] doResetData: resetting high score and tutorial');
+    this.highScore = 0;
+    this.tutorialShown = false;
+
+    // Update title best score display if on title screen
+    if (this.state === 'title') {
+      this.viewModel.BestTitle = '';
+    }
+
+    // Persist the reset to server
+    EventService.sendGlobally(OnFlipGravityPersistenceSave, {
+      highScore: 0,
+      tutorialDone: false,
+    });
+
+    // Visual confirmation popup
+    this.spawnResetPopup();
+  }
+
+  private spawnResetPopup() {
+    // Reuse the popup system to show "+RESET" near the button
+    let slot = this.popups.find(p => !p.active);
+    if (!slot) {
+      slot = this.popups[0];
+    }
+    slot.active = true;
+    slot.x = 315;
+    slot.y = 140;
+    slot.text = 'RESET!';
+    slot.life = POPUP_DURATION;
+    slot.maxLife = POPUP_DURATION;
+  }
+
+  // ══════════════════════════════════════════════════
+  // 緊急回避 (全オブジェクト削除 + 雷エフェクト)
+  // ══════════════════════════════════════════════════
 
   private doEmergencyDelete() {
     if (this.state !== 'playing' || this.isDead) return;

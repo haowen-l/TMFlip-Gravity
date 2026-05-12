@@ -20,6 +20,7 @@ FlipGravity is a side-scrolling endless runner game ported to Meta Horizon Studi
 - Custom UI (XAML-based) with slot-based rendering for obstacles, coins, particles, and popups
 - Portrait layout (390×844 canvas)
 - Screens: Title, Playing (HUD + controls), Game Over
+- **God Mode**: Hidden debug mode activated by tapping top-right corner 5 times. Shows "GOD MODE" indicator and a "RESET DATA" button that clears high score and tutorial persistence. Deactivated when returning to title.
 
 ## Audio
 - Background music for title, playing, and result screens

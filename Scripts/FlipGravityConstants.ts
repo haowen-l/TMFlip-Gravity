@@ -127,6 +127,12 @@ export const GOD_HIT_X_MIN = 300;
 export const GOD_HIT_Y_MAX = 90;
 export const GOD_TAP_REQUIRED = 5;
 
+// Reset High Score button (below GOD MODE text, visible only when god mode active)
+export const RESET_BTN_X_MIN = 250;
+export const RESET_BTN_X_MAX = 380;
+export const RESET_BTN_Y_MIN = 116;
+export const RESET_BTN_Y_MAX = 144;
+
 // ══════════════════════ Button Hit Zones (コントロールパネル) ══════════════════════
 // ボタン配置: 左=緊急回避 / 右中=ジャンプ / 右=フリップ
 // パネル Y=644..844, 中心 Y=744 (ボタン中心)
