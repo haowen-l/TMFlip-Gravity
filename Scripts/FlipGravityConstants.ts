@@ -75,10 +75,15 @@ export const SCROLL_SPEEDS = [200, 280, 360, 400, 440]; // px/s
 export const SPAWN_INTERVALS = [2.5, 2.2, 1.8, 1.5, 1.3]; // seconds
 export const LEVEL_THRESHOLDS = [0, 20, 40, 60, 90]; // 経過時間(秒) Lv3(60-90s)はLv2→Expert間のクッション
 export const BG_PARALLAX = 0.5;
-// 背景タイル幅: Background.png (2024x1024) を Canvas 全高 844 にスケールした自然幅
-// = 844 * 2024 / 1024 = 1668.3125。浮動小数のまま使用することで
+// 背景タイル幅: Background_2.png (3136x1280) を Canvas 全高 844 にスケールした自然幅
+// = 844 * 3136 / 1280 = 2067.8。浮動小数のまま使用することで
 // タイル境界のサブピクセル整合を保ち、継ぎ目を不可視化する。
-export const BG_TILE_W = 1668.3125;
+// XAML 側の Border.Width はこの BG_TILE_W を使う。
+export const BG_TILE_W = 2067.8;
+// タイル送り幅: BG_TILE_W より 2 px 小さくすることで隣接タイルを 2 px 重ね、
+// サブピクセル丸めで生じる継ぎ目の白線を物理的に隠す。
+// パララックスのループ・wraparound・2枚目タイル位置はすべてこの値を使用する。
+export const BG_TILE_STEP = BG_TILE_W - 2;
 
 // ══════════════════════ Spawn Positions ══════════════════════
 export const SPAWN_X = 450;   // 画面右外 (= CANVAS_W + 60) からスポーン

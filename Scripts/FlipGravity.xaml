@@ -4,7 +4,7 @@
   @see ".steering/20260410-canvas-390x844-ceiling-fix/design.md"
 
   Layer order (back to front):
-    1. Background (Background.png x2, parallax scroll)
+    1. Background (Background_2.png x2, parallax scroll)
     2. Obstacles x16 (Rectangle, Opacity toggled)
     3. Coins x8 (Ellipse)
     4. Player (Border + RotateTransform)
@@ -36,27 +36,29 @@
            Covers the full 390x844 canvas; ceiling/floor frames render on
            top, so the background is seen through the corridor window and
            behind the frame artwork (no black band at edges).
-           Tile width = 1668.3125 = 844 * 2024 / 1024 (natural width when
-           the 2024x1024 image is scaled to height 844). Kept as float to
-           preserve sub-pixel tile alignment and avoid a visible seam.
+           Tile width = 2067.8 = 844 * 3136 / 1280 (natural width when
+           the 3136x1280 image is scaled to height 844). Kept as float to
+           preserve sub-pixel tile alignment. Adjacent tiles overlap by 2 px
+           (stride = 2065.8, see BG_TILE_STEP) to physically hide the seam
+           that sub-pixel rounding can leave at the tile boundary.
            ImageBrush attributes are set explicitly (AlignmentX/Y, TileMode,
            Viewport) because NoesisGUI defaults have produced a mirrored
            second tile in this project — being explicit prevents that.
            Vertical parallax was intentionally omitted (caused motion
            sickness during playtesting).
            ══════════════════════════════════════════════════ -->
-      <Border Width="1668.3125" Height="844" Canvas.Top="0"
+      <Border Width="2067.8" Height="844" Canvas.Top="0"
               Canvas.Left="{Binding Path=Bg0L, FallbackValue=0}">
         <Border.Background>
-          <ImageBrush ImageSource="/Root;component/images/Background.png" Stretch="Fill"
+          <ImageBrush ImageSource="/Root;component/images/Background_2.png" Stretch="Fill"
                       AlignmentX="Left" AlignmentY="Top" TileMode="None"
                       Viewport="0,0,1,1" ViewportUnits="RelativeToBoundingBox"/>
         </Border.Background>
       </Border>
-      <Border Width="1668.3125" Height="844" Canvas.Top="0"
-              Canvas.Left="{Binding Path=Bg1L, FallbackValue=1668}">
+      <Border Width="2067.8" Height="844" Canvas.Top="0"
+              Canvas.Left="{Binding Path=Bg1L, FallbackValue=2066}">
         <Border.Background>
-          <ImageBrush ImageSource="/Root;component/images/Background.png" Stretch="Fill"
+          <ImageBrush ImageSource="/Root;component/images/Background_2.png" Stretch="Fill"
                       AlignmentX="Left" AlignmentY="Top" TileMode="None"
                       Viewport="0,0,1,1" ViewportUnits="RelativeToBoundingBox"/>
         </Border.Background>

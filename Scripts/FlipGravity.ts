@@ -53,6 +53,7 @@ import {
   LEVEL_THRESHOLDS,
   BG_PARALLAX,
   BG_TILE_W,
+  BG_TILE_STEP,
   SPAWN_X,
   DESPAWN_X,
   OBSTACLE_SLOTS,
@@ -240,7 +241,7 @@ class FlipGravityVM extends UiViewModel {
 
   // ── Background parallax ──
   @property() Bg0L: number = 0;
-  @property() Bg1L: number = 1668;
+  @property() Bg1L: number = 2066;
   @property() Gnd0L: number = 0;
   @property() Gnd1L: number = 390;
 
@@ -1000,9 +1001,9 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════
 
   private updateScroll(dt: number, speed: number) {
-    // 背景 (0.5 倍速) — タイル幅は BG_TILE_W (画像アスペクト保持用, float)
+    // 背景 (0.5 倍速) — 送り幅は BG_TILE_STEP (= BG_TILE_W - 2px 重ね)
     this.bgOffset -= speed * BG_PARALLAX * dt;
-    while (this.bgOffset <= -BG_TILE_W) this.bgOffset += BG_TILE_W;
+    while (this.bgOffset <= -BG_TILE_STEP) this.bgOffset += BG_TILE_STEP;
     // 地面 (等速)
     this.gndOffset -= speed * dt;
     while (this.gndOffset <= -CANVAS_W) this.gndOffset += CANVAS_W;
@@ -1414,7 +1415,7 @@ export class FlipGravity extends Component {
 
     // Background parallax
     this.viewModel.Bg0L = this.bgOffset;
-    this.viewModel.Bg1L = this.bgOffset + BG_TILE_W;
+    this.viewModel.Bg1L = this.bgOffset + BG_TILE_STEP;
     this.viewModel.Gnd0L = Math.round(this.gndOffset);
     this.viewModel.Gnd1L = Math.round(this.gndOffset + CANVAS_W);
 
