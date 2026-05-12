@@ -8,6 +8,11 @@ tasks:
     summary: "Fixed grounded state flickering on step platforms by adding groundedStepIndex tracking"
     files: [Scripts/FlipGravity.ts]
 
+  - name: Fix high score not persisting between sessions
+    status: done
+    summary: "Added PlayerVariablesService persistence for high score and tutorial-done flag via NetworkEvents"
+    files: [Scripts/FlipGravity.ts]
+
 chopping_block:
   disabled_systems: []
   temp_scaffolding: []

@@ -28,7 +28,14 @@ import {
   subscribe,
   property,
   TextureAsset,
+  serializable,
+  NetworkEvent,
+  EventService,
+  PlayerVariablesService,
+  BasePlayerComponent,
+  EntityService,
   type Maybe,
+  type Entity,
 } from 'meta/worlds';
 
 import { GameAudio } from './AudioManager';
@@ -94,6 +101,31 @@ import {
   BLINK_OPACITY_DIM,
   PATTERNS,
 } from './FlipGravityConstants';
+
+// ══════════════════════════════════════════════════
+// Persistence: NetworkEvent payloads & events
+// ══════════════════════════════════════════════════
+
+@serializable()
+class FlipGravityPersistenceLoadedPayload {
+  @property()
+  readonly highScore: number = 0;
+  @property()
+  readonly tutorialDone: boolean = false;
+}
+
+@serializable()
+class FlipGravityPersistenceSavePayload {
+  @property()
+  readonly highScore: number = 0;
+  @property()
+  readonly tutorialDone: boolean = false;
+}
+
+const OnFlipGravityPersistenceLoaded = new NetworkEvent<FlipGravityPersistenceLoadedPayload>(
+  'OnFlipGravityPersistenceLoaded', FlipGravityPersistenceLoadedPayload);
+const OnFlipGravityPersistenceSave = new NetworkEvent<FlipGravityPersistenceSavePayload>(
+  'OnFlipGravityPersistenceSave', FlipGravityPersistenceSavePayload);
 
 // ══════════════════════════════════════════════
 // 内部データ型
@@ -425,10 +457,23 @@ export class FlipGravity extends Component {
     this.viewModel.PlayerOp = 0;
   }
 
-  @subscribe(OnPlayerCreateEvent, { execution: ExecuteOn.Owner })
+  // Cached player entity reference for persistence saves (server-side only)
+  private cachedPlayerEntity: Maybe<Entity> = null;
+
+  @subscribe(OnPlayerCreateEvent, { execution: ExecuteOn.Everywhere })
   onPlayerCreate(payload: OnPlayerCreateEventPayload) {
     console.log(`[FlipGravity] onPlayerCreate isServer=${NetworkingService.get().isServerContext()} isLocal=${payload.isLocal}`);
-    if (NetworkingService.get().isServerContext()) return;
+
+    // Server-side: load persistent data and send to client
+    if (NetworkingService.get().isServerContext()) {
+      this.cachedPlayerEntity = payload.entity;
+      if (payload.entity) {
+        this.loadPersistentData(payload.entity);
+      }
+      return;
+    }
+
+    // Client-side: show title after delay
     if (!payload.isLocal) return;
     setTimeout(() => {
       console.log('[FlipGravity] setTimeout fired, calling showTitle');
@@ -440,6 +485,62 @@ export class FlipGravity extends Component {
       } catch (_e) { /* ignore */ }
       this.showTitle();
     }, 1000);
+  }
+
+  private async loadPersistentData(playerEntity: Entity): Promise<void> {
+    try {
+      const pvs = PlayerVariablesService.get();
+      const highScore = await pvs.fetchVariable<number>(playerEntity, 'pvar_fg_highscore');
+      const tutorialDone = await pvs.fetchVariable<number>(playerEntity, 'pvar_fg_tutorial_done');
+      console.log(`[FlipGravity] Loaded persistence: highScore=${highScore}, tutorialDone=${tutorialDone}`);
+      EventService.sendGlobally(OnFlipGravityPersistenceLoaded, {
+        highScore: highScore ?? 0,
+        tutorialDone: (tutorialDone ?? 0) === 1,
+      });
+    } catch (e) {
+      console.error('[FlipGravity] Failed to load persistent data:', e);
+    }
+  }
+
+  @subscribe(OnFlipGravityPersistenceLoaded, { execution: ExecuteOn.Everywhere })
+  onPersistenceLoaded(payload: FlipGravityPersistenceLoadedPayload) {
+    // Client-side: apply loaded data to local state
+    if (NetworkingService.get().isPlayerContext()) {
+      console.log(`[FlipGravity] Client received persistence: highScore=${payload.highScore}, tutorialDone=${payload.tutorialDone}`);
+      this.highScore = payload.highScore;
+      this.tutorialShown = payload.tutorialDone;
+    }
+  }
+
+  @subscribe(OnFlipGravityPersistenceSave, { execution: ExecuteOn.Everywhere })
+  onPersistenceSave(payload: FlipGravityPersistenceSavePayload) {
+    // Server-side: save data to PlayerVariablesService
+    if (NetworkingService.get().isServerContext()) {
+      this.savePersistentData(payload.highScore, payload.tutorialDone);
+    }
+  }
+
+  private async savePersistentData(highScore: number, tutorialDone: boolean): Promise<void> {
+    // Use cached player entity, or find one from EntityService
+    let playerEntity = this.cachedPlayerEntity;
+    if (!playerEntity) {
+      const players = EntityService.findEntitiesWithComponent(BasePlayerComponent);
+      if (players.length > 0) {
+        playerEntity = players[0];
+      }
+    }
+    if (!playerEntity) {
+      console.error('[FlipGravity] No player entity found for persistence save');
+      return;
+    }
+    try {
+      const pvs = PlayerVariablesService.get();
+      await pvs.setVariable(playerEntity, 'pvar_fg_highscore', highScore);
+      await pvs.setVariable(playerEntity, 'pvar_fg_tutorial_done', tutorialDone ? 1 : 0);
+      console.log(`[FlipGravity] Saved persistence: highScore=${highScore}, tutorialDone=${tutorialDone}`);
+    } catch (e) {
+      console.error('[FlipGravity] Failed to save persistent data:', e);
+    }
   }
 
   @subscribe(OnWorldUpdateEvent, { execution: ExecuteOn.Everywhere })
@@ -661,6 +762,11 @@ export class FlipGravity extends Component {
     if (!this.tutorialShown) {
       this.tutorialShown = true;
       this.tutorialTimer = 0;
+      // Persist tutorial completion
+      EventService.sendGlobally(OnFlipGravityPersistenceSave, {
+        highScore: this.highScore,
+        tutorialDone: true,
+      });
     }
   }
 
@@ -763,6 +869,12 @@ export class FlipGravity extends Component {
     } else {
       this.wasNewHighScore = false;
     }
+
+    // Persist high score and tutorial completion to server
+    EventService.sendGlobally(OnFlipGravityPersistenceSave, {
+      highScore: this.highScore,
+      tutorialDone: true,
+    });
 
     // スコアカウントアップ初期化
     this.scoreCountupTimer = 0;
