@@ -46,5 +46,6 @@
     "playerSettings": {
         "screenOrientation": "Portrait"
     },
-    "editorVersion": "79.0.0.15.107"
+    "editorVersion": "79.0.0.15.107",
+    "remotePackageId": "26584659327862980"
 }
