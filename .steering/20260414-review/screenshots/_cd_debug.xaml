@@ -1,0 +1,1082 @@
+<Grid Background="Black"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="d"
+  d:DesignWidth="390"
+  d:DesignHeight="844">
+
+  <Grid.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
+  </Grid.Resources>
+
+  <!-- Viewbox で Portrait アスペクト比を維持E-->
+  <Viewbox Stretch="Uniform" IsHitTestVisible="False">
+    <Grid Width="390" Height="844" IsHitTestVisible="False">
+
+      <!-- ===== ゲームフィールド！E90x844 Portrait Canvas�E�E===== -->
+      <Canvas Width="390" Height="844"
+              Visibility="Visible">
+
+        <!-- ===== スカチE��ュアニメーション�E�やられもぐら変形�E�E===== -->
+        <Canvas.Resources>
+          <Storyboard x:Key="SquashAnim">
+            <DoubleAnimationUsingKeyFrames
+              Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)">
+              <LinearDoubleKeyFrame KeyTime="0:0:0.00" Value="1.0" />
+              <LinearDoubleKeyFrame KeyTime="0:0:0.08" Value="1.4" />
+              <LinearDoubleKeyFrame KeyTime="0:0:0.20" Value="0.9" />
+              <LinearDoubleKeyFrame KeyTime="0:0:0.30" Value="1.0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames
+              Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
+              <LinearDoubleKeyFrame KeyTime="0:0:0.00" Value="1.0" />
+              <LinearDoubleKeyFrame KeyTime="0:0:0.08" Value="0.5" />
+              <LinearDoubleKeyFrame KeyTime="0:0:0.20" Value="1.1" />
+              <LinearDoubleKeyFrame KeyTime="0:0:0.30" Value="1.0" />
+            </DoubleAnimationUsingKeyFrames>
+          </Storyboard>
+
+          <Style x:Key="whacked00Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked00Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W00" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style x:Key="whacked01Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked01Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W01" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style x:Key="whacked02Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked02Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W02" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style x:Key="whacked03Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked03Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W03" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style x:Key="whacked04Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked04Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W04" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style x:Key="whacked05Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked05Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W05" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style x:Key="whacked06Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked06Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W06" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style x:Key="whacked07Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked07Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W07" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+          <Style x:Key="whacked08Style" TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Whacked08Visible}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Begin_W08" Storyboard="{StaticResource SquashAnim}" />
+                </DataTrigger.EnterActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Canvas.Resources>
+
+        <!-- ===== 背景 PNG (sky+clouds+hills+field+trees+flowers+grass+holes) ===== -->
+        <Image Source="file:///C:/Users/umezy/StudioProjects/mole1/image/bg.png" Width="390" Height="844" Canvas.Left="0" Canvas.Top="0" />
+
+        <!-- ════════ 蝶�E�E匹・HTML butterflyFloat 再現�E�E════════ -->
+        <!-- CSS: 4s ease-in-out infinite                          -->
+        <!--   0%,100%: translate(0,0) rotate(0)                   -->
+        <!--   25%:     translate(10,-15) rotate(5)                 -->
+        <!--   50%:     translate(-5,-8) rotate(-3)                 -->
+        <!--   75%:     translate(8,5) rotate(2)                    -->
+
+        <!-- ピンクの蝶  Eフィールド右寁E�� (木の間�E丘エリア) -->
+        <Canvas Canvas.Left="280" Canvas.Top="260" Width="24" Height="18">
+          <Canvas.RenderTransform>
+            <TransformGroup>
+              <TranslateTransform x:Name="BflyPinkT" />
+              <RotateTransform x:Name="BflyPinkR" CenterX="12" CenterY="9" />
+            </TransformGroup>
+          </Canvas.RenderTransform>
+          <Canvas.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+              <BeginStoryboard>
+                <Storyboard RepeatBehavior="Forever">
+                  <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BflyPinkT"
+                                                 Storyboard.TargetProperty="X">
+                    <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:1" Value="10"  KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:2" Value="-5"  KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:3" Value="8"   KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:4" Value="0"   KeySpline="0.42,0,0.58,1" />
+                  </DoubleAnimationUsingKeyFrames>
+                  <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BflyPinkT"
+                                                 Storyboard.TargetProperty="Y">
+                    <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:1" Value="-15" KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:2" Value="-8"  KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:3" Value="5"   KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:4" Value="0"   KeySpline="0.42,0,0.58,1" />
+                  </DoubleAnimationUsingKeyFrames>
+                  <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BflyPinkR"
+                                                 Storyboard.TargetProperty="Angle">
+                    <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:1" Value="5"   KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:2" Value="-3"  KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:3" Value="2"   KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:4" Value="0"   KeySpline="0.42,0,0.58,1" />
+                  </DoubleAnimationUsingKeyFrames>
+                </Storyboard>
+              </BeginStoryboard>
+            </EventTrigger>
+          </Canvas.Triggers>
+          <Ellipse Width="9" Height="13" Fill="#FFFF80AB" Canvas.Left="0" Canvas.Top="0"
+                   RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform><RotateTransform Angle="-25" /></Ellipse.RenderTransform>
+          </Ellipse>
+          <Rectangle Width="3" Height="11" Fill="#FF333333" RadiusX="1" RadiusY="1"
+                     Canvas.Left="10" Canvas.Top="2" />
+          <Ellipse Width="9" Height="13" Fill="#FFFF80AB" Canvas.Left="14" Canvas.Top="0"
+                   RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform><RotateTransform Angle="25" /></Ellipse.RenderTransform>
+          </Ellipse>
+          <Rectangle Width="1" Height="5" Fill="#FF333333" Canvas.Left="9" Canvas.Top="0"
+                     RenderTransformOrigin="0.5,1">
+            <Rectangle.RenderTransform><RotateTransform Angle="-30" /></Rectangle.RenderTransform>
+          </Rectangle>
+          <Rectangle Width="1" Height="5" Fill="#FF333333" Canvas.Left="13" Canvas.Top="0"
+                     RenderTransformOrigin="0.5,1">
+            <Rectangle.RenderTransform><RotateTransform Angle="30" /></Rectangle.RenderTransform>
+          </Rectangle>
+        </Canvas>
+        <!-- 青い蝶  Eフィールド左寁E�� (木の間�E丘エリア, delay 1.5s) -->
+        <Canvas Canvas.Left="95" Canvas.Top="305" Width="24" Height="18">
+          <Canvas.RenderTransform>
+            <TransformGroup>
+              <TranslateTransform x:Name="BflyBlueT" />
+              <RotateTransform x:Name="BflyBlueR" CenterX="12" CenterY="9" />
+            </TransformGroup>
+          </Canvas.RenderTransform>
+          <Canvas.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+              <BeginStoryboard>
+                <Storyboard RepeatBehavior="Forever" BeginTime="0:0:1.5">
+                  <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BflyBlueT"
+                                                 Storyboard.TargetProperty="X">
+                    <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:1" Value="10"  KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:2" Value="-5"  KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:3" Value="8"   KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:4" Value="0"   KeySpline="0.42,0,0.58,1" />
+                  </DoubleAnimationUsingKeyFrames>
+                  <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BflyBlueT"
+                                                 Storyboard.TargetProperty="Y">
+                    <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:1" Value="-15" KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:2" Value="-8"  KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:3" Value="5"   KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:4" Value="0"   KeySpline="0.42,0,0.58,1" />
+                  </DoubleAnimationUsingKeyFrames>
+                  <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BflyBlueR"
+                                                 Storyboard.TargetProperty="Angle">
+                    <SplineDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:1" Value="5"   KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:2" Value="-3"  KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:3" Value="2"   KeySpline="0.42,0,0.58,1" />
+                    <SplineDoubleKeyFrame KeyTime="0:0:4" Value="0"   KeySpline="0.42,0,0.58,1" />
+                  </DoubleAnimationUsingKeyFrames>
+                </Storyboard>
+              </BeginStoryboard>
+            </EventTrigger>
+          </Canvas.Triggers>
+          <Ellipse Width="9" Height="13" Fill="#FF82B1FF" Canvas.Left="0" Canvas.Top="0"
+                   RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform><RotateTransform Angle="-25" /></Ellipse.RenderTransform>
+          </Ellipse>
+          <Rectangle Width="3" Height="11" Fill="#FF333333" RadiusX="1" RadiusY="1"
+                     Canvas.Left="10" Canvas.Top="2" />
+          <Ellipse Width="9" Height="13" Fill="#FF82B1FF" Canvas.Left="14" Canvas.Top="0"
+                   RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform><RotateTransform Angle="25" /></Ellipse.RenderTransform>
+          </Ellipse>
+          <Rectangle Width="1" Height="5" Fill="#FF333333" Canvas.Left="9" Canvas.Top="0"
+                     RenderTransformOrigin="0.5,1">
+            <Rectangle.RenderTransform><RotateTransform Angle="-30" /></Rectangle.RenderTransform>
+          </Rectangle>
+          <Rectangle Width="1" Height="5" Fill="#FF333333" Canvas.Left="13" Canvas.Top="0"
+                     RenderTransformOrigin="0.5,1">
+            <Rectangle.RenderTransform><RotateTransform Angle="30" /></Rectangle.RenderTransform>
+          </Rectangle>
+        </Canvas>
+
+        <!-- ===== もぐら！ENG・9スロチE��  EガチャレアリチE��演�E付き�E�E===== -->
+
+        <!-- Slot 00: Helmet  EEPIC (purple glow) -->
+        <Canvas Canvas.Left="23" Canvas.Top="319" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FF8B00FF" Offset="0.3" />
+                <GradientStop Color="#008B00FF" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_helmet.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DD8B00FF" CornerRadius="4" Padding="6,2" Canvas.Left="30" Canvas.Top="97">
+            <TextBlock Text="EPIC" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- Slot 01: Normal  ECOMMON (gray glow) -->
+        <Canvas Canvas.Left="137" Canvas.Top="319" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.35">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FFAAAAAA" Offset="0.3" />
+                <GradientStop Color="#00AAAAAA" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_normal.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DD888888" CornerRadius="4" Padding="6,2" Canvas.Left="18" Canvas.Top="97">
+            <TextBlock Text="COMMON" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- Slot 02: Hard Hat  ERARE (blue glow) -->
+        <Canvas Canvas.Left="251" Canvas.Top="319" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FF0099FF" Offset="0.3" />
+                <GradientStop Color="#000099FF" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_hardhat.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DD0088FF" CornerRadius="4" Padding="6,2" Canvas.Left="33" Canvas.Top="97">
+            <TextBlock Text="RARE" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- Slot 03: Base  ECOMMON (灰  EA5: UNCOMMON 緑をCommonに統吁E -->
+        <Canvas Canvas.Left="23" Canvas.Top="467" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.35">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FFAAAAAA" Offset="0.3" />
+                <GradientStop Color="#00AAAAAA" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_base.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DD888888" CornerRadius="4" Padding="6,2" Canvas.Left="18" Canvas.Top="97">
+            <TextBlock Text="COMMON" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- Slot 04: Base  ELEGEND (gold glow + NEW! badge) -->
+        <Canvas Canvas.Left="137" Canvas.Top="467" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.6">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FFFFD700" Offset="0.3" />
+                <GradientStop Color="#00FFD700" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_base.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DDB8860B" CornerRadius="4" Padding="6,2" Canvas.Left="24" Canvas.Top="97">
+            <TextBlock Text="LEGEND" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="0" Canvas.Top="0">
+            <TextBlock Text="NEW!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- Slot 05: Base  EEPIC (紫  EA5: S.RARE オレンジめEEpic に統吁E -->
+        <Canvas Canvas.Left="251" Canvas.Top="467" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FF8B00FF" Offset="0.3" />
+                <GradientStop Color="#008B00FF" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_base.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DD8B00FF" CornerRadius="4" Padding="6,2" Canvas.Left="30" Canvas.Top="97">
+            <TextBlock Text="EPIC" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="0" Canvas.Top="0">
+            <TextBlock Text="HOT!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- Slot 06: Helmet  EEPIC (purple glow) -->
+        <Canvas Canvas.Left="23" Canvas.Top="615" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FF8B00FF" Offset="0.3" />
+                <GradientStop Color="#008B00FF" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_helmet.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DD8B00FF" CornerRadius="4" Padding="6,2" Canvas.Left="30" Canvas.Top="97">
+            <TextBlock Text="EPIC" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- Slot 07: Normal  ECOMMON (gray glow) -->
+        <Canvas Canvas.Left="137" Canvas.Top="615" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.35">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FFAAAAAA" Offset="0.3" />
+                <GradientStop Color="#00AAAAAA" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_normal.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DD888888" CornerRadius="4" Padding="6,2" Canvas.Left="18" Canvas.Top="97">
+            <TextBlock Text="COMMON" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- Slot 08: Hard Hat  ERARE (blue glow) -->
+        <Canvas Canvas.Left="251" Canvas.Top="615" Width="116" Height="116"
+                Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#FF0099FF" Offset="0.3" />
+                <GradientStop Color="#000099FF" Offset="1.0" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <Border Width="102" Height="102" Canvas.Left="7" Canvas.Top="7">
+            <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_hardhat.png" Stretch="Uniform" /></Border.Background>
+          </Border>
+          <Border Background="#DD0088FF" CornerRadius="4" Padding="6,2" Canvas.Left="33" Canvas.Top="97">
+            <TextBlock Text="RARE" Foreground="#FFFFFFFF" FontSize="11" FontWeight="Bold" />
+          </Border>
+          <Border Background="#EEFFD700" CornerRadius="8" Padding="5,1" Canvas.Left="65" Canvas.Top="1">
+            <TextBlock Text="+1,000" Foreground="#FF442200" FontSize="11" FontWeight="Bold" />
+          </Border>
+        </Canvas>
+
+        <!-- ===== めE��れもぐら�E�ENG・9スロチE���E�E===== -->
+        <Border Width="102" Height="102" Canvas.Left="30" Canvas.Top="326"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked00Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+        <Border Width="102" Height="102" Canvas.Left="144" Canvas.Top="326"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked01Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+        <Border Width="102" Height="102" Canvas.Left="258" Canvas.Top="326"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked02Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+        <Border Width="102" Height="102" Canvas.Left="30" Canvas.Top="474"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked03Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+        <Border Width="102" Height="102" Canvas.Left="144" Canvas.Top="474"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked04Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+        <Border Width="102" Height="102" Canvas.Left="258" Canvas.Top="474"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked05Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+        <Border Width="102" Height="102" Canvas.Left="30" Canvas.Top="622"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked06Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+        <Border Width="102" Height="102" Canvas.Left="144" Canvas.Top="622"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked07Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+        <Border Width="102" Height="102" Canvas.Left="258" Canvas.Top="622"
+                Visibility="Collapsed"
+                RenderTransformOrigin="0.5,1" Style="{StaticResource whacked08Style}">
+          <Border.RenderTransform><TransformGroup><ScaleTransform /><SkewTransform /><RotateTransform /><TranslateTransform /></TransformGroup></Border.RenderTransform>
+          <Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/mole_whacked.png" Stretch="Uniform" /></Border.Background>
+        </Border>
+
+        <!-- ===== 宝箱�E�EスロチE��  Eガチャ演�E�E�E===== -->
+
+        <!-- Chest 00 -->
+        <Canvas Canvas.Left="23" Canvas.Top="319" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+        <!-- Chest 01 -->
+        <Canvas Canvas.Left="137" Canvas.Top="319" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+        <!-- Chest 02 -->
+        <Canvas Canvas.Left="251" Canvas.Top="319" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+        <!-- Chest 03 -->
+        <Canvas Canvas.Left="23" Canvas.Top="467" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+        <!-- Chest 04 -->
+        <Canvas Canvas.Left="137" Canvas.Top="467" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+        <!-- Chest 05 -->
+        <Canvas Canvas.Left="251" Canvas.Top="467" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+        <!-- Chest 06 -->
+        <Canvas Canvas.Left="23" Canvas.Top="615" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+        <!-- Chest 07 -->
+        <Canvas Canvas.Left="137" Canvas.Top="615" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+        <!-- Chest 08 -->
+        <Canvas Canvas.Left="251" Canvas.Top="615" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.5"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFD700" Offset="0.2" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="78" Height="24" Canvas.Left="19" Canvas.Top="34" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Ellipse Width="14" Height="14" Canvas.Left="51" Canvas.Top="51" Fill="#FFFFD700" />
+          <Ellipse Width="6" Height="6" Canvas.Left="55" Canvas.Top="54" Fill="#FF442200" />
+          <TextBlock Text="?" Foreground="#FFFFD700" FontSize="22" FontWeight="Bold" Canvas.Left="50" Canvas.Top="14" />
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="4,1" Canvas.Left="68" Canvas.Top="1"><TextBlock Text="TAP!" Foreground="#FFFFFFFF" FontSize="9" FontWeight="Bold" /></Border>
+        </Canvas>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ===== 開いた宝箱�E�EhestOpen  E9スロチE���E�E==== -->
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ChestOpen 00 -->
+        <Canvas Canvas.Left="23" Canvas.Top="319" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+        <!-- ChestOpen 01 -->
+        <Canvas Canvas.Left="137" Canvas.Top="319" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+        <!-- ChestOpen 02 -->
+        <Canvas Canvas.Left="251" Canvas.Top="319" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+        <!-- ChestOpen 03 -->
+        <Canvas Canvas.Left="23" Canvas.Top="467" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+        <!-- ChestOpen 04 -->
+        <Canvas Canvas.Left="137" Canvas.Top="467" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+        <!-- ChestOpen 05 -->
+        <Canvas Canvas.Left="251" Canvas.Top="467" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+        <!-- ChestOpen 06 -->
+        <Canvas Canvas.Left="23" Canvas.Top="615" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+        <!-- ChestOpen 07 -->
+        <Canvas Canvas.Left="137" Canvas.Top="615" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+        <!-- ChestOpen 08 -->
+        <Canvas Canvas.Left="251" Canvas.Top="615" Width="116" Height="116" Visibility="Collapsed">
+          <Ellipse Width="116" Height="116" Opacity="0.9"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFCC" Offset="0.0" /><GradientStop Color="#FFFFD700" Offset="0.35" /><GradientStop Color="#00FFD700" Offset="1.0" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+          <Rectangle Width="6" Height="32" Canvas.Left="34" Canvas.Top="8" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="28" Canvas.Left="55" Canvas.Top="6" Opacity="0.7"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="5" Height="30" Canvas.Left="72" Canvas.Top="10" Opacity="0.6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <Rectangle Width="72" Height="38" Canvas.Left="22" Canvas.Top="55" RadiusX="4" RadiusY="4" Fill="#FF6B4C12" />
+          <Rectangle Width="72" Height="3" Canvas.Left="22" Canvas.Top="55" Fill="#FFFFD700" />
+          <Rectangle Width="78" Height="18" Canvas.Left="19" Canvas.Top="20" RadiusX="5" RadiusY="5"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFD700" Offset="0" /><GradientStop Color="#FFB8860B" Offset="1" /></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><RotateTransform Angle="-25" CenterX="39" CenterY="18" /></Rectangle.RenderTransform></Rectangle>
+          <Ellipse Width="10" Height="10" Canvas.Left="33" Canvas.Top="48" Fill="#FFFFD700" />
+          <Ellipse Width="8" Height="8" Canvas.Left="48" Canvas.Top="46" Fill="#FFFFEE00" />
+          <Ellipse Width="10" Height="10" Canvas.Left="60" Canvas.Top="49" Fill="#FFFFD700" />
+          <Ellipse Width="7" Height="7" Canvas.Left="43" Canvas.Top="43" Fill="#FFFFEE00" />
+          <Ellipse Width="9" Height="9" Canvas.Left="70" Canvas.Top="46" Fill="#FFFFD700" />
+        </Canvas>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ===== パ�EチE��クル�E�ErashDash方弁E 12スロチE��・星型PNG�E�E==== -->
+        <!-- ════════════════════════════════════════════ -->
+        <Border Width="14" Height="14" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="11" Height="11" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="16" Height="16" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="10" Height="10" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="14" Height="14" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="11" Height="11" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="16" Height="16" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="10" Height="10" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="14" Height="14" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="11" Height="11" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="16" Height="16" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+        <Border Width="10" Height="10" Canvas.Left="-50" Canvas.Top="-50" Opacity="0"><Border.Background><ImageBrush ImageSource="file:///C:/Users/umezy/StudioProjects/mole1/image/star.png" Stretch="Uniform" /></Border.Background></Border>
+
+        <!-- ===== x10 BONUS banner (HUD 直下に再�E置) ===== -->
+        <Border Canvas.Left="100" Canvas.Top="172" CornerRadius="6"
+                Padding="12,3" BorderThickness="2" BorderBrush="#FFFFFFFF">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+              <GradientStop Color="#DDFF0000" Offset="0" />
+              <GradientStop Color="#DDFF6600" Offset="0.5" />
+              <GradientStop Color="#DDFF0000" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
+          <Grid>
+            <TextBlock Text="x10 BONUS ACTIVE!!" Foreground="#FF000000" FontSize="16" FontWeight="Bold"
+                       Margin="1,1,0,0" />
+            <TextBlock Text="x10 BONUS ACTIVE!!" Foreground="#FFFFD700" FontSize="16" FontWeight="Bold" />
+          </Grid>
+        </Border>
+
+        <!-- ===== HURRY!! (A3: 下部固定で中央衝突を回避) ===== -->
+        <Border Canvas.Left="80" Canvas.Top="745" Opacity="0">
+          <Grid>
+            <TextBlock Text="HURRY UP!!" Foreground="#FF000000" FontSize="36" FontWeight="Bold"
+                       Margin="3,3,0,0" />
+            <TextBlock Text="HURRY UP!!" Foreground="#FFFF0000" FontSize="36" FontWeight="Bold" />
+          </Grid>
+        </Border>
+
+        <!-- ===== Ad-game combo display (A3: HUD 直下に固宁E ===== -->
+        <!-- A6 メモ: パンチアニメは Border.TargetUpdated ぁENoesisGUI 非対応�Eため次囁EDataTrigger 方式で再実裁E-->
+        <Border Canvas.Left="95" Canvas.Top="195" Width="200" Opacity="0">
+          <Grid>
+            <TextBlock Text="" Foreground="#FF000000" FontSize="30" FontWeight="Bold"
+                       HorizontalAlignment="Center" Margin="2,2,0,0" />
+            <TextBlock Text="" Foreground="#FFFF4400" FontSize="30" FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+          </Grid>
+        </Border>
+        <!-- ===== Hit reaction text ===== -->
+        <Border Canvas.Left="-100" Canvas.Top="-100" Opacity="0">
+          <Grid>
+            <TextBlock Text="" Foreground="#FF000000" FontSize="28" FontWeight="Bold"
+                       Margin="2,2,0,0" />
+            <TextBlock Text="" Foreground="#FF00FF00" FontSize="28" FontWeight="Bold" />
+          </Grid>
+        </Border>
+        <!-- ===== Chest reward text ===== -->
+        <Border Canvas.Left="-100" Canvas.Top="-100" Opacity="0">
+          <Grid>
+            <TextBlock Text="" Foreground="#FF000000" FontSize="32" FontWeight="Bold"
+                       Margin="2,2,0,0" />
+            <TextBlock Text="" Foreground="#FFFFD700" FontSize="32" FontWeight="Bold" />
+          </Grid>
+        </Border>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ===== HUD ===== -->
+        <!-- ════════════════════════════════════════════ -->
+        <!-- Level badge (center, A4: 縮封E -->
+        <Border Canvas.Left="172" Canvas.Top="100" CornerRadius="9"
+                Padding="9,4,9,6" BorderThickness="1" BorderBrush="#FFFFD700">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#CCFF8C00" Offset="0" />
+              <GradientStop Color="#CCFF4400" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
+          <Grid>
+            <TextBlock Text="LV.1" Foreground="#FF000000" FontSize="16" FontWeight="Bold"
+                       HorizontalAlignment="Center" Margin="1,1,0,0" />
+            <TextBlock Text="LV.1" Foreground="#FFFFFFFF" FontSize="16" FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+          </Grid>
+        </Border>
+        <!-- Score (left) -->
+        <Border Canvas.Left="8" Canvas.Top="95" CornerRadius="12"
+                Padding="12,6,16,8" BorderThickness="1" BorderBrush="#33FFFFFF">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#88000000" Offset="0" />
+              <GradientStop Color="#55000000" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
+          <StackPanel>
+            <TextBlock Text="COINS" Foreground="#FFFFCC00" FontSize="13" FontWeight="Bold" />
+            <Grid>
+              <TextBlock Text="0" Foreground="#000000" FontSize="26" FontWeight="Bold" Margin="2,2,0,0" />
+              <TextBlock Text="0" Foreground="#FFFFFFFF" FontSize="26" FontWeight="Bold" />
+            </Grid>
+          </StackPanel>
+        </Border>
+        <!-- TIME (right, A4: 強調  E大フォント�E赤フチ・太枠) -->
+        <Border Canvas.Left="265" Canvas.Top="95" CornerRadius="14"
+                Padding="14,4,14,6" BorderThickness="3" BorderBrush="#FFFF3300">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#CC000000" Offset="0" />
+              <GradientStop Color="#99220000" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
+          <StackPanel>
+            <TextBlock Text="TIME" Foreground="#FFFF6600" FontSize="13" FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+            <Grid>
+              <TextBlock Text="30" Foreground="#FF660000" FontSize="40" FontWeight="Bold"
+                         HorizontalAlignment="Center" Margin="3,3,0,0" />
+              <TextBlock Text="30" Foreground="#FFFFFFFF" FontSize="40" FontWeight="Bold"
+                         HorizontalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- ===== Pause ボタン (C1)  Eプレイ中だけ表示・左丁EHUD 直丁E===== -->
+        <Border Canvas.Left="8" Canvas.Top="175" Width="50" Height="50" CornerRadius="25"
+                BorderThickness="3" BorderBrush="#FFFFFFFF"
+                Visibility="Collapsed">
+          <Border.Background>
+            <SolidColorBrush Color="#DD000000" />
+          </Border.Background>
+          <Grid>
+            <Rectangle Width="6" Height="18" Fill="#FFFFFFFF" Margin="-9,0,0,0" />
+            <Rectangle Width="6" Height="18" Fill="#FFFFFFFF" Margin="9,0,0,0" />
+          </Grid>
+        </Border>
+      </Canvas>
+
+      <!-- ══════════════════════════════════════════════╁E-->
+      <!-- ===== Pause Overlay (C1) ===== -->
+      <!-- ══════════════════════════════════════════════╁E-->
+      <Grid Visibility="Collapsed">
+        <Grid.Background>
+          <SolidColorBrush Color="#CC000000" />
+        </Grid.Background>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Grid HorizontalAlignment="Center">
+            <TextBlock Text="PAUSED" Foreground="#FF000000" FontSize="64" FontWeight="Bold"
+                       HorizontalAlignment="Center" Margin="3,3,0,0" />
+            <TextBlock Text="PAUSED" Foreground="#FFFFD700" FontSize="64" FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+          </Grid>
+          <!-- RESUME button (95,470 200x60)  E当たり判定と一致 -->
+          <Border Width="200" Height="60" CornerRadius="30" Margin="0,40,0,16"
+                  BorderThickness="3" BorderBrush="#FFFFFFFF" HorizontalAlignment="Center">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FF00DD00" Offset="0" />
+                <GradientStop Color="#FF009900" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock Text="RESUME" Foreground="#FFFFFFFF" FontSize="26" FontWeight="Bold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <!-- TITLE button (95,545 200x50) -->
+          <Border Width="200" Height="50" CornerRadius="25"
+                  BorderThickness="2" BorderBrush="#FFFFFFFF" HorizontalAlignment="Center">
+            <Border.Background>
+              <SolidColorBrush Color="#FF555555" />
+            </Border.Background>
+            <TextBlock Text="BACK TO TITLE" Foreground="#FFFFFFFF" FontSize="20" FontWeight="Bold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <!-- ══════════════════════════════════════════════╁E-->
+      <!-- ===== タイトル画面 ===== -->
+      <!-- ══════════════════════════════════════════════╁E-->
+      <Grid Visibility="Collapsed">
+        <Grid.Background>
+          <SolidColorBrush Color="#FF000000" />
+        </Grid.Background>
+        <!-- Key visual (全面に引き伸ばし�Eアスペクト比非維持E -->
+        <Image Source="file:///C:/Users/umezy/StudioProjects/mole1/image/kv.png" Stretch="Fill" Width="390" Height="844"
+               HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <!-- Play button (下部中央・点滁E -->
+        <Image Source="file:///C:/Users/umezy/StudioProjects/mole1/image/kv_button.png" Stretch="Uniform"
+               Width="180" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+               Margin="0,0,0,10"
+               Opacity="{Binding PlayButtonOpacity, FallbackValue=1}" />
+      </Grid>
+
+      <!-- ══════════════════════════════════════════════╁E-->
+      <!-- ===== ゲームオーバ�E画面 (A2: 草原ト�Eンへ寁E��めE ===== -->
+      <!-- ══════════════════════════════════════════════╁E-->
+      <Grid Visibility="Collapsed">
+        <Grid.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FF0a3a2e" Offset="0" />
+            <GradientStop Color="#FF1a5040" Offset="1" />
+          </LinearGradientBrush>
+        </Grid.Background>
+        <!-- 背景: bg.png をぼかし暗めで敷く（草原トーン接続！E-->
+        <Image Source="file:///C:/Users/umezy/StudioProjects/mole1/image/bg.png" Width="390" Height="844" Stretch="UniformToFill" Opacity="0.4" />
+        <!-- 半透�Eの暗幕オーバ�Eレイ -->
+        <Grid>
+          <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#990a3a2e" Offset="0" />
+              <GradientStop Color="#AA1a5040" Offset="1" />
+            </LinearGradientBrush>
+          </Grid.Background>
+        </Grid>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <!-- YOU WIN!! -->
+          <Grid HorizontalAlignment="Center">
+            <TextBlock Text="YOU WIN!!" Foreground="#FFCC8800" FontSize="56" FontWeight="Bold"
+                       HorizontalAlignment="Center" Margin="3,3,0,0" />
+            <TextBlock Text="YOU WIN!!" Foreground="#FFFFD700" FontSize="56" FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+          </Grid>
+          <!-- Rank badge -->
+          <Border CornerRadius="12" Padding="20,8" HorizontalAlignment="Center" Margin="0,10,0,0"
+                  BorderThickness="2" BorderBrush="#FFFFD700">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#CCFFD700" Offset="0" />
+                <GradientStop Color="#CCFF8C00" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="RANK: " Foreground="#FF442200" FontSize="24" FontWeight="Bold"
+                         VerticalAlignment="Center" />
+              <Grid>
+                <TextBlock Text="" Foreground="#FF880000" FontSize="32" FontWeight="Bold"
+                           Margin="2,2,0,0" />
+                <TextBlock Text="" Foreground="#FFFF0000" FontSize="32" FontWeight="Bold" />
+              </Grid>
+            </StackPanel>
+          </Border>
+          <!-- Score -->
+          <TextBlock Text="COINS EARNED" Foreground="#FFFFCC00" FontSize="22" FontWeight="Bold"
+                     HorizontalAlignment="Center" Margin="0,16,0,0" />
+          <Grid HorizontalAlignment="Center" Margin="0,0,0,8">
+            <TextBlock Text="0" Foreground="#000000" FontSize="72" FontWeight="Bold"
+                       HorizontalAlignment="Center" Margin="3,3,0,0" />
+            <TextBlock Text="0" Foreground="#FFFFFFFF" FontSize="72" FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+          </Grid>
+          <!-- NEW RECORD!! -->
+          <Border Background="#FFFF0000" CornerRadius="4" Padding="16,4" HorizontalAlignment="Center"
+                  Margin="0,0,0,6">
+            <TextBlock Text="!! NEW RECORD !!" Foreground="#FFFFFFFF" FontSize="20" FontWeight="Bold" />
+          </Border>
+          <!-- Fake bonus rewards -->
+          <Border Background="#44000000" CornerRadius="8" Padding="12,4" HorizontalAlignment="Center"
+                  Margin="0,6,0,4">
+            <Grid>
+              <TextBlock Text="" Foreground="#FF000000" FontSize="15" FontWeight="Bold"
+                         HorizontalAlignment="Center" Margin="1,1,0,0" />
+              <TextBlock Text="" Foreground="#FF00CCFF" FontSize="15" FontWeight="Bold"
+                         HorizontalAlignment="Center" />
+            </Grid>
+          </Border>
+          <!-- You beat 99% -->
+          <TextBlock Text="YOU BEAT 99% OF PLAYERS!!" Foreground="#FFFFCC00" FontSize="16" FontWeight="Bold"
+                     HorizontalAlignment="Center" Margin="0,4,0,16" />
+          <!-- Play Again button -->
+          <Border CornerRadius="30" Padding="36,14" HorizontalAlignment="Center"
+                  BorderThickness="3" BorderBrush="#FFFFFFFF">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FF00DD00" Offset="0" />
+                <GradientStop Color="#FF009900" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock Text="PLAY AGAIN FREE!!" Foreground="#FFFFFFFF" FontSize="24" FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+          </Border>
+          <!-- (C3) SHARE 衁E スクショ・共有を俁E��ラベル + キラキラ裁E�� -->
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+            <Border CornerRadius="14" Padding="14,6" BorderThickness="2" BorderBrush="#FF00CCFF">
+              <Border.Background>
+                <SolidColorBrush Color="#FF003355" />
+              </Border.Background>
+              <TextBlock Text="SCREENSHOT &amp; SHARE!" Foreground="#FFFFFFFF" FontSize="14"
+                         FontWeight="Bold" HorizontalAlignment="Center" />
+            </Border>
+          </StackPanel>
+          <!-- Limited time -->
+          <TextBlock Text="!! LIMITED TIME OFFER !!" Foreground="#FFFF4444" FontSize="13" FontWeight="Bold"
+                     HorizontalAlignment="Center" Margin="0,8,0,0" />
+        </StackPanel>
+      </Grid>
+
+      <!-- ══════════════════════════════════════════════╁E-->
+      <!-- ===== カウントダウン表示 ===== -->
+      <!-- ══════════════════════════════════════════════╁E-->
+      <Canvas Width="390" Height="844" Opacity="1" IsHitTestVisible="False">
+        <!-- (C4) Get Ready! 案�E -->
+        <Grid Canvas.Left="0" Canvas.Top="220" Width="390" Height="50"
+              Opacity="1">
+          <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="GET READY!" Foreground="#FF000000" FontSize="32"
+                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Margin="2,2,0,0" />
+            <TextBlock Text="GET READY!" Foreground="#FFFFD700" FontSize="32"
+                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+        </Grid>
+        <Grid Canvas.Left="0" Canvas.Top="300" Width="390" Height="200">
+          <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="3" Foreground="#FF000000" FontSize="120"
+                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Margin="4,4,0,0" />
+            <TextBlock Text="3" Foreground="#FFFFFFFF" FontSize="120"
+                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+        </Grid>
+      </Canvas>
+
+    </Grid>
+  </Viewbox>
+</Grid>

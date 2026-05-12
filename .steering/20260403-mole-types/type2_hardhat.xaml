@@ -1,0 +1,79 @@
+<Grid
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  Width="170" Height="170" Background="#FF5BA83A">
+      <!-- 耳 -->
+      <Ellipse Width="34" Height="27" Fill="#FFD3A874" Stroke="#FFA06830" StrokeThickness="1.5"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="26,24,0,0" />
+      <Ellipse Width="20" Height="17" Fill="#FFE8A87C"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="33,29,0,0" />
+      <Ellipse Width="34" Height="27" Fill="#FFD3A874" Stroke="#FFA06830" StrokeThickness="1.5"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="111,24,0,0" />
+      <Ellipse Width="20" Height="17" Fill="#FFE8A87C"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="118,29,0,0" />
+      <!-- 体 -->
+      <Ellipse Width="129" Height="136" Fill="#FFD3A874"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,26,0,0" />
+      <Ellipse Width="79" Height="65" Fill="#FFD4A060"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="47,46,0,0" />
+      <Ellipse Width="88" Height="95" Fill="#FFDABA8A"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="41,63,0,0" />
+      <!-- ハードハット本体: SVG rect x=18 y=14 w=64 h=14 x1.7 -->
+      <Rectangle Width="109" Height="24" Fill="#FFFFD700" Stroke="#FFE8A500" StrokeThickness="3" RadiusX="7" RadiusY="7"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="31,24,0,0" />
+      <!-- ハードハットバンド: SVG rect x=14 y=26 w=72 h=6 x1.7 -->
+      <Rectangle Width="122" Height="10" Fill="#FFFFA500" Stroke="#FFE88B00" StrokeThickness="1" RadiusX="3" RadiusY="3"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="24,44,0,0" />
+      <!-- ハードハット光沢: SVG ellipse cx=50 cy=16 rx=26 ry=8 x1.7 -->
+      <Ellipse Width="88" Height="27" Fill="#FFFFE44D" Opacity="0.5"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="41,14,0,0" />
+      <!-- 口（大きなニヤリ: SVG M38,60 Q50,72 62,60） -->
+      <Ellipse Width="41" Height="14" Fill="#FF5C2D10"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="65,104,0,0" />
+      <!-- ほっぺ -->
+      <Ellipse Width="27" Height="17" Fill="#FFFFB0B0"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="27,85,0,0" />
+      <Ellipse Width="27" Height="17" Fill="#FFFFB0B0"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="116,85,0,0" />
+      <!-- ヒゲ -->
+      <Rectangle Width="24" Height="2" Fill="#FFA07040"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="31,86,0,0" />
+      <Rectangle Width="24" Height="2" Fill="#FFA07040"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="31,95,0,0" />
+      <Rectangle Width="24" Height="2" Fill="#FFA07040"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="116,86,0,0" />
+      <Rectangle Width="24" Height="2" Fill="#FFA07040"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="116,95,0,0" />
+      <!-- 左目ウインク: SVG path M28,44 Q36,38 44,44 → 細い楕円で弧を近似 -->
+      <Ellipse Width="27" Height="6" Fill="#FF2C1810"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="48,68,0,0" />
+      <!-- 右目（通常） -->
+      <Ellipse Width="27" Height="31" Fill="#FFFFFFFF"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="95,56,0,0" />
+      <Ellipse Width="19" Height="22" Fill="#FF2C1810"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="98,62,0,0" />
+      <Ellipse Width="9" Height="9" Fill="#FFFFFFFF"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="106,58,0,0" />
+      <!-- 鼻 -->
+      <Ellipse Width="27" Height="20" Fill="#FF6B3520"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="71,82,0,0" />
+      <Ellipse Width="10" Height="7" Fill="#FF8B5030"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="77,85,0,0" />
+      <!-- 歯 -->
+      <Rectangle Width="9" Height="10" Fill="#FFFFFFFF"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="77,102,0,0" />
+      <Rectangle Width="9" Height="10" Fill="#FFFFFFFF"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="85,102,0,0" />
+      <!-- 手 -->
+      <Ellipse Width="34" Height="20" Fill="#FFD3A874" Stroke="#FFA06830" StrokeThickness="1.5"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,143,0,0" />
+      <Ellipse Width="34" Height="20" Fill="#FFD3A874" Stroke="#FFA06830" StrokeThickness="1.5"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="116,143,0,0" />
+      <Rectangle Width="2" Height="9" Fill="#FFA06830"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="32,150,0,0" />
+      <Rectangle Width="2" Height="10" Fill="#FFA06830"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="39,148,0,0" />
+      <Rectangle Width="2" Height="9" Fill="#FFA06830"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="131,150,0,0" />
+      <Rectangle Width="2" Height="10" Fill="#FFA06830"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="138,148,0,0" />
+</Grid>
