@@ -104,6 +104,16 @@ import {
   BLINK_CYCLE,
   BLINK_OPACITY_DIM,
   PATTERNS,
+  CharacterType,
+  SHIELD_REGEN_INTERVAL,
+  SHIELD_MAX,
+  SHIELD_INVULN_DURATION,
+  CHARSEL_BTN_X_MIN,
+  CHARSEL_BTN_X_MAX,
+  CHARSEL_NORMAL_Y_MIN,
+  CHARSEL_NORMAL_Y_MAX,
+  CHARSEL_SHIELD_Y_MIN,
+  CHARSEL_SHIELD_Y_MAX,
 } from './FlipGravityConstants';
 
 // ══════════════════════════════════════════════════
@@ -331,6 +341,16 @@ class FlipGravityVM extends UiViewModel {
   @property() Pop01Op: number = 0; @property() Pop01L: number = -100; @property() Pop01T: number = -100; @property() Pop01Tx: string = '';
   @property() Pop02Op: number = 0; @property() Pop02L: number = -100; @property() Pop02T: number = -100; @property() Pop02Tx: string = '';
 
+  // ── Character Select overlay ──
+  @property() CharSelV: string = 'Collapsed';
+
+  // ── Shield HUD ──
+  @property() ShieldText: string = '';
+  @property() ShieldHudOp: number = 0;
+
+  // ── Delete button opacity override (hide for shield char) ──
+  @property() DelBtnOp: number = 1;
+
   // ── Loading overlay (hides world until title is ready) ──
   @property() LoadingOp: number = 1;
 }
@@ -365,6 +385,14 @@ export class FlipGravity extends Component {
   private isDead: boolean = false;
   private godMode: boolean = false;
   private godTapCount: number = 0;
+
+  // ── Character selection ──
+  private selectedCharacter: number = CharacterType.Normal;
+  private charSelectShown: boolean = false; // true when char select UI is visible on title
+
+  // ── Shield system (shield character only) ──
+  private shields: number = 0;
+  private shieldRegenTimer: number = 0;
 
   // ── 残基システム ──
   private lives: number = INITIAL_LIVES;
@@ -575,6 +603,7 @@ export class FlipGravity extends Component {
         this.updateTutorial(dt);
         this.updateLightning(dt);
         this.updateCooldowns(dt);
+        this.updateShieldRegen(dt);
         this.updateScroll(dt, this.scrollSpeed);
         break;
       case 'dead':
@@ -626,8 +655,33 @@ export class FlipGravity extends Component {
 
     if (this.state === 'title') {
       if (inGodZone) return;
-      GameAudio.playButton();
-      this.startGame();
+
+      // Character select flow: first tap shows char select, second tap picks character
+      if (!this.charSelectShown) {
+        GameAudio.playButton();
+        this.charSelectShown = true;
+        this.viewModel.TapOp = 0; // hide "Tap to Start!"
+        this.viewModel.CharSelV = 'Visible';
+        return;
+      }
+
+      // Check if tap is on character select buttons
+      if (tapX >= CHARSEL_BTN_X_MIN && tapX <= CHARSEL_BTN_X_MAX) {
+        if (tapY >= CHARSEL_NORMAL_Y_MIN && tapY <= CHARSEL_NORMAL_Y_MAX) {
+          GameAudio.playButton();
+          this.selectedCharacter = CharacterType.Normal;
+          this.viewModel.CharSelV = 'Collapsed';
+          this.startGame();
+          return;
+        }
+        if (tapY >= CHARSEL_SHIELD_Y_MIN && tapY <= CHARSEL_SHIELD_Y_MAX) {
+          GameAudio.playButton();
+          this.selectedCharacter = CharacterType.Shield;
+          this.viewModel.CharSelV = 'Collapsed';
+          this.startGame();
+          return;
+        }
+      }
       return;
     }
 
@@ -693,6 +747,7 @@ export class FlipGravity extends Component {
     this.isDead = false;
     this.godMode = false;
     this.godTapCount = 0;
+    this.charSelectShown = false;
 
     // Hide loading overlay (one-time, covers the gap between world load and title display)
     this.viewModel.LoadingOp = 0;
@@ -700,6 +755,7 @@ export class FlipGravity extends Component {
     // UI 切替
     this.viewModel.TitleV = 'Visible';
     this.viewModel.GameOverV = 'Collapsed';
+    this.viewModel.CharSelV = 'Collapsed';
     this.viewModel.HudOp = 0;
     this.viewModel.PanelOp = 0;
     this.viewModel.PlayerOp = 0;
@@ -714,6 +770,7 @@ export class FlipGravity extends Component {
     this.viewModel.GodOp = 0;
     this.viewModel.ResetBtnOp = 0;
     this.viewModel.HeartPanelOp = 0;
+    this.viewModel.ShieldHudOp = 0;
 
     // プール全クリア
     for (const o of this.obstacles) o.active = false;
@@ -761,6 +818,20 @@ export class FlipGravity extends Component {
     this.invulnBlinkOn = true;
     this.viewModel.HeartPanelOp = 1;
     this.updateHeartUI();
+
+    // Shield system init (shield character)
+    if (this.selectedCharacter === CharacterType.Shield) {
+      this.shields = 0;
+      this.shieldRegenTimer = 0;
+      this.viewModel.ShieldHudOp = 1;
+      this.viewModel.ShieldText = 'SHIELD: 0';
+      this.viewModel.DelBtnOp = 0; // hide bomb button
+    } else {
+      this.shields = 0;
+      this.shieldRegenTimer = 0;
+      this.viewModel.ShieldHudOp = 0;
+      this.viewModel.DelBtnOp = 1; // show bomb button
+    }
 
     this.resetPlayer();
 
@@ -819,6 +890,20 @@ export class FlipGravity extends Component {
   }
 
   private takeDamage(): void {
+    // Shield character: consume shield instead of losing life
+    if (this.selectedCharacter === CharacterType.Shield && this.shields > 0) {
+      this.shields--;
+      this.viewModel.ShieldText = `SHIELD: ${this.shields}`;
+      GameAudio.playDeath();
+      this.invulnTimer = SHIELD_INVULN_DURATION;
+      this.invulnBlinkTimer = 0;
+      this.invulnBlinkOn = true;
+      this.viewModel.PlayerOp = 1;
+      // Spawn shield break particles (cyan)
+      this.spawnParticles(PLAYER_X, this.playerY, 6, '#FF00FFFF');
+      return;
+    }
+
     this.lives = Math.max(0, this.lives - 1);
     this.updateHeartUI();
     if (this.lives <= 0) {
@@ -1103,6 +1188,8 @@ export class FlipGravity extends Component {
   private doEmergencyDelete() {
     if (this.state !== 'playing' || this.isDead) return;
     if (this.emergencyCD > 0) return;
+    // Shield character cannot use emergency delete
+    if (this.selectedCharacter === CharacterType.Shield) return;
 
     // 全障害物・コイン削除
     for (const o of this.obstacles) o.active = false;
@@ -1141,6 +1228,17 @@ export class FlipGravity extends Component {
     if (this.emergencyCD > 0) {
       this.emergencyCD -= dt;
       if (this.emergencyCD < 0) this.emergencyCD = 0;
+    }
+  }
+
+  private updateShieldRegen(dt: number): void {
+    if (this.selectedCharacter !== CharacterType.Shield) return;
+    if (this.shields >= SHIELD_MAX) return;
+    this.shieldRegenTimer += dt;
+    if (this.shieldRegenTimer >= SHIELD_REGEN_INTERVAL) {
+      this.shieldRegenTimer -= SHIELD_REGEN_INTERVAL;
+      this.shields = Math.min(SHIELD_MAX, this.shields + 1);
+      this.viewModel.ShieldText = `SHIELD: ${this.shields}`;
     }
   }
 
@@ -1534,6 +1632,9 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════
 
   private updateTitleBlink(dt: number) {
+    // Do not update TapOp while the character select overlay is visible;
+    // the tap handler already set it to 0 and we must not overwrite it.
+    if (this.charSelectShown) return;
     this.blinkTimer += dt;
     const wave = 0.5 + 0.5 * Math.sin(this.blinkTimer * Math.PI * 2 / 1.2);
     const dimShape = Math.pow(wave, 6);
@@ -1599,8 +1700,8 @@ export class FlipGravity extends Component {
       }
     }
 
-    // Emergency cooldown overlay
-    if (this.state === 'playing' && this.emergencyCD > 0) {
+    // Emergency cooldown overlay (only for normal character)
+    if (this.state === 'playing' && this.emergencyCD > 0 && this.selectedCharacter === CharacterType.Normal) {
       if (this.viewModel.EmCdOp !== 1) this.viewModel.EmCdOp = 1;
       const newTx = Math.ceil(this.emergencyCD).toString();
       if (this.viewModel.EmCdTx !== newTx) this.viewModel.EmCdTx = newTx;
@@ -1694,6 +1795,44 @@ export class FlipGravity extends Component {
     vm[`Pop${nn}L`] = left;
     vm[`Pop${nn}T`] = top;
     vm[`Pop${nn}Tx`] = text;
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Hot-reload compatibility
+  // viewModel, obstacles, coins, particles, popups are non-serializable
+  // framework/interface objects — they are excluded from the saved
+  // state snapshot and will be re-initialised when onStart fires
+  // after the reload.  Primitive session fields (highScore, state,
+  // selectedCharacter, …) are preserved via the returned subset.
+  // ──────────────────────────────────────────────────────────────
+
+  override onBeforeHotReload(): Maybe<Record<string, unknown>> {
+    return {
+      state: this.state,
+      selectedCharacter: this.selectedCharacter,
+      charSelectShown: this.charSelectShown,
+      shields: this.shields,
+      shieldRegenTimer: this.shieldRegenTimer,
+      highScore: this.highScore,
+      tutorialShown: this.tutorialShown,
+      godMode: this.godMode,
+      blinkTimer: this.blinkTimer,
+    };
+  }
+
+  override onAfterHotReload(savedState: Record<string, unknown>): void {
+    super.onAfterHotReload(savedState);
+    if (savedState) {
+      this.state            = (savedState['state']            as GameState)     ?? 'title';
+      this.selectedCharacter= (savedState['selectedCharacter'] as number)        ?? CharacterType.Normal;
+      this.charSelectShown  = (savedState['charSelectShown']   as boolean)       ?? false;
+      this.shields          = (savedState['shields']           as number)        ?? 0;
+      this.shieldRegenTimer = (savedState['shieldRegenTimer']  as number)        ?? 0;
+      this.highScore        = (savedState['highScore']         as number)        ?? 0;
+      this.tutorialShown    = (savedState['tutorialShown']     as boolean)       ?? false;
+      this.godMode          = (savedState['godMode']           as boolean)       ?? false;
+      this.blinkTimer       = (savedState['blinkTimer']        as number)        ?? 0;
+    }
   }
 
 }
