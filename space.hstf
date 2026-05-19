@@ -383,7 +383,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::CustomUiPlatformComponent",
-                        "version": 16,
+                        "version": 15,
                         "data": {
                             "customUiType": "ScreenSpace",
                             "xaml": {
@@ -466,7 +466,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -503,7 +503,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -540,7 +540,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -577,7 +577,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -613,7 +613,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -649,7 +649,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -685,7 +685,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -721,7 +721,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -757,7 +757,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {

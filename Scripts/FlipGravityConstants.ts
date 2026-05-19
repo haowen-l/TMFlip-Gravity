@@ -172,28 +172,6 @@ export const GO_TITLE_Y_MAX = 607;
 export const GO_BTN_X_MIN = 95;
 export const GO_BTN_X_MAX = 295;
 
-// ══════════════════════ Character Types ══════════════════════
-export enum CharacterType {
-  Normal = 0,
-  Shield = 1,
-}
-
-// ══════════════════════ Shield Character ══════════════════════
-export const SHIELD_REGEN_INTERVAL = 5.0; // seconds between shield gains
-export const SHIELD_MAX = 5;              // max shields
-export const SHIELD_INVULN_DURATION = 1.0; // invuln after shield consumed (seconds)
-
-// ── Character Select button hit zones (title screen) ──
-// Two buttons stacked vertically, centered horizontally
-export const CHARSEL_BTN_W = 200;
-export const CHARSEL_BTN_H = 50;
-export const CHARSEL_BTN_X_MIN = (CANVAS_W - CHARSEL_BTN_W) / 2; // 95
-export const CHARSEL_BTN_X_MAX = (CANVAS_W + CHARSEL_BTN_W) / 2; // 295
-export const CHARSEL_NORMAL_Y_MIN = 560;
-export const CHARSEL_NORMAL_Y_MAX = 610;
-export const CHARSEL_SHIELD_Y_MIN = 625;
-export const CHARSEL_SHIELD_Y_MAX = 675;
-
 // ══════════════════════ Obstacle Patterns ══════════════════════
 
 export type ObstacleType = 'spike' | 'step' | 'moving';
