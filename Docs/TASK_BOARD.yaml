@@ -18,6 +18,11 @@ tasks:
     summary: "Added RESET DATA button visible only in god mode; clears persisted high score and tutorial flag"
     files: [Scripts/FlipGravity.ts, Scripts/FlipGravityConstants.ts, Scripts/FlipGravity.xaml]
 
+  - name: Add slow-down item
+    status: done
+    summary: "Blue diamond slow item spawns at 3x coin interval, slows speed 50% for 5s with SLOW! overlay"
+    files: [Scripts/FlipGravity.ts, Scripts/FlipGravityConstants.ts, Scripts/FlipGravity.xaml]
+
 chopping_block:
   disabled_systems: []
   temp_scaffolding:

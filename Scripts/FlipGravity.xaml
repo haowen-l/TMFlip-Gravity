@@ -365,6 +365,38 @@
         </Border.Background>
       </Border>
 
+      <!-- Slow Time items x2 (blue diamond, 34x34) -->
+      <Border Width="34" Height="34" Margin="-17,-17,0,0" CornerRadius="4"
+              Background="#FF4488FF"
+              Opacity="{Binding Path=St00Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=St00L, FallbackValue=-200}" Canvas.Top="{Binding Path=St00T, FallbackValue=-200}"
+              RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform>
+          <RotateTransform Angle="45"/>
+        </Border.RenderTransform>
+        <TextBlock Text="&#x23F0;" FontSize="16" Foreground="White"
+                   HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock.RenderTransform>
+            <RotateTransform Angle="-45"/>
+          </TextBlock.RenderTransform>
+        </TextBlock>
+      </Border>
+      <Border Width="34" Height="34" Margin="-17,-17,0,0" CornerRadius="4"
+              Background="#FF4488FF"
+              Opacity="{Binding Path=St01Op, FallbackValue=0}"
+              Canvas.Left="{Binding Path=St01L, FallbackValue=-200}" Canvas.Top="{Binding Path=St01T, FallbackValue=-200}"
+              RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform>
+          <RotateTransform Angle="45"/>
+        </Border.RenderTransform>
+        <TextBlock Text="&#x23F0;" FontSize="16" Foreground="White"
+                   HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock.RenderTransform>
+            <RotateTransform Angle="-45"/>
+          </TextBlock.RenderTransform>
+        </TextBlock>
+      </Border>
+
       <!-- ══════════════════════════════════════════════════
            Layer 4: Player (Border + ImageBrush + Rotate + ScaleX)
            - 72x72 sprite (PlayerSrc = player_1 / player_air_1)
@@ -493,6 +525,14 @@
       <TextBlock Text="SPEED UP!" Foreground="#FF00FFFF" FontSize="38" FontWeight="Bold"
                  Canvas.Left="55" Canvas.Top="282"
                  Opacity="{Binding Path=SpeedUpOp, FallbackValue=0}"/>
+
+      <!-- SLOW! notification (below SPEED UP, cyan-blue) -->
+      <TextBlock Text="SLOW!" Foreground="#FF000000" FontSize="38" FontWeight="Bold"
+                 Canvas.Left="122" Canvas.Top="334"
+                 Opacity="{Binding Path=SlowShadowOp, FallbackValue=0}"/>
+      <TextBlock Text="SLOW!" Foreground="#FF4488FF" FontSize="38" FontWeight="Bold"
+                 Canvas.Left="120" Canvas.Top="332"
+                 Opacity="{Binding Path=SlowOp, FallbackValue=0}"/>
 
       <!-- Tutorial overlay (first-session FLIP hint, 2層シャドウ + 点滅) -->
       <TextBlock Text="Tap anywhere to FLIP" Foreground="#FF000000"
