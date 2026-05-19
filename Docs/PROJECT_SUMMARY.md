@@ -5,11 +5,17 @@ FlipGravity is a side-scrolling endless runner game ported to Meta Horizon Studi
 
 ## Game Mechanics
 - **Gravity Flip**: Tap to reverse gravity direction (with mid-air double flip)
-- **Jump**: Standard jump when grounded
+- **Jump**: Standard jump when grounded (Runner character only)
+- **Shoot**: Fire bullets that destroy enemies on hit (Shooter character only)
 - **Emergency Delete**: Clears all obstacles with a lightning effect (cooldown-based)
 - **Lives System**: Players have 3 lives with temporary invulnerability after taking damage
 - **Difficulty Scaling**: Speed increases over time with level thresholds
-- **Scoring**: Distance-based scoring plus coin collection bonuses
+- **Scoring**: Distance-based scoring plus coin collection bonuses, plus bonus for shooting enemies
+
+## Character Types
+- **Runner** (default): Has gravity flip, jump, and emergency delete abilities
+- **Shooter**: Has gravity flip and emergency delete, but replaces jump with a bullet-shooting ability. Bullets travel rightward and destroy spike/moving enemies on contact for bonus points.
+- **Selection**: Players choose their character type on the title screen by tapping a toggle button before starting the game.
 
 ## Persistence
 - **High Score**: Persisted across sessions using PlayerVariablesService (`pvar_fg_highscore`)
