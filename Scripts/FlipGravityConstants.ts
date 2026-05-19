@@ -58,9 +58,13 @@ export const PLAYER_HALF = PLAYER_SIZE / 2;
 export const PLAYER_HITBOX_SCALE = 0.55;
 export const PLAYER_HITBOX_SIZE = PLAYER_SIZE * PLAYER_HITBOX_SCALE;
 
-// 床接地時の中心Y、天井接地時の中心Y
-export const PLAYER_Y_ON_FLOOR = FLOOR_Y - PLAYER_HALF;
-export const PLAYER_Y_ON_CEIL = CEILING_Y + PLAYER_HALF;
+// スプライトPNG内の透明パディング補正 (キャラ絵が72px境界まで届かない分)
+// 正の値 = プレイヤーを床/天井方向に押し込む (足・頭がフレームに接するように)
+export const PLAYER_SPRITE_PADDING = 6;
+
+// 床接地時の中心Y、天井接地時の中心Y (パディング補正済み)
+export const PLAYER_Y_ON_FLOOR = FLOOR_Y - PLAYER_HALF + PLAYER_SPRITE_PADDING;
+export const PLAYER_Y_ON_CEIL = CEILING_Y + PLAYER_HALF - PLAYER_SPRITE_PADDING;
 
 // ══════════════════════ Physics ══════════════════════
 export const GRAVITY = 1500;           // px/s²
@@ -171,6 +175,17 @@ export const GO_TITLE_Y_MIN = 547;
 export const GO_TITLE_Y_MAX = 607;
 export const GO_BTN_X_MIN = 95;
 export const GO_BTN_X_MAX = 295;
+
+// ══════════════════════ Star Power-Up ══════════════════════
+export const POWERUP_SLOTS = 2;
+export const POWERUP_SIZE = 40;           // visual size (px)
+export const POWERUP_HALF = POWERUP_SIZE / 2;
+export const POWERUP_HITBOX_SIZE = POWERUP_SIZE * 2.5; // generous hitbox
+export const POWERUP_SPAWN_MIN_TIME = 15;   // seconds before first spawn
+export const POWERUP_SPAWN_INTERVAL = 22;   // seconds between spawns
+export const STAR_DURATION = 15.0;          // invincibility duration (s)
+export const STAR_PLAYER_SCALE = 2.5;       // player scale during star mode
+export const STAR_RAINBOW_SPEED = 3.0;      // full hue cycles per second
 
 // ══════════════════════ Obstacle Patterns ══════════════════════
 
