@@ -48,7 +48,6 @@ class FlipGravityAudioManager {
   private buttonComp: Maybe<SoundComponent> = null;
   private lightningComp: Maybe<SoundComponent> = null;
   private speedupComp: Maybe<SoundComponent> = null;
-  private powerupComp: Maybe<SoundComponent> = null;
 
   private constructor() {}
 
@@ -94,8 +93,6 @@ class FlipGravityAudioManager {
         this.speedupComp = comp;
       } else if (lname.includes('button') || lname.includes('click')) {
         this.buttonComp = comp;
-      } else if (lname.includes('powerup') || lname.includes('power_up') || lname.includes('star')) {
-        this.powerupComp = comp;
       }
     }
 
@@ -168,7 +165,6 @@ class FlipGravityAudioManager {
   playButton(): void { this.playSfx('button', this.buttonComp); }
   playLightning(): void { this.playSfx('lightning', this.lightningComp); }
   playSpeedup(): void { this.playSfx('speedup', this.speedupComp); }
-  playPowerup(): void { this.playSfx('powerup', this.powerupComp ?? this.coinComp); }
 }
 
 // ── 静的 API (呼び出し側はこれだけ使う) ──
@@ -186,7 +182,6 @@ export const GameAudio = {
   playButton: () => FlipGravityAudioManager.getInstance().playButton(),
   playLightning: () => FlipGravityAudioManager.getInstance().playLightning(),
   playSpeedup: () => FlipGravityAudioManager.getInstance().playSpeedup(),
-  playPowerup: () => FlipGravityAudioManager.getInstance().playPowerup(),
 };
 
 // ── エンティティ発見用コンポーネント ──

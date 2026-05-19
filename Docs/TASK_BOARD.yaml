@@ -18,16 +18,6 @@ tasks:
     summary: "Added RESET DATA button visible only in god mode; clears persisted high score and tutorial flag"
     files: [Scripts/FlipGravity.ts, Scripts/FlipGravityConstants.ts, Scripts/FlipGravity.xaml]
 
-  - name: Add invincibility power-up item
-    status: done
-    summary: "Star power-up spawns every 22s, player grows 2.5x + rainbow glow, clears all obstacles for 5s"
-    files: [Scripts/FlipGravity.ts, Scripts/FlipGravityConstants.ts, Scripts/FlipGravity.xaml, Scripts/AudioManager.ts]
-
-  - name: Extend star mode to 15s and fix player feet/ceiling alignment
-    status: done
-    summary: "Star mode extended to 15s; player sprite padding fixed so feet/head align with floor/ceiling"
-    files: [Scripts/FlipGravityConstants.ts]
-
 chopping_block:
   disabled_systems: []
   temp_scaffolding:

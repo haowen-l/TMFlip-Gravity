@@ -8,7 +8,6 @@ FlipGravity is a side-scrolling endless runner game ported to Meta Horizon Studi
 - **Jump**: Standard jump when grounded
 - **Emergency Delete**: Clears all obstacles with a lightning effect (cooldown-based)
 - **Lives System**: Players have 3 lives with temporary invulnerability after taking damage
-- **Star Power-Up**: A golden orb spawns periodically (~every 22 seconds, first after 15s). When collected: clears all obstacles, player grows to 2.5x size with a rainbow glow, and becomes invincible for 5 seconds. Obstacles contacted during star mode are instantly destroyed.
 - **Difficulty Scaling**: Speed increases over time with level thresholds
 - **Scoring**: Distance-based scoring plus coin collection bonuses
 

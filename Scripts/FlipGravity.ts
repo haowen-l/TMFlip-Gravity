@@ -104,14 +104,6 @@ import {
   BLINK_CYCLE,
   BLINK_OPACITY_DIM,
   PATTERNS,
-  POWERUP_SLOTS,
-  POWERUP_SIZE,
-  POWERUP_HITBOX_SIZE,
-  POWERUP_SPAWN_MIN_TIME,
-  POWERUP_SPAWN_INTERVAL,
-  STAR_DURATION,
-  STAR_PLAYER_SCALE,
-  STAR_RAINBOW_SPEED,
 } from './FlipGravityConstants';
 
 // ══════════════════════════════════════════════════
@@ -195,12 +187,6 @@ const OBSTACLE_TEX: Record<Obstacle['sprite'], TextureAsset> = {
 };
 
 interface GameCoin {
-  active: boolean;
-  x: number;
-  y: number;
-}
-
-interface PowerUp {
   active: boolean;
   x: number;
   y: number;
@@ -345,15 +331,6 @@ class FlipGravityVM extends UiViewModel {
   @property() Pop01Op: number = 0; @property() Pop01L: number = -100; @property() Pop01T: number = -100; @property() Pop01Tx: string = '';
   @property() Pop02Op: number = 0; @property() Pop02L: number = -100; @property() Pop02T: number = -100; @property() Pop02Tx: string = '';
 
-  // ── Power-up slots x2 ──
-  @property() Pw00Op: number = 0; @property() Pw00L: number = -200; @property() Pw00T: number = -200;
-  @property() Pw01Op: number = 0; @property() Pw01L: number = -200; @property() Pw01T: number = -200;
-
-  // ── Star mode (player glow + scale) ──
-  @property() StarGlowOp: number = 0;
-  @property() StarGlowColor: string = '#FFFFD700';
-  @property() PlayerStarScale: number = 1;
-
   // ── Loading overlay (hides world until title is ready) ──
   @property() LoadingOp: number = 1;
 }
@@ -438,12 +415,6 @@ export class FlipGravity extends Component {
   private flipPressT: number = 0;
   private delPressT: number = 0;
 
-  // ── Star Power-Up ──
-  private powerups: PowerUp[] = [];
-  private powerupSpawnTimer: number = POWERUP_SPAWN_MIN_TIME;
-  private starTimer: number = 0;          // >0 = star mode active
-  private starHueTimer: number = 0;       // rainbow hue accumulator
-
   // ── 死亡 / GameOver 遅延 ──
   private deathTimer: number = 0;
   private scoreCountupTimer: number = 0;
@@ -476,9 +447,6 @@ export class FlipGravity extends Component {
       this.popups.push({
         active: false, x: 0, y: 0, text: '', life: 0, maxLife: 0,
       });
-    }
-    for (let i = 0; i < POWERUP_SLOTS; i++) {
-      this.powerups.push({ active: false, x: 0, y: 0 });
     }
 
     // CustomUI の dataContext 割り当て
@@ -598,9 +566,7 @@ export class FlipGravity extends Component {
         this.updatePlayer(dt);
         this.updateObstacles(dt);
         this.updateCoins(dt);
-        this.updatePowerups(dt);
         this.updateSpawning(dt);
-        this.updatePowerupSpawning(dt);
         this.checkCollisions();
         this.updateScore(dt);
         this.updateParticles(dt);
@@ -609,7 +575,6 @@ export class FlipGravity extends Component {
         this.updateTutorial(dt);
         this.updateLightning(dt);
         this.updateCooldowns(dt);
-        this.updateStarMode(dt);
         this.updateScroll(dt, this.scrollSpeed);
         break;
       case 'dead':
@@ -755,7 +720,6 @@ export class FlipGravity extends Component {
     for (const c of this.coins) c.active = false;
     for (const p of this.particles) p.active = false;
     for (const p of this.popups) p.active = false;
-    for (const pu of this.powerups) pu.active = false;
 
     // ベストスコア表示
     this.viewModel.BestTitle = this.highScore > 0 ? `BEST: ${this.highScore}` : '';
@@ -798,13 +762,6 @@ export class FlipGravity extends Component {
     this.viewModel.HeartPanelOp = 1;
     this.updateHeartUI();
 
-    // Star mode reset
-    this.starTimer = 0;
-    this.starHueTimer = 0;
-    this.powerupSpawnTimer = POWERUP_SPAWN_MIN_TIME;
-    this.viewModel.StarGlowOp = 0;
-    this.viewModel.PlayerStarScale = 1;
-
     this.resetPlayer();
 
     // プール全クリア
@@ -812,7 +769,6 @@ export class FlipGravity extends Component {
     for (const c of this.coins) c.active = false;
     for (const p of this.particles) p.active = false;
     for (const p of this.popups) p.active = false;
-    for (const pu of this.powerups) pu.active = false;
 
     // 初期難易度設定
     this.updateDifficulty();
@@ -1361,12 +1317,6 @@ export class FlipGravity extends Component {
       if (!this.aabbHit(px, py, ps, ps, o.x, o.y, o.w, o.h)) continue;
 
       if (o.type === 'step') {
-        // Star mode destroys steps on contact
-        if (this.starTimer > 0) {
-          o.active = false;
-          this.spawnParticles(o.x, o.y, 6, '#FFFFD700');
-          continue;
-        }
         // step: 上下から接触 → 着地 (安全) / 左右から接触 → 死亡
         const dx = px - o.x;
         const dy = py - o.y;
@@ -1392,27 +1342,11 @@ export class FlipGravity extends Component {
         // 左右接触 → 死亡へ
       }
 
-      // Star mode: destroy any obstacle on contact
-      if (this.starTimer > 0) {
-        o.active = false;
-        this.spawnParticles(o.x, o.y, 6, '#FFFFD700');
-        continue;
-      }
-
       if (!this.godMode && !this.isInvulnerable()) {
         this.takeDamage();
         return;
       }
       continue;
-    }
-
-    // Power-up collection
-    for (const pu of this.powerups) {
-      if (!pu.active) continue;
-      if (this.aabbHit(px, py, ps, ps, pu.x, pu.y, POWERUP_HITBOX_SIZE, POWERUP_HITBOX_SIZE)) {
-        pu.active = false;
-        this.activateStarMode();
-      }
     }
 
     // コイン
@@ -1426,111 +1360,6 @@ export class FlipGravity extends Component {
         GameAudio.playCoin();
       }
     }
-  }
-
-  // ══════════════════════════════════════════════════
-  // Star Power-Up System
-  // ══════════════════════════════════════════════════
-
-  private updatePowerups(dt: number) {
-    for (const pu of this.powerups) {
-      if (!pu.active) continue;
-      pu.x -= this.scrollSpeed * dt;
-      if (pu.x < DESPAWN_X) pu.active = false;
-    }
-  }
-
-  private updatePowerupSpawning(dt: number) {
-    this.powerupSpawnTimer -= dt;
-    if (this.powerupSpawnTimer > 0) return;
-    this.powerupSpawnTimer = POWERUP_SPAWN_INTERVAL;
-
-    // Find an available slot
-    const slot = this.powerups.find(pu => !pu.active);
-    if (!slot) return;
-
-    // Spawn at random Y within the corridor
-    const minY = CEILING_Y + 60;
-    const maxY = FLOOR_Y - 60;
-    slot.active = true;
-    slot.x = SPAWN_X;
-    slot.y = minY + Math.random() * (maxY - minY);
-    console.log(`[FlipGravity] Power-up spawned at y=${Math.round(slot.y)}`);
-  }
-
-  private activateStarMode() {
-    console.log('[FlipGravity] Star mode activated!');
-    this.starTimer = STAR_DURATION;
-    this.starHueTimer = 0;
-
-    // Clear all obstacles (like emergency delete but no cooldown trigger)
-    for (const o of this.obstacles) {
-      if (o.active) {
-        this.spawnParticles(o.x, o.y, 4, '#FFFFD700');
-        o.active = false;
-      }
-    }
-
-    // Lightning flash for dramatic effect
-    this.lightningTimer = LIGHTNING_DURATION;
-    this.viewModel.LtFlashOp = 1;
-
-    // Play powerup sound (use lightning as fallback)
-    GameAudio.playPowerup();
-
-    // Show popup
-    let slot = this.popups.find(p => !p.active);
-    if (!slot) slot = this.popups[0];
-    slot.active = true;
-    slot.x = PLAYER_X + 40;
-    slot.y = this.playerY - 40;
-    slot.text = 'STAR!';
-    slot.life = POPUP_DURATION;
-    slot.maxLife = POPUP_DURATION;
-  }
-
-  private updateStarMode(dt: number) {
-    if (this.starTimer <= 0) return;
-    this.starTimer -= dt;
-    this.starHueTimer += dt * STAR_RAINBOW_SPEED;
-
-    // Rainbow color cycling (HSL hue rotation)
-    const hue = (this.starHueTimer % 1.0) * 360;
-    const color = this.hslToHex(hue, 100, 50);
-    this.viewModel.PlayerColor = color;
-    this.viewModel.StarGlowColor = color;
-    this.viewModel.StarGlowOp = 0.6 + 0.3 * Math.sin(this.starHueTimer * Math.PI * 4);
-    this.viewModel.PlayerStarScale = STAR_PLAYER_SCALE;
-
-    if (this.starTimer <= 0) {
-      // Deactivate star mode
-      this.starTimer = 0;
-      this.viewModel.PlayerColor = '#FF00FFFF';
-      this.viewModel.StarGlowOp = 0;
-      this.viewModel.PlayerStarScale = 1;
-      console.log('[FlipGravity] Star mode ended');
-    }
-  }
-
-  /** Convert HSL (h:0-360, s:0-100, l:0-100) to #AARRGGBB hex string */
-  private hslToHex(h: number, s: number, l: number): string {
-    const sn = s / 100;
-    const ln = l / 100;
-    const c = (1 - Math.abs(2 * ln - 1)) * sn;
-    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-    const m = ln - c / 2;
-    let r = 0, g = 0, b = 0;
-    if (h < 60)      { r = c; g = x; b = 0; }
-    else if (h < 120) { r = x; g = c; b = 0; }
-    else if (h < 180) { r = 0; g = c; b = x; }
-    else if (h < 240) { r = 0; g = x; b = c; }
-    else if (h < 300) { r = x; g = 0; b = c; }
-    else              { r = c; g = 0; b = x; }
-    const ri = Math.round((r + m) * 255);
-    const gi = Math.round((g + m) * 255);
-    const bi = Math.round((b + m) * 255);
-    const toHex = (v: number) => v.toString(16).padStart(2, '0').toUpperCase();
-    return `#FF${toHex(ri)}${toHex(gi)}${toHex(bi)}`;
   }
 
   // ══════════════════════════════════════════════
@@ -1825,16 +1654,6 @@ export class FlipGravity extends Component {
         this.setPopSlot(i, 0, -100, -100, '');
       }
     }
-
-    // Power-ups x2
-    for (let i = 0; i < POWERUP_SLOTS; i++) {
-      const pu = this.powerups[i];
-      if (pu.active) {
-        this.setPwSlot(i, 1, Math.round(pu.x - POWERUP_SIZE / 2), Math.round(pu.y - POWERUP_SIZE / 2));
-      } else {
-        this.setPwSlot(i, 0, -200, -200);
-      }
-    }
   }
 
   private setObsSlot(i: number, op: number, left: number, top: number, w: number, h: number,
@@ -1875,14 +1694,6 @@ export class FlipGravity extends Component {
     vm[`Pop${nn}L`] = left;
     vm[`Pop${nn}T`] = top;
     vm[`Pop${nn}Tx`] = text;
-  }
-
-  private setPwSlot(i: number, op: number, left: number, top: number) {
-    const vm = this.viewModel as any;
-    const nn = i < 10 ? '0' + i : '' + i;
-    vm[`Pw${nn}Op`] = op;
-    vm[`Pw${nn}L`] = left;
-    vm[`Pw${nn}T`] = top;
   }
 
 }

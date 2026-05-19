@@ -366,33 +366,6 @@
       </Border>
 
       <!-- ══════════════════════════════════════════════════
-           Layer 3.5: Power-up items x2 (golden star circles)
-           - 40x40, Margin="-20,-20,0,0" centered
-           ══════════════════════════════════════════════════ -->
-      <Ellipse Width="40" Height="40" Margin="-20,-20,0,0"
-               Opacity="{Binding Path=Pw00Op, FallbackValue=0}"
-               Canvas.Left="{Binding Path=Pw00L, FallbackValue=-200}" Canvas.Top="{Binding Path=Pw00T, FallbackValue=-200}">
-        <Ellipse.Fill>
-          <RadialGradientBrush>
-            <GradientStop Color="#FFFFD700" Offset="0"/>
-            <GradientStop Color="#FFFF8C00" Offset="0.7"/>
-            <GradientStop Color="#FFFF4500" Offset="1"/>
-          </RadialGradientBrush>
-        </Ellipse.Fill>
-      </Ellipse>
-      <Ellipse Width="40" Height="40" Margin="-20,-20,0,0"
-               Opacity="{Binding Path=Pw01Op, FallbackValue=0}"
-               Canvas.Left="{Binding Path=Pw01L, FallbackValue=-200}" Canvas.Top="{Binding Path=Pw01T, FallbackValue=-200}">
-        <Ellipse.Fill>
-          <RadialGradientBrush>
-            <GradientStop Color="#FFFFD700" Offset="0"/>
-            <GradientStop Color="#FFFF8C00" Offset="0.7"/>
-            <GradientStop Color="#FFFF4500" Offset="1"/>
-          </RadialGradientBrush>
-        </Ellipse.Fill>
-      </Ellipse>
-
-      <!-- ══════════════════════════════════════════════════
            Layer 4: Player (Border + ImageBrush + Rotate + ScaleX)
            - 72x72 sprite (PlayerSrc = player_1 / player_air_1)
            - PlayerAngle: 回転アニメ (0° ⇄ 180°)
@@ -400,18 +373,6 @@
              天井でも左右の向きを維持。フリップ押下の瞬間に scaleX が snap する
            - Shown only when PlayerOp > 0
            ══════════════════════════════════════════════════ -->
-      <!-- Star glow (behind player, same position) -->
-      <Ellipse Width="120" Height="120" Margin="-60,-60,0,0"
-               Fill="{Binding Path=StarGlowColor, FallbackValue=#FFFFD700}"
-               Opacity="{Binding Path=StarGlowOp, FallbackValue=0}"
-               Canvas.Left="80" Canvas.Top="{Binding Path=PlayerTop, FallbackValue=464}"
-               IsHitTestVisible="False">
-        <Ellipse.RenderTransform>
-          <ScaleTransform ScaleX="{Binding Path=PlayerStarScale, FallbackValue=1}"
-                          ScaleY="{Binding Path=PlayerStarScale, FallbackValue=1}"/>
-        </Ellipse.RenderTransform>
-      </Ellipse>
-
       <Border Width="72" Height="72" Margin="-36,-36,0,0"
               Opacity="{Binding Path=PlayerOp, FallbackValue=0}"
               Canvas.Left="80" Canvas.Top="{Binding Path=PlayerTop, FallbackValue=464}">
@@ -420,11 +381,10 @@
         </Border.Background>
         <Border.RenderTransform>
           <TransformGroup>
+            <!-- 先に Rotate(アニメ) を適用し、その後 ScaleX で左右反転を打ち消す
+                 末端状態: Rotate(180°)→ScaleX(-1) = ScaleY(-1) = 上下反転のみ -->
             <RotateTransform Angle="{Binding Path=PlayerAngle, FallbackValue=0}" CenterX="36" CenterY="36"/>
             <ScaleTransform ScaleX="{Binding Path=PlayerScaleX, FallbackValue=1}" CenterX="36" CenterY="36"/>
-            <ScaleTransform ScaleX="{Binding Path=PlayerStarScale, FallbackValue=1}"
-                            ScaleY="{Binding Path=PlayerStarScale, FallbackValue=1}"
-                            CenterX="36" CenterY="36"/>
           </TransformGroup>
         </Border.RenderTransform>
       </Border>
