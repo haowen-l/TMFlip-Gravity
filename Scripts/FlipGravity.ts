@@ -104,16 +104,6 @@ import {
   BLINK_CYCLE,
   BLINK_OPACITY_DIM,
   PATTERNS,
-  BULLET_SLOTS,
-  BULLET_SPEED,
-  BULLET_W,
-  BULLET_H,
-  SHOOT_COOLDOWN,
-  BULLET_SCORE_BONUS,
-  CHAR_SELECT_X_MIN,
-  CHAR_SELECT_X_MAX,
-  CHAR_SELECT_Y_MIN,
-  CHAR_SELECT_Y_MAX,
 } from './FlipGravityConstants';
 
 // ══════════════════════════════════════════════════
@@ -223,13 +213,6 @@ interface Popup {
 }
 
 type GameState = 'title' | 'playing' | 'dead' | 'gameover';
-type CharacterType = 'runner' | 'shooter';
-
-interface Bullet {
-  active: boolean;
-  x: number;
-  y: number;
-}
 
 // ══════════════════════════════════════════════
 // ViewModel
@@ -348,20 +331,6 @@ class FlipGravityVM extends UiViewModel {
   @property() Pop01Op: number = 0; @property() Pop01L: number = -100; @property() Pop01T: number = -100; @property() Pop01Tx: string = '';
   @property() Pop02Op: number = 0; @property() Pop02L: number = -100; @property() Pop02T: number = -100; @property() Pop02Tx: string = '';
 
-  // ── Bullets x4 (shooter character) ──
-  @property() Blt00Op: number = 0; @property() Blt00L: number = -100; @property() Blt00T: number = -100;
-  @property() Blt01Op: number = 0; @property() Blt01L: number = -100; @property() Blt01T: number = -100;
-  @property() Blt02Op: number = 0; @property() Blt02L: number = -100; @property() Blt02T: number = -100;
-  @property() Blt03Op: number = 0; @property() Blt03L: number = -100; @property() Blt03T: number = -100;
-
-  // ── Character select (title screen) ──
-  @property() CharSelectOp: number = 0;
-  @property() CharLabelText: string = 'RUNNER';
-
-  // ── Jump button label (changes for shooter) ──
-  @property() JumpLabelOp: number = 0;
-  @property() JumpLabelText: string = '';
-
   // ── Loading overlay (hides world until title is ready) ──
   @property() LoadingOp: number = 1;
 }
@@ -396,11 +365,6 @@ export class FlipGravity extends Component {
   private isDead: boolean = false;
   private godMode: boolean = false;
   private godTapCount: number = 0;
-
-  // ── Shooter character ──
-  private characterType: CharacterType = 'runner';
-  private bullets: Bullet[] = [];
-  private shootCooldown: number = 0;
 
   // ── 残基システム ──
   private lives: number = INITIAL_LIVES;
@@ -483,11 +447,6 @@ export class FlipGravity extends Component {
       this.popups.push({
         active: false, x: 0, y: 0, text: '', life: 0, maxLife: 0,
       });
-    }
-
-    // Bullet pool initialization
-    for (let i = 0; i < BULLET_SLOTS; i++) {
-      this.bullets.push({ active: false, x: 0, y: 0 });
     }
 
     // CustomUI の dataContext 割り当て
@@ -607,7 +566,6 @@ export class FlipGravity extends Component {
         this.updatePlayer(dt);
         this.updateObstacles(dt);
         this.updateCoins(dt);
-        this.updateBullets(dt);
         this.updateSpawning(dt);
         this.checkCollisions();
         this.updateScore(dt);
@@ -668,15 +626,6 @@ export class FlipGravity extends Component {
 
     if (this.state === 'title') {
       if (inGodZone) return;
-      // Character select toggle (tap in character select zone)
-      if (tapX >= CHAR_SELECT_X_MIN && tapX <= CHAR_SELECT_X_MAX &&
-          tapY >= CHAR_SELECT_Y_MIN && tapY <= CHAR_SELECT_Y_MAX) {
-        this.characterType = this.characterType === 'runner' ? 'shooter' : 'runner';
-        this.viewModel.CharLabelText = this.characterType === 'runner' ? 'RUNNER' : 'SHOOTER';
-        GameAudio.playButton();
-        console.log(`[FlipGravity] Character type toggled to: ${this.characterType}`);
-        return;
-      }
       GameAudio.playButton();
       this.startGame();
       return;
@@ -771,11 +720,6 @@ export class FlipGravity extends Component {
     for (const c of this.coins) c.active = false;
     for (const p of this.particles) p.active = false;
     for (const p of this.popups) p.active = false;
-    for (const b of this.bullets) b.active = false;
-
-    // Character select visible on title
-    this.viewModel.CharSelectOp = 1;
-    this.viewModel.CharLabelText = this.characterType === 'runner' ? 'RUNNER' : 'SHOOTER';
 
     // ベストスコア表示
     this.viewModel.BestTitle = this.highScore > 0 ? `BEST: ${this.highScore}` : '';
@@ -796,16 +740,6 @@ export class FlipGravity extends Component {
     this.viewModel.NewHighOp = 0;
     this.viewModel.GodOp = this.godMode ? 1 : 0;
     this.viewModel.ResetBtnOp = this.godMode ? 1 : 0;
-    this.viewModel.CharSelectOp = 0;
-
-    // Show SHOOT label on jump button for shooter character
-    if (this.characterType === 'shooter') {
-      this.viewModel.JumpLabelOp = 1;
-      this.viewModel.JumpLabelText = 'SHOOT';
-    } else {
-      this.viewModel.JumpLabelOp = 0;
-      this.viewModel.JumpLabelText = '';
-    }
 
     // ゲーム状態リセット
     this.elapsedTime = 0;
@@ -835,8 +769,6 @@ export class FlipGravity extends Component {
     for (const c of this.coins) c.active = false;
     for (const p of this.particles) p.active = false;
     for (const p of this.popups) p.active = false;
-    for (const b of this.bullets) b.active = false;
-    this.shootCooldown = 0;
 
     // 初期難易度設定
     this.updateDifficulty();
@@ -1113,13 +1045,6 @@ export class FlipGravity extends Component {
 
   private doJump() {
     if (this.state !== 'playing' || this.isDead) return;
-
-    // Shooter character: jump button fires bullets instead
-    if (this.characterType === 'shooter') {
-      this.doShoot();
-      return;
-    }
-
     if (!this.isGrounded) return; // 接地時のみジャンプ可能
 
     // 重力と逆方向に初速
@@ -1174,32 +1099,6 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════════
   // 緊急回避 (全オブジェクト削除 + 雷エフェクト)
   // ══════════════════════════════════════════════════
-
-  private doShoot() {
-    if (this.shootCooldown > 0) return;
-    const slot = this.bullets.find(b => !b.active);
-    if (!slot) return;
-    slot.active = true;
-    slot.x = PLAYER_X + PLAYER_HALF; // spawn at player right edge
-    slot.y = this.playerY;
-    this.shootCooldown = SHOOT_COOLDOWN;
-    GameAudio.playShoot();
-    console.log('[FlipGravity] doShoot: bullet fired');
-  }
-
-  private updateBullets(dt: number) {
-    // Decrement shoot cooldown
-    if (this.shootCooldown > 0) {
-      this.shootCooldown -= dt;
-      if (this.shootCooldown < 0) this.shootCooldown = 0;
-    }
-    // Move bullets rightward
-    for (const b of this.bullets) {
-      if (!b.active) continue;
-      b.x += BULLET_SPEED * dt;
-      if (b.x > CANVAS_W + 20) b.active = false;
-    }
-  }
 
   private doEmergencyDelete() {
     if (this.state !== 'playing' || this.isDead) return;
@@ -1459,21 +1358,6 @@ export class FlipGravity extends Component {
         this.spawnCoinParticles(c.x, c.y);
         this.spawnCoinPopup(c.x, c.y);
         GameAudio.playCoin();
-      }
-    }
-
-    // Bullet-obstacle collision (shooter character)
-    for (const b of this.bullets) {
-      if (!b.active) continue;
-      for (const o of this.obstacles) {
-        if (!o.active || o.type === 'step') continue; // step obstacles are not destroyable
-        if (this.aabbHit(b.x, b.y, BULLET_W, BULLET_H, o.x, o.y, o.w, o.h)) {
-          b.active = false;
-          o.active = false;
-          this.spawnParticles(o.x, o.y, 6, '#FFFFFF00');
-          this.score += BULLET_SCORE_BONUS;
-          break;
-        }
       }
     }
   }
@@ -1770,16 +1654,6 @@ export class FlipGravity extends Component {
         this.setPopSlot(i, 0, -100, -100, '');
       }
     }
-
-    // Bullets x4
-    for (let i = 0; i < BULLET_SLOTS; i++) {
-      const b = this.bullets[i];
-      if (b && b.active) {
-        this.setBltSlot(i, 1, Math.round(b.x), Math.round(b.y));
-      } else {
-        this.setBltSlot(i, 0, -100, -100);
-      }
-    }
   }
 
   private setObsSlot(i: number, op: number, left: number, top: number, w: number, h: number,
@@ -1820,14 +1694,6 @@ export class FlipGravity extends Component {
     vm[`Pop${nn}L`] = left;
     vm[`Pop${nn}T`] = top;
     vm[`Pop${nn}Tx`] = text;
-  }
-
-  private setBltSlot(i: number, op: number, left: number, top: number) {
-    const vm = this.viewModel as any;
-    const nn = i < 10 ? '0' + i : '' + i;
-    vm[`Blt${nn}Op`] = op;
-    vm[`Blt${nn}L`] = left;
-    vm[`Blt${nn}T`] = top;
   }
 
 }

@@ -172,20 +172,6 @@ export const GO_TITLE_Y_MAX = 607;
 export const GO_BTN_X_MIN = 95;
 export const GO_BTN_X_MAX = 295;
 
-// ══════════════════════ Shooter Character ══════════════════════
-export const BULLET_SLOTS = 4;
-export const BULLET_SPEED = 600;        // px/s (travels right)
-export const BULLET_W = 12;             // px
-export const BULLET_H = 6;              // px
-export const SHOOT_COOLDOWN = 0.3;      // seconds between shots
-export const BULLET_SCORE_BONUS = 50;   // bonus score for destroying enemy with bullet
-
-// Character select hit zone (title screen, centered at Y=690)
-export const CHAR_SELECT_X_MIN = 95;
-export const CHAR_SELECT_X_MAX = 295;
-export const CHAR_SELECT_Y_MIN = 680;
-export const CHAR_SELECT_Y_MAX = 724;
-
 // ══════════════════════ Obstacle Patterns ══════════════════════
 
 export type ObstacleType = 'spike' | 'step' | 'moving';
