@@ -102,17 +102,6 @@ export const COIN_HALF = COIN_SIZE / 2;
 export const COIN_HITBOX_SCALE = 3.0;
 export const COIN_HITBOX_SIZE = COIN_SIZE * COIN_HITBOX_SCALE;
 
-// ══════════════════════ Slow Time Item ══════════════════════
-export const SLOW_TIME_SLOTS = 2;
-export const SLOW_TIME_SIZE = 34;             // 表示サイズ (px)
-export const SLOW_TIME_HALF = SLOW_TIME_SIZE / 2;
-export const SLOW_TIME_HITBOX_SCALE = 3.0;    // コインと同じ寛容な当たり判定
-export const SLOW_TIME_HITBOX_SIZE = SLOW_TIME_SIZE * SLOW_TIME_HITBOX_SCALE;
-export const SLOW_TIME_SPAWN_MULT = 3.0;      // コインスポーン間隔の N 倍ごとにスポーン
-export const SLOW_TIME_DURATION = 5.0;        // 効果持続時間 (秒)
-export const SLOW_TIME_SPEED_MULT = 0.5;      // 速度倍率 (50%)
-export const SLOW_TIME_NOTIFY_DURATION = 1.5; // "SLOW!" 表示時間 (秒)
-
 // ══════════════════════ Scoring ══════════════════════
 export const COIN_SCORE = 100;
 export const DISTANCE_SCORE_MULT = 10;

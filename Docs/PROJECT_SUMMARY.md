@@ -10,7 +10,6 @@ FlipGravity is a side-scrolling endless runner game ported to Meta Horizon Studi
 - **Lives System**: Players have 3 lives with temporary invulnerability after taking damage
 - **Difficulty Scaling**: Speed increases over time with level thresholds
 - **Scoring**: Distance-based scoring plus coin collection bonuses
-- **Slow Time Item**: A blue diamond power-up that spawns less frequently than coins. When collected, game speed drops to 50% for 5 seconds and a "SLOW!" notification appears. Difficulty scaling pauses during the effect. Collecting again resets the timer.
 
 ## Persistence
 - **High Score**: Persisted across sessions using PlayerVariablesService (`pvar_fg_highscore`)

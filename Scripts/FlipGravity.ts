@@ -104,12 +104,6 @@ import {
   BLINK_CYCLE,
   BLINK_OPACITY_DIM,
   PATTERNS,
-  SLOW_TIME_SLOTS,
-  SLOW_TIME_HITBOX_SIZE,
-  SLOW_TIME_SPAWN_MULT,
-  SLOW_TIME_DURATION,
-  SLOW_TIME_SPEED_MULT,
-  SLOW_TIME_NOTIFY_DURATION,
 } from './FlipGravityConstants';
 
 // ══════════════════════════════════════════════════
@@ -219,12 +213,6 @@ interface Popup {
 }
 
 type GameState = 'title' | 'playing' | 'dead' | 'gameover';
-
-interface SlowTimeItem {
-  active: boolean;
-  x: number;
-  y: number;
-}
 
 // ══════════════════════════════════════════════
 // ViewModel
@@ -345,14 +333,6 @@ class FlipGravityVM extends UiViewModel {
 
   // ── Loading overlay (hides world until title is ready) ──
   @property() LoadingOp: number = 1;
-
-  // ── Slow Time items x2 ──
-  @property() St00Op: number = 0; @property() St00L: number = -200; @property() St00T: number = -200;
-  @property() St01Op: number = 0; @property() St01L: number = -200; @property() St01T: number = -200;
-
-  // ── Slow Time overlay ──
-  @property() SlowOp: number = 0;
-  @property() SlowShadowOp: number = 0;
 }
 
 // ══════════════════════════════════════════════
@@ -427,12 +407,6 @@ export class FlipGravity extends Component {
   // ── クールダウン ──
   private emergencyCD: number = 0;
 
-  // ── スローアイテム ──
-  private slowTimeItems: SlowTimeItem[] = [];
-  private slowTimeSpawnTimer: number = 0;
-  private slowTimeTimer: number = 0;          // > 0 でスロー効果中
-  private slowNotifyTimer: number = 0;        // "SLOW!" 表示タイマー
-
   // ── ステップ着地追跡 (床/天井以外の step 障害物に立っている場合の index) ──
   private groundedStepIndex: number = -1;
 
@@ -473,10 +447,6 @@ export class FlipGravity extends Component {
       this.popups.push({
         active: false, x: 0, y: 0, text: '', life: 0, maxLife: 0,
       });
-    }
-
-    for (let i = 0; i < SLOW_TIME_SLOTS; i++) {
-      this.slowTimeItems.push({ active: false, x: 0, y: 0 });
     }
 
     // CustomUI の dataContext 割り当て
@@ -591,28 +561,21 @@ export class FlipGravity extends Component {
         this.updateScroll(dt, 100); // タイトル中は低速で背景スクロール
         break;
       case 'playing':
-        // スロー効果中は elapsedTime を停止 (難易度エスカレーション一時停止)
-        if (this.slowTimeTimer <= 0) {
-          this.elapsedTime += dt;
-        }
+        this.elapsedTime += dt;
         this.updateDifficulty();
-        this.updateSlowTimeEffect(dt);
         this.updatePlayer(dt);
         this.updateObstacles(dt);
         this.updateCoins(dt);
-        this.updateSlowTimeItems(dt);
         this.updateSpawning(dt);
-        this.updateSlowTimeSpawning(dt);
         this.checkCollisions();
         this.updateScore(dt);
         this.updateParticles(dt);
         this.updatePopups(dt);
         this.updateSpeedUpEffect(dt);
-        this.updateSlowNotify(dt);
         this.updateTutorial(dt);
         this.updateLightning(dt);
         this.updateCooldowns(dt);
-        this.updateScroll(dt, this.getEffectiveSpeed());
+        this.updateScroll(dt, this.scrollSpeed);
         break;
       case 'dead':
         this.updateDeathDelay(dt);
@@ -751,18 +714,12 @@ export class FlipGravity extends Component {
     this.viewModel.GodOp = 0;
     this.viewModel.ResetBtnOp = 0;
     this.viewModel.HeartPanelOp = 0;
-    this.viewModel.SlowOp = 0;
-    this.viewModel.SlowShadowOp = 0;
 
     // プール全クリア
     for (const o of this.obstacles) o.active = false;
     for (const c of this.coins) c.active = false;
     for (const p of this.particles) p.active = false;
     for (const p of this.popups) p.active = false;
-    for (const s of this.slowTimeItems) s.active = false;
-    this.slowTimeTimer = 0;
-    this.slowNotifyTimer = 0;
-    this.slowTimeSpawnTimer = 0;
 
     // ベストスコア表示
     this.viewModel.BestTitle = this.highScore > 0 ? `BEST: ${this.highScore}` : '';
@@ -796,9 +753,6 @@ export class FlipGravity extends Component {
     this.lightningTimer = 0;
     this.speedUpTimer = 0;
     this.deathTimer = 0;
-    this.slowTimeTimer = 0;
-    this.slowNotifyTimer = 0;
-    this.slowTimeSpawnTimer = 0;
 
     // 残基システムリセット
     this.lives = INITIAL_LIVES;
@@ -815,7 +769,6 @@ export class FlipGravity extends Component {
     for (const c of this.coins) c.active = false;
     for (const p of this.particles) p.active = false;
     for (const p of this.popups) p.active = false;
-    for (const s of this.slowTimeItems) s.active = false;
 
     // 初期難易度設定
     this.updateDifficulty();
@@ -1154,7 +1107,6 @@ export class FlipGravity extends Component {
     // 全障害物・コイン削除
     for (const o of this.obstacles) o.active = false;
     for (const c of this.coins) c.active = false;
-    for (const s of this.slowTimeItems) s.active = false;
 
     // 雷フラッシュ開始
     this.lightningTimer = LIGHTNING_DURATION;
@@ -1190,81 +1142,6 @@ export class FlipGravity extends Component {
       this.emergencyCD -= dt;
       if (this.emergencyCD < 0) this.emergencyCD = 0;
     }
-  }
-
-  // ══════════════════════════════════════════════════
-  // スロータイムアイテム & エフェクト
-  // ══════════════════════════════════════════════════
-
-  private getEffectiveSpeed(): number {
-    return this.scrollSpeed * (this.slowTimeTimer > 0 ? SLOW_TIME_SPEED_MULT : 1.0);
-  }
-
-  private updateSlowTimeItems(dt: number) {
-    const speed = this.getEffectiveSpeed();
-    for (const s of this.slowTimeItems) {
-      if (!s.active) continue;
-      s.x -= speed * dt;
-      if (s.x < DESPAWN_X) s.active = false;
-    }
-  }
-
-  private updateSlowTimeSpawning(dt: number) {
-    this.slowTimeSpawnTimer -= dt;
-    if (this.slowTimeSpawnTimer > 0) return;
-    // スポーン間隔はコインの SLOW_TIME_SPAWN_MULT 倍
-    this.slowTimeSpawnTimer = SPAWN_INTERVALS[this.currentLevel] * SLOW_TIME_SPAWN_MULT;
-    // ランダム Y でスポーン
-    const slot = this.slowTimeItems.find(s => !s.active);
-    if (!slot) return;
-    slot.active = true;
-    slot.x = SPAWN_X;
-    slot.y = CEILING_Y + 40 + Math.random() * (FLOOR_Y - CEILING_Y - 80);
-  }
-
-  private updateSlowTimeEffect(dt: number) {
-    if (this.slowTimeTimer <= 0) return;
-    this.slowTimeTimer -= dt;
-    if (this.slowTimeTimer < 0) this.slowTimeTimer = 0;
-  }
-
-  private updateSlowNotify(dt: number) {
-    if (this.slowNotifyTimer <= 0) {
-      if (this.viewModel.SlowOp !== 0) {
-        this.viewModel.SlowOp = 0;
-        this.viewModel.SlowShadowOp = 0;
-      }
-      return;
-    }
-    this.slowNotifyTimer -= dt;
-    const t = SLOW_TIME_NOTIFY_DURATION - this.slowNotifyTimer;
-    let op = 1;
-    if (t < 0.3) {
-      const p = t / 0.3;
-      op = 1 - (1 - p) * (1 - p);
-    } else if (t > 1.0) {
-      op = Math.max(0, 1 - (t - 1.0) / 0.5);
-    }
-    this.viewModel.SlowOp = op;
-    this.viewModel.SlowShadowOp = op;
-  }
-
-  private collectSlowTimeItem(item: SlowTimeItem) {
-    item.active = false;
-    // タイマーリセット (延長ではなくリセット)
-    this.slowTimeTimer = SLOW_TIME_DURATION;
-    this.slowNotifyTimer = SLOW_TIME_NOTIFY_DURATION;
-    // パーティクル & ポップアップ
-    this.spawnParticles(item.x, item.y, 4, '#FF4488FF');
-    let slot = this.popups.find(p => !p.active);
-    if (!slot) slot = this.popups[0];
-    slot.active = true;
-    slot.x = item.x;
-    slot.y = item.y;
-    slot.text = 'SLOW!';
-    slot.life = POPUP_DURATION;
-    slot.maxLife = POPUP_DURATION;
-    GameAudio.playCoin(); // コイン音を再利用
   }
 
   private updateButtonPress(dt: number) {
@@ -1398,10 +1275,9 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════
 
   private updateObstacles(dt: number) {
-    const speed = this.getEffectiveSpeed();
     for (const o of this.obstacles) {
       if (!o.active) continue;
-      o.x -= speed * dt;
+      o.x -= this.scrollSpeed * dt;
       if (o.type === 'moving') {
         o.moveTimer += dt;
         o.y = o.baseY + Math.sin(o.moveTimer * o.moveSpeed) * o.moveRange;
@@ -1411,10 +1287,9 @@ export class FlipGravity extends Component {
   }
 
   private updateCoins(dt: number) {
-    const speed = this.getEffectiveSpeed();
     for (const c of this.coins) {
       if (!c.active) continue;
-      c.x -= speed * dt;
+      c.x -= this.scrollSpeed * dt;
       if (c.x < DESPAWN_X) c.active = false;
     }
   }
@@ -1485,14 +1360,6 @@ export class FlipGravity extends Component {
         GameAudio.playCoin();
       }
     }
-
-    // スローアイテム
-    for (const s of this.slowTimeItems) {
-      if (!s.active) continue;
-      if (this.aabbHit(px, py, ps, ps, s.x, s.y, SLOW_TIME_HITBOX_SIZE, SLOW_TIME_HITBOX_SIZE)) {
-        this.collectSlowTimeItem(s);
-      }
-    }
   }
 
   // ══════════════════════════════════════════════
@@ -1500,7 +1367,7 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════
 
   private updateScore(dt: number) {
-    this.distanceTraveled += this.getEffectiveSpeed() * dt;
+    this.distanceTraveled += this.scrollSpeed * dt;
     this.score = Math.floor(this.distanceTraveled) * DISTANCE_SCORE_MULT + this.coinsCollected * COIN_SCORE;
   }
 
@@ -1591,7 +1458,6 @@ export class FlipGravity extends Component {
   }
 
   private updatePopups(dt: number) {
-    const speed = this.getEffectiveSpeed();
     for (const p of this.popups) {
       if (!p.active) continue;
       p.life -= dt;
@@ -1601,7 +1467,7 @@ export class FlipGravity extends Component {
       }
       p.y -= POPUP_RISE_SPEED * dt;
       // スクロール追従 (障害物と同様)
-      p.x -= speed * dt;
+      p.x -= this.scrollSpeed * dt;
     }
   }
 
@@ -1767,16 +1633,6 @@ export class FlipGravity extends Component {
       }
     }
 
-    // Slow Time items x2
-    for (let i = 0; i < SLOW_TIME_SLOTS; i++) {
-      const s = this.slowTimeItems[i];
-      if (s.active) {
-        this.setStSlot(i, 1, Math.round(s.x), Math.round(s.y));
-      } else {
-        this.setStSlot(i, 0, -200, -200);
-      }
-    }
-
     // Particles x12
     for (let i = 0; i < PARTICLE_SLOTS; i++) {
       const p = this.particles[i];
@@ -1838,14 +1694,6 @@ export class FlipGravity extends Component {
     vm[`Pop${nn}L`] = left;
     vm[`Pop${nn}T`] = top;
     vm[`Pop${nn}Tx`] = text;
-  }
-
-  private setStSlot(i: number, op: number, left: number, top: number) {
-    const vm = this.viewModel as any;
-    const nn = i < 10 ? '0' + i : '' + i;
-    vm[`St${nn}Op`] = op;
-    vm[`St${nn}L`] = left;
-    vm[`St${nn}T`] = top;
   }
 
 }
