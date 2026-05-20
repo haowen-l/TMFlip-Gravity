@@ -28,23 +28,6 @@
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
-                },
-                {
-                    "data": {
-                        "class": "horizon::platform_api::ScenePlatformComponent",
-                        "version": 4,
-                        "data": {
-                            "fogColor": {
-                                "r": 0.8999999761581421,
-                                "g": 0.550000011920929,
-                                "b": 0.6200000047683716,
-                                "a": 1.0
-                            },
-                            "fogStart": 20.0,
-                            "fogEnd": 300.0
-                        }
-                    },
-                    "dataType": "horizon::DataDefinitionAsset"
                 }
             ],
             "attributes": []
@@ -64,18 +47,13 @@
                                 "targetId": "3878936219"
                             },
                             "colorTexture": {
-                                "packageOrRemoteId": "26584659327862980",
-                                "ingestionId": "17300316028145604603",
+                                "packageOrRemoteId": "24149709574657735",
+                                "ingestionId": "3453340547976457610",
                                 "targetId": "1850524962"
                             },
                             "reflectionMap": {
-                                "packageOrRemoteId": "26584659327862980",
-                                "ingestionId": "17300316028145604603",
-                                "targetId": "1850524962"
-                            },
-                            "diffuseMap": {
-                                "packageOrRemoteId": "26584659327862980",
-                                "ingestionId": "17300316028145604603",
+                                "packageOrRemoteId": "24149709574657735",
+                                "ingestionId": "14102985425462498743",
                                 "targetId": "1850524962"
                             }
                         }
@@ -119,8 +97,8 @@
                                 "z": 0.0
                             },
                             "localRotation": {
-                                "x": -1.4137166738510132,
-                                "y": -2.9321532249450685,
+                                "x": -0.3490658402442932,
+                                "y": -0.3490658402442932,
                                 "z": 0.0
                             },
                             "localScale": {
@@ -137,13 +115,7 @@
                         "class": "horizon::platform_api::DistantLightPlatformComponent",
                         "version": 3,
                         "data": {
-                            "intensity": 3.5,
-                            "color": {
-                                "r": 0.9599999785423279,
-                                "g": 0.7200000286102295,
-                                "b": 0.7799999713897705,
-                                "a": 1.0
-                            }
+                            "intensity": 1.0
                         }
                     },
                     "dataType": "horizon::DataDefinitionAsset"
@@ -411,7 +383,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::CustomUiPlatformComponent",
-                        "version": 16,
+                        "version": 15,
                         "data": {
                             "customUiType": "ScreenSpace",
                             "xaml": {
@@ -494,7 +466,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -531,7 +503,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -568,7 +540,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -605,7 +577,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -641,7 +613,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -677,7 +649,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -713,7 +685,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -749,7 +721,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
@@ -785,7 +757,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::SoundPlatformComponent",
-                        "version": 15,
+                        "version": 14,
                         "data": {
                             "soundEmitterType": "NonSpatial",
                             "soundAsset": {
