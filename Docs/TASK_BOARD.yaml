@@ -1,5 +1,14 @@
 tasks:
-  - name: Fix partially loaded world flash on startup
+  - name: Mouth World Theme
+    status: in_progress
+    subtasks:
+      - name: Replace background with inside-of-mouth environment
+        status: not_started
+      - name: Swap enemy/obstacle visuals to cavity bacteria
+        status: not_started
+
+done:
+  - Mouth World Theme -- bacteria enemies, mouth interior background & skybox
     status: done
     summary: "Added full-screen black overlay with FallbackValue=1 that hides world until title screen is ready"
     files: [FlipGravityVM, FlipGravity XAML]
