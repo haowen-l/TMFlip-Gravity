@@ -1466,7 +1466,9 @@ export class FlipGravity extends Component {
     slot.active = true;
     slot.x = x;
     slot.y = y;
-    slot.text = '+100';
+    // AI-SYNC: ポップアップ表記は COIN_SCORE から派生。FlipGravityConstants.ts の
+    // COIN_SCORE を変更すると自動で追従するため、ここをハードコード値に戻さないこと。
+    slot.text = `+${COIN_SCORE}`;
     slot.life = POPUP_DURATION;
     slot.maxLife = POPUP_DURATION;
   }

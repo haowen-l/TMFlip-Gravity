@@ -18,6 +18,8 @@ tasks:
     summary: "Added RESET DATA button visible only in god mode; clears persisted high score and tutorial flag"
     files: [Scripts/FlipGravity.ts, Scripts/FlipGravityConstants.ts, Scripts/FlipGravity.xaml]
 
+done: []
+
 chopping_block:
   disabled_systems: []
   temp_scaffolding:

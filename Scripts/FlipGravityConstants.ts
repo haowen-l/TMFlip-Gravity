@@ -114,7 +114,10 @@ export const COIN_HITBOX_SCALE = 3.0;
 export const COIN_HITBOX_SIZE = COIN_SIZE * COIN_HITBOX_SCALE;
 
 // ══════════════════════ Scoring ══════════════════════
-// AI-NOTE: コイン取得時の加算スコア / 変更可能範囲: 50〜5000 / 単独定数 (他箇所への影響なし)
+// AI-NOTE: コイン取得時の加算スコア / 変更可能範囲: 50〜5000
+// 変更時影響: コイン取得時の画面ポップアップ表示 (`+N`) は本定数から派生するため
+// 自動で追従する (Scripts/FlipGravity.ts:spawnCoinPopup)。他にハードコードされた
+// 表示値は無いので、本値のみ書き換えれば UI とロジックが整合する。
 export const COIN_SCORE = 100;
 // AI-NOTE: 経過時間 × DISTANCE_SCORE_MULT が距離スコアに加算される / 変更可能範囲: 1〜100
 export const DISTANCE_SCORE_MULT = 10;

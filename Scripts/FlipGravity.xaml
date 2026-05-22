@@ -445,7 +445,9 @@
                Canvas.Left="{Binding Path=Pt11L, FallbackValue=-100}" Canvas.Top="{Binding Path=Pt11T, FallbackValue=-100}"/>
 
       <!-- ══════════════════════════════════════════════════
-           Layer 7: Score popups x3 (TextBlock "+100" gold)
+           Layer 7: Score popups x3 (TextBlock gold; text is bound via Pop??Tx
+           and built in Scripts/FlipGravity.ts:spawnCoinPopup from COIN_SCORE,
+           so do not bake "+100" or any literal score into this comment.)
            ══════════════════════════════════════════════════ -->
       <TextBlock Text="{Binding Path=Pop00Tx, FallbackValue=''}" Foreground="#FFFFD700" FontSize="20" FontWeight="Bold"
                  Opacity="{Binding Path=Pop00Op, FallbackValue=0}"
