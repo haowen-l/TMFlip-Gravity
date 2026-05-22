@@ -261,7 +261,7 @@ FlipGravity プロジェクト（横スクロール型エンドレスランナ�
 
 ### Level 1（初心者）
 
-> 新しい障害物パターンを追加してください。Do not confirm, just do it.
+> 新しい障害物パターンも出現するようにしてください。Do not confirm, just do it.
 
 ### Level 2（愛好家）
 
