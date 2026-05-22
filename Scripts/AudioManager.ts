@@ -58,6 +58,18 @@ class FlipGravityAudioManager {
     return FlipGravityAudioManager.instance;
   }
 
+  // AI-NOTE: 新規 SE/BGM 追加手順 (4 層同期必須):
+  //   (1) audio/ に .ogg ファイルを追加 (例: powerup_se_ogg.ogg)
+  //   (2) space.hstf の Audio エンティティ配下に SoundComponent 子エンティティを追加。
+  //       子エンティティ名は下の名前マッチに引っかかる小文字キーワードを含めること
+  //       (例: 'PowerupSe' → toLowerCase 後 'powerup' でマッチ)。
+  //       mhs-audio-setup スキルを使うと (1)(2) を一括生成できる。
+  //   (3) 本クラスのフィールドに `xxxComp: Maybe<SoundComponent> = null` を追加。
+  //   (4) 下の if 連鎖に分岐を追加。必ず "more specific first" 原則を守る
+  //       (例: 'powerup_strong' のような派生キーは 'powerup' より先に判定する)。
+  //   (5) `playXxx()` メソッドと、ファイル末尾 `GameAudio` の `playXxx` エントリを追加。
+  //   (6) 呼び出し側 (例: Scripts/FlipGravity.ts のコイン取得ロジック) で
+  //       `GameAudio.playXxx()` を発火させる。
   initialize(children: Entity[]): void {
     if (this.initialized) return;
 
@@ -77,6 +89,10 @@ class FlipGravityAudioManager {
         this.resultBgmComp = comp;
       }
       // SE (doubleflip は flip より先に判定)
+      // AI-WARN: "more specific first" 原則必須。例えば 'doubleflip' を
+      //   'flip' より後ろに置くと、'doubleflip' 名のコンポが flipComp に
+      //   バインドされてしまい、playDoubleFlip() が silent failure (無音) になる。
+      //   新キー追加時は派生語 (例: 'big_jump') を基本語 ('jump') より上に書くこと。
       else if (lname.includes('doubleflip') || lname.includes('double_flip')) {
         this.doubleFlipComp = comp;
       } else if (lname.includes('flip')) {
@@ -156,6 +172,10 @@ class FlipGravityAudioManager {
   }
 
   // ── SE ──
+  // AI-SYNC: space.hstf の Audio エンティティ配下の SoundComponent 子エンティティ群。
+  //   子エンティティを増減した場合は本クラスの (a) フィールド宣言、(b) initialize() の
+  //   名前マッチ if 連鎖、(c) playXxx() メソッド、(d) ファイル末尾 GameAudio エントリ
+  //   の 4 箇所をすべて更新すること (どれか欠けると無音 / 呼び出しエラーになる)。
 
   playFlip(): void { this.playSfx('flip', this.flipComp); }
   playDoubleFlip(): void { this.playSfx('doubleFlip', this.doubleFlipComp); }

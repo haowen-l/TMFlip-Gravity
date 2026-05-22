@@ -405,6 +405,9 @@ export class FlipGravity extends Component {
   private blinkTimer: number = 0;
 
   // ── クールダウン ──
+  // AI-NOTE: 緊急回避クールダウン残秒数 / >0 の間はボタン無効・CD オーバーレイ表示。
+  // 新アビリティ追加時はここに `private xxxCD: number = 0;` を増やし、
+  // updateCooldowns() / doEmergencyDelete() を雛形にしてロジックを足す。
   private emergencyCD: number = 0;
 
   // ── ステップ着地追跡 (床/天井以外の step 障害物に立っている場合の index) ──
@@ -1099,6 +1102,17 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════════
   // 緊急回避 (全オブジェクト削除 + 雷エフェクト)
   // ══════════════════════════════════════════════════
+  // AI-NOTE: 新アビリティ追加パターン (Shield / Slowmo / Magnet 等を増やす場合の雛形)
+  //   (1) Scripts/FlipGravityConstants.ts に `*_COOLDOWN` / `*_DURATION` 定数を追加
+  //   (2) 本クラスのプロパティに `xxxCD: number = 0` / `xxxTimer: number = 0` を追加
+  //   (3) `doXxx()` メソッドを本 doEmergencyDelete() の構造そのまま (state ガード →
+  //       条件発動 → effect → cooldown 開始 → SE 発火) で作る
+  //   (4) `updateCooldowns()` の if ブロックを増やす + `updateXxxEffect()` を onUpdate に追加
+  //   (5) Scripts/FlipGravity.xaml の Control Panel (Delete ボタン付近 line 510-545) に
+  //       `XxxBtn` Border を対称にコピー。背景画像と Canvas.Left/Top を変える
+  //   (6) ViewModel (FlipGravityViewModel) に `XxxBtnS` / `XxxCdOp` / `XxxCdTx` バインドを追加
+  //   (7) OnFocusedInteractionInputStartedEvent ハンドラのヒットゾーン分岐 (BTN_DELETE_X 周辺)
+  //       を BTN_XXX_X / BTN_XXX_Y で増やし、押下時に doXxx() を呼ぶ
 
   private doEmergencyDelete() {
     if (this.state !== 'playing' || this.isDead) return;

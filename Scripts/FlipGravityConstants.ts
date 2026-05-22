@@ -63,11 +63,19 @@ export const PLAYER_Y_ON_FLOOR = FLOOR_Y - PLAYER_HALF;
 export const PLAYER_Y_ON_CEIL = CEILING_Y + PLAYER_HALF;
 
 // ══════════════════════ Physics ══════════════════════
+// AI-NOTE: 重力加速度 px/s² / 変更可能範囲: 600〜3000 / 値小=ふわふわ・月面、値大=ガッシリ高重力
+// 変更時影響: JUMP_VELOCITY と協調調整推奨 (重力を下げたらジャンプ初速も下げないと天井に頭打ち)
 export const GRAVITY = 1500;           // px/s²
+// AI-NOTE: ジャンプ初速 px/s / 変更可能範囲: 350〜1000
+// 変更時影響: 過大値は天井に頭打ちして即フリップ扱い、過小値は床から離れない
 export const JUMP_VELOCITY = 560;      // px/s (ジャンプ初速)
+// AI-WARN: 最大落下速度 px/s。CORRIDOR_H=400px を 1 フレーム (≈0.016s @60fps) で超えると
+// 衝突判定がすり抜ける可能性あり。安全範囲: 500〜1500 (理論上限 ≈25000)。
 export const MAX_FALL_SPEED = 900;     // px/s
 
 // フリップアニメ
+// AI-NOTE: フリップアニメ秒 / 変更可能範囲: 0.08〜0.5
+// 短い=シャープでレスポンシブ / 長い=ふんわり。物理はフリップ完了時点で反転するため操作感のみに影響。
 export const FLIP_DURATION = 0.2;      // 秒
 
 // ══════════════════════ Scroll & Difficulty ══════════════════════
@@ -79,10 +87,13 @@ export const BG_PARALLAX = 0.5;
 // = 844 * 3136 / 1280 = 2067.8。浮動小数のまま使用することで
 // タイル境界のサブピクセル整合を保ち、継ぎ目を不可視化する。
 // XAML 側の Border.Width はこの BG_TILE_W を使う。
+// AI-WARN: 背景画像差替時は必ず「844 * 画像幅 / 画像高さ」の式で再計算すること。
+// 計算を怠ると継ぎ目に黒線/白線が出る。AI-SYNC: Scripts/FlipGravity.xaml の Background_2 Border.Width。
 export const BG_TILE_W = 2067.8;
 // タイル送り幅: BG_TILE_W より 2 px 小さくすることで隣接タイルを 2 px 重ね、
 // サブピクセル丸めで生じる継ぎ目の白線を物理的に隠す。
 // パララックスのループ・wraparound・2枚目タイル位置はすべてこの値を使用する。
+// AI-NOTE: BG_TILE_W の従属定数。単独で変更しないこと (BG_TILE_W を変えれば自動追従する)。
 export const BG_TILE_STEP = BG_TILE_W - 2;
 
 // ══════════════════════ Spawn Positions ══════════════════════
@@ -103,7 +114,9 @@ export const COIN_HITBOX_SCALE = 3.0;
 export const COIN_HITBOX_SIZE = COIN_SIZE * COIN_HITBOX_SCALE;
 
 // ══════════════════════ Scoring ══════════════════════
+// AI-NOTE: コイン取得時の加算スコア / 変更可能範囲: 50〜5000 / 単独定数 (他箇所への影響なし)
 export const COIN_SCORE = 100;
+// AI-NOTE: 経過時間 × DISTANCE_SCORE_MULT が距離スコアに加算される / 変更可能範囲: 1〜100
 export const DISTANCE_SCORE_MULT = 10;
 
 // ══════════════════════ Effects ══════════════════════
@@ -113,7 +126,10 @@ export const DEATH_DELAY = 1.0;       // 死亡からGameOver UIまでの遅延
 export const SPEED_UP_DURATION = 1.5; // SPEED UP! 表示時間
 
 // ══════════════════════ Emergency Delete ══════════════════════
+// AI-NOTE: 緊急回避クールダウン秒 / 変更可能範囲: 2〜30
+// 値小=連発できて爽快 / 値大=戦略的な使い所が増える。新アビリティ追加時はここを雛形にして *_COOLDOWN を増やす。
 export const EMERGENCY_COOLDOWN = 12.0; // 秒
+// AI-NOTE: 雷フラッシュ表示秒 / 変更可能範囲: 0.2〜2.0 / 表示時間のみ、削除ロジックには影響しない
 export const LIGHTNING_DURATION = 0.5;  // 雷エフェクト時間
 
 // ══════════════════════ screenPosition → Canvas ══════════════════════
@@ -149,7 +165,13 @@ export const BTN_PRESS_SCALE = 0.88;    // 縮小倍率
 export const BTN_PRESS_DURATION = 0.12; // 復帰までの秒数
 
 // ══════════════════════ 残基システム (Lives) ══════════════════════
+// AI-WARN: 開始時残基数 / 変更可能範囲: 1〜3 のみ。
+// 4 以上に増やす場合は (1) images/heart_4.png 以上の新規 PNG を追加、
+// (2) Scripts/FlipGravity.ts の HEART_TEX[] 配列を拡張、(3) updateHeartUI() の clamp 上限を引き上げる
+// の 3 点を同時に修正しないとハート UI が壊れる (現状 heart_0..heart_3 の 4 段階のみ用意)。
 export const INITIAL_LIVES = 3;         // 開始時残基数
+// AI-NOTE: 被弾後の無敵時間 / 変更可能範囲: 0.5〜5.0
+// 点滅は BLINK_CYCLE=0.12 秒周期。長くしすぎると無敵を体感しにくいので 4 秒以下推奨。
 export const INVULN_DURATION = 1.5;     // 無敵時間 (秒)
 export const BLINK_CYCLE = 0.12;        // 点滅周期 (秒)
 export const BLINK_OPACITY_DIM = 0.3;   // 点滅中の薄い Opacity
