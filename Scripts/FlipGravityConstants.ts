@@ -83,13 +83,13 @@ export const SCROLL_SPEEDS = [200, 280, 360, 400, 440]; // px/s
 export const SPAWN_INTERVALS = [2.5, 2.2, 1.8, 1.5, 1.3]; // seconds
 export const LEVEL_THRESHOLDS = [0, 20, 40, 60, 90]; // 経過時間(秒) Lv3(60-90s)はLv2→Expert間のクッション
 export const BG_PARALLAX = 0.5;
-// 背景タイル幅: Background_2.png (1024x1024) を Canvas 全高 844 にスケールした自然幅
-// = 844 * 1024 / 1024 = 844。浮動小数のまま使用することで
+// 背景タイル幅: Background_2.png (3136x1280) を Canvas 全高 844 にスケールした自然幅
+// = 844 * 3136 / 1280 = 2067.8。浮動小数のまま使用することで
 // タイル境界のサブピクセル整合を保ち、継ぎ目を不可視化する。
 // XAML 側の Border.Width はこの BG_TILE_W を使う。
 // AI-WARN: 背景画像差替時は必ず「844 * 画像幅 / 画像高さ」の式で再計算すること。
 // 計算を怠ると継ぎ目に黒線/白線が出る。AI-SYNC: Scripts/FlipGravity.xaml の Background_2 Border.Width。
-export const BG_TILE_W = 844;
+export const BG_TILE_W = 2067.8;
 // タイル送り幅: BG_TILE_W より 2 px 小さくすることで隣接タイルを 2 px 重ね、
 // サブピクセル丸めで生じる継ぎ目の白線を物理的に隠す。
 // パララックスのループ・wraparound・2枚目タイル位置はすべてこの値を使用する。
@@ -131,9 +131,9 @@ export const SPEED_UP_DURATION = 1.5; // SPEED UP! 表示時間
 // ══════════════════════ Emergency Delete ══════════════════════
 // AI-NOTE: 緊急回避クールダウン秒 / 変更可能範囲: 2〜30
 // 値小=連発できて爽快 / 値大=戦略的な使い所が増える。新アビリティ追加時はここを雛形にして *_COOLDOWN を増やす。
-export const EMERGENCY_COOLDOWN = 5.0; // 秒
+export const EMERGENCY_COOLDOWN = 12.0; // 秒
 // AI-NOTE: 雷フラッシュ表示秒 / 変更可能範囲: 0.2〜2.0 / 表示時間のみ、削除ロジックには影響しない
-export const LIGHTNING_DURATION = 1.0;  // 雷エフェクト時間
+export const LIGHTNING_DURATION = 0.5;  // 雷エフェクト時間
 
 // ══════════════════════ screenPosition → Canvas ══════════════════════
 // MHS Screenspace UI は Canvas を物理画面に直接マップするため、
