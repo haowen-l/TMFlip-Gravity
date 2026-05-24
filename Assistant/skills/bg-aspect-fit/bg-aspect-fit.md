@@ -73,14 +73,14 @@ generate_gameplan_image_bulk(
     {
       id: "floor",
       attachments: ["<abs>/images/base2_floor.png"],
-      prompt: "<floor theme>. STRICT aspect ratio 1.20:1 (W:H = 585:486), wide horizontal strip. Do not output square. Seamless horizontally tileable: LEFT edge must match RIGHT edge. Uniform repeating texture/pattern, no centered focal point.",
+      prompt: "<floor theme>. STRICT aspect ratio 1.20:1 (W:H = 585:486), wide horizontal strip. Do not output square. Render as a SEAMLESS TEXTURE TILE — a repeating wallpaper-like material sample, NOT a scenic illustration with composition or focal points. NO horizontal lines, decorative trims, light strips, or accent elements that terminate before reaching the LEFT or RIGHT edge. Every horizontal element must extend edge-to-edge or repeat uniformly. LEFT edge MUST match RIGHT edge exactly. Uniform pattern density across the entire width.",
       outputDirectory: "<abs>/images",
       outputFileName: "base2_floor.png"
     },
     {
       id: "ceiling",
       attachments: ["<abs>/images/base2_ceiling.png"],
-      prompt: "<ceiling theme>. STRICT aspect ratio 1.92:1 (W:H = 585:304), wide horizontal strip. Do not output square. Seamless horizontally tileable: LEFT edge must match RIGHT edge. Uniform repeating texture/pattern, no centered focal point.",
+      prompt: "<ceiling theme>. STRICT aspect ratio 1.92:1 (W:H = 585:304), wide horizontal strip. Do not output square. Render as a SEAMLESS TEXTURE TILE — a repeating wallpaper-like material sample, NOT a scenic illustration with composition or focal points. NO horizontal lines, decorative trims, light strips, or accent elements that terminate before reaching the LEFT or RIGHT edge. Every horizontal element must extend edge-to-edge or repeat uniformly. LEFT edge MUST match RIGHT edge exactly. Uniform pattern density across the entire width.",
       outputDirectory: "<abs>/images",
       outputFileName: "base2_ceiling.png"
     }
@@ -154,19 +154,25 @@ If 3 loops still score < 0.90, proceed to Step 3.5 anyway — semantic check oft
 
 `get_image_tile_score` only measures pixel-level edge continuity. It CANNOT detect when a prominent visual element (planet, moon, hero building, signature spotlight) sits near the center of the image — that element will look obviously interrupted when the player scrolls past the seam, even if pixel edges match perfectly.
 
-Use `understand_image` with **absolute paths** to ask the model semantically:
+Use `understand_image` with **absolute paths** to ask the model semantically. **Apply this check to ALL THREE images (background, floor, ceiling), not just Background_2.** Floor and ceiling are equally vulnerable to "decorative line/trim that terminates before the edge" — they tile horizontally too.
 
 ```
 understand_image(
-  attachments: ["<abs>/images/Background_2.png"],
-  prompt: "This image is intended for seamless horizontal tiling (the right edge will be placed next to a copy of the left edge). Please check: (1) Does the LEFT edge visually continue into the RIGHT edge if placed side-by-side? (2) Are there any prominent UNIQUE elements (a single moon, a single planet, a single hero building, a single spotlight) that would visibly NOT repeat naturally when tiled? Reply STRICTLY in this format on one line: 'TILEABLE=yes|no, REASON=<short reason>, UNIQUE_ELEMENTS=<comma-separated list or none>'"
+  attachments: [
+    "<abs>/images/Background_2.png",
+    "<abs>/images/base2_floor.png",
+    "<abs>/images/base2_ceiling.png"
+  ],
+  prompt: "Each of these images is intended for seamless horizontal tiling (its right edge will be placed next to a copy of its left edge). For each image, check: (1) Does the LEFT edge visually continue into the RIGHT edge if placed side-by-side? (2) Are there any prominent UNIQUE elements (a single moon, planet, hero building, spotlight) or any horizontal decorative lines/trims/light-strips that terminate BEFORE reaching the left or right edge? Reply one line per image, STRICTLY in this format: 'filename: TILEABLE=yes|no, REASON=<short reason>, UNIQUE_ELEMENTS=<comma-separated list or none>'"
 )
 ```
 
-| Response | Action |
+| Response per image | Action for that image |
 |---|---|
-| `TILEABLE=yes` AND `UNIQUE_ELEMENTS=none` | Pass — proceed to Step 4 |
-| `TILEABLE=no` OR `UNIQUE_ELEMENTS=<non-empty>` | Fail — re-run Step 1 with feedback embedded in the prompt (see below), max 2 additional loops |
+| `TILEABLE=yes` AND `UNIQUE_ELEMENTS=none` | Pass for this image |
+| `TILEABLE=no` OR `UNIQUE_ELEMENTS=<non-empty>` | Fail — re-run Step 1 (with feedback embedded) for **only the failing images**, max 2 additional loops per image |
+
+CRITICAL: Floor/ceiling failures are easy to miss because the pixel-level `get_image_tile_score` often passes them (their L-R edge color difference is small). But a neon light strip that runs along the middle and stops 50 px before the edge will look broken every CANVAS_W=390 pixels of horizontal scroll. Step 3.5 is the only check that catches this.
 
 When re-running Step 1 after Step 3.5 failure, prepend to the original prompt:
 ```
@@ -271,6 +277,8 @@ Update inline size comments to match (`(585x304)` → `(new_W x new_H)`).
 - CRITICAL: Always run Step 1.5 (aspect verification) AFTER Step 1. If drift ≥ 30%, the floor/ceiling will have visible gaps in the scroll loop.
 - CRITICAL: Always run Step 3.5 (semantic tileability check) AFTER Step 3. Pixel-level tile score cannot detect "prominent centered landmark chopped at the seam" (e.g., a single planet/moon/hero building). Without Step 3.5, the user will see an obviously broken seam during horizontal scroll even when tile score is high.
 - CRITICAL: The Step 1 prompt MUST exclude single prominent landmarks. Phrases like `NO single prominent centered landmark`, `no single moon/planet/sun`, `continuous repeating pattern` are required. Without these, the image generator tends to add a hero subject at the center.
+- CRITICAL: For **floor and ceiling**, the Step 1 prompt MUST enforce "SEAMLESS TEXTURE TILE, NOT a scenic illustration" + "NO horizontal lines/trims/strips that terminate before the edge". Without these, the generator adds composition-aware decorative elements (neon trim, accent lights, gradient bands) that don't repeat at the seam, creating visible gaps every CANVAS_W=390 px during horizontal scroll.
+- CRITICAL: Step 3.5 (semantic check) must be applied to ALL three images. Floor/ceiling tile scores often pass pixel-level but fail semantically — `understand_image` is the only tool that detects "terminating decorative lines".
 - CRITICAL: All file paths passed to `generate_gameplan_image_bulk`, `make_image_tileable`, `understand_image` must be **absolute**.
 - CRITICAL: NoesisGUI `ImageBrush.ImageSource` is a static literal — do NOT try to bind it dynamically. Always edit the XAML string directly.
 - CRITICAL: `BG_TILE_W` must match `Border.Width` exactly. Updating one without the other causes a jump in the scroll loop.
