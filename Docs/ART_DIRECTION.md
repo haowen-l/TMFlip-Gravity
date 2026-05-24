@@ -96,8 +96,9 @@
 
 1. **HUD は最大 4 スロット**。5 個目以降の追加は禁止。
    - 4 つすべて埋まっている場合は **ユーザーに「どの既存ボタンを置き換えますか？」を必ず確認** すること。
-2. **`flip` スロット (Canvas.Left=279) は交換不可**。新アビリティで上書きしてはいけない。
-3. **背景は `<ImageBrush Source="..."/>` のみ**。以下は **禁止**：
+2. **スロット番号は右から 1, 2, 3, 4**。Slot 1 = flip (一番右、Canvas.Left=279, 96×96) は **交換・縮小不可**。新アビリティで上書きしてはいけない。
+3. **空きスロットは右から埋める**。新アビリティは「最も右にある空きスロット」に追加する (現状 Slot 4 = Canvas.Left=15)。Meta AI 経由でも本ルールに従う。
+4. **背景は `<ImageBrush Source="..."/>` のみ**。以下は **禁止**：
    - ❌ `SolidColorBrush` / `Background="#FF4488FF"` のような単色背景
    - ❌ `<TextBlock Text="MAGNET"/>` のようなラベルテキスト
    - ❌ 本表以外のサイズ・座標
@@ -105,37 +106,40 @@
 
 ### スロット定義表 (HEAD 実態に基づく確定座標)
 
-| Slot # | デフォルト機能 | アセット | Canvas.Left | Canvas.Top | W×H | 交換可否 |
-|--------|----------------|---------------------------|-------------|------------|-------|----------|
-| 1      | 緊急回避 (del) | `delete_obstacle.png`     | 15          | 64         | 72×72 | **可** ✅ |
-| 2      | (空き / 拡張)  | (未定義 / 新アビリティ用) | 103         | 64         | 72×72 | **可** ✅ |
-| 3      | ジャンプ (jump)| `jump_button.png`         | 191         | 64         | 72×72 | **可** ✅ |
-| 4      | フリップ (flip)| `flip_button2.png`        | 279         | 52         | 96×96 | **不可** ❌ |
+スロット番号は **右から 1, 2, 3, 4**。
 
-アビリティスロット (1/2/3) は 72×72 固定で、gap=16, margin=15 の等間隔配置。全ボタン中心 Y=635 で水平整列。サイズや座標を勝手に変えると等間隔配置が崩れる。
+| Slot # | 位置 | デフォルト機能 | アセット | Canvas.Left | Canvas.Top | W×H | 交換可否 |
+|--------|------|----------------|---------------------------|-------------|------------|-------|----------|
+| 1      | 一番右 | フリップ (flip)| `flip_button2.png`        | 279         | 52         | 96×96 | **不可** ❌ |
+| 2      | 右中 | ジャンプ (jump)| `jump_button.png`         | 191         | 64         | 72×72 | **可** ✅ |
+| 3      | 左中 | 緊急回避 (del) | `delete_obstacle.png`     | 103         | 64         | 72×72 | **可** ✅ |
+| 4      | 一番左 | (空き / 拡張)  | (未定義 / 新アビリティ用) | 15          | 64         | 72×72 | **可** ✅ |
+
+アビリティスロット (2/3/4) は 72×72 固定で、gap=16, margin=15 の等間隔配置。全ボタン中心 Y=635 で水平整列。サイズや座標を勝手に変えると等間隔配置が崩れる。空きスロットは右から埋める原則のため、現状新アビリティの第一選択は Slot 4 (Canvas.Left=15)。
 
 ### 新アビリティ追加の決定木
 
 ```
 新アビリティを追加したい
     ↓
-現在の HUD ボタン数を数える (デフォルト = 3: del/jump/flip)
+現在の HUD ボタン数を数える (デフォルト = 3: flip/jump/del)
     ↓
-┌─────────────────┬───────────────────────────────────┐
-│ 3 つ以下         │ 4 つ既に埋まっている              │
-│ ↓                │ ↓                                 │
-│ 空きスロットを   │ ユーザーに「どの既存ボタンを     │
-│ 選んで追加       │ 置き換えますか？」を必ず確認     │
-│ (Slot 2 を推奨)  │ (del/jump のみ交換可、flip 不可) │
-└─────────────────┴───────────────────────────────────┘
+┌─────────────────────┬───────────────────────────────────┐
+│ 3 つ以下             │ 4 つ既に埋まっている              │
+│ ↓                    │ ↓                                 │
+│ 最も右の空きスロット │ ユーザーに「どの既存ボタンを     │
+│ に追加 (現状 Slot 4) │ 置き換えますか？」を必ず確認     │
+│                     │ (del/jump のみ交換可、flip 不可) │
+└─────────────────────┴───────────────────────────────────┘
 ```
 
-### 新ボタンの XAML テンプレート (Slot 2 = Canvas.Left=95 の場合、コピペ用)
+### 新ボタンの XAML テンプレート (Slot 4 = Canvas.Left=15 の場合、コピペ用)
 
 ```xml
-<!-- {Ability} button (Slot 2, center x=139)
-     必ず ImageBrush ベース。TextBlock ラベル・単色背景は禁止。 -->
-<Border Width="88" Height="88" Canvas.Left="95" Canvas.Top="56"
+<!-- {Ability} button (Slot 4, 72×72, center x=51)
+     必ず ImageBrush ベース。TextBlock ラベル・単色背景は禁止。
+     PNG 上下に装飾が伸びるアセットなら Viewbox crop を外し Stretch="Uniform" のみにする。 -->
+<Border Width="72" Height="72" Canvas.Left="15" Canvas.Top="64"
         RenderTransformOrigin="0.5,0.5">
   <Border.RenderTransform>
     <TransformGroup>
@@ -144,24 +148,23 @@
     </TransformGroup>
   </Border.RenderTransform>
   <Border.Background>
-    <ImageBrush ImageSource="/Root;component/images/{ability}_button.png" Stretch="UniformToFill"
-                Viewbox="0.08,0.08,0.84,0.84" ViewboxUnits="RelativeToBoundingBox"/>
+    <ImageBrush ImageSource="/Root;component/images/{ability}_button.png" Stretch="Uniform"/>
   </Border.Background>
 </Border>
 <!-- CD オーバーレイ (内部の TextBlock は CD 秒数表示専用で例外的に OK) -->
-<Border Width="88" Height="88" Canvas.Left="95" Canvas.Top="56"
-        Background="#CC000000" CornerRadius="44"
+<Border Width="72" Height="72" Canvas.Left="15" Canvas.Top="64"
+        Background="#CC000000" CornerRadius="36"
         Opacity="{Binding Path={Ability}CdOp, FallbackValue=0}">
   <TextBlock Text="{Binding Path={Ability}CdTx, FallbackValue=''}" Foreground="#FFFFFFFF"
-             FontSize="28" FontWeight="Bold"
+             FontSize="24" FontWeight="Bold"
              HorizontalAlignment="Center" VerticalAlignment="Center"/>
 </Border>
 ```
 
 ### 画像アセット差替ルール
 
-- 各 PNG は透明枠を含むため `Viewbox` で内側矩形 (0.08〜0.92) をクロップ済み。差替時は不透明領域の比率を維持するか Viewbox 値を再調整
-- 新アビリティ追加時の PNG サイズはスロット表に従う (Slot 1/2 = 88×88、Slot 3/4 = 96×96)
+- アビリティスロット (2/3/4) の PNG は装飾が上下に伸びる場合 `Stretch="Uniform"` のみで表示し Viewbox crop を使わない。装飾無しなら `Viewbox="0.08,0.08,0.84,0.84"` で内側拡大可
+- 新アビリティ追加時の PNG サイズはスロット表に従う (Slot 2/3/4 = 72×72、Slot 1 = 96×96)
 - 透明 PNG (背景透過) が必須。不透明背景つき画像は NG
 
 > 自己チェックリスト・3 ファイル同期テンプレート (Constants / TypeScript 含む) の詳細は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md) を参照。
