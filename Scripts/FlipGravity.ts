@@ -1149,11 +1149,6 @@ export class FlipGravity extends Component {
     // 最初は 1.0 で閃光、徐々に 0 へ
     const t = Math.max(0, this.lightningTimer / LIGHTNING_DURATION);
     this.viewModel.LtFlashOp = t;
-
-    // 雷エフェクト中はスポーンされた障害物・コインを毎フレーム削除し続ける
-    // (updateSpawning がこの後も走り続けるため、ここで継続的に掃き出す)
-    for (const o of this.obstacles) o.active = false;
-    for (const c of this.coins) c.active = false;
   }
 
   private updateCooldowns(dt: number) {

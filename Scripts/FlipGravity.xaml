@@ -54,7 +54,7 @@
              の両方を行うこと。NoesisGUI の ImageSource は静的リテラル必須
              (`{Binding}` 不可) なので、ファイルパスは直接書き換える。
            ══════════════════════════════════════════════════ -->
-      <Border Width="2067.8" Height="844" Canvas.Top="0"
+      <Border Width="844" Height="844" Canvas.Top="0"
               Canvas.Left="{Binding Path=Bg0L, FallbackValue=0}">
         <Border.Background>
           <ImageBrush ImageSource="/Root;component/images/Background_2.png" Stretch="Fill"
@@ -62,8 +62,8 @@
                       Viewport="0,0,1,1" ViewportUnits="RelativeToBoundingBox"/>
         </Border.Background>
       </Border>
-      <Border Width="2067.8" Height="844" Canvas.Top="0"
-              Canvas.Left="{Binding Path=Bg1L, FallbackValue=2066}">
+      <Border Width="844" Height="844" Canvas.Top="0"
+              Canvas.Left="{Binding Path=Bg1L, FallbackValue=842}">
         <Border.Background>
           <ImageBrush ImageSource="/Root;component/images/Background_2.png" Stretch="Fill"
                       AlignmentX="Left" AlignmentY="Top" TileMode="None"
