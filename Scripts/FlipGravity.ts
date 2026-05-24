@@ -177,7 +177,9 @@ const TEX_HEART_0 = new TextureAsset('@images/heart_0.png');
 const TEX_HEART_1 = new TextureAsset('@images/heart_1.png');
 const TEX_HEART_2 = new TextureAsset('@images/heart_2.png');
 const TEX_HEART_3 = new TextureAsset('@images/heart_3.png');
-const HEART_TEX: TextureAsset[] = [TEX_HEART_0, TEX_HEART_1, TEX_HEART_2, TEX_HEART_3];
+const TEX_HEART_4 = new TextureAsset('@images/heart_4.png');
+const TEX_HEART_5 = new TextureAsset('@images/heart_5.png');
+const HEART_TEX: TextureAsset[] = [TEX_HEART_0, TEX_HEART_1, TEX_HEART_2, TEX_HEART_3, TEX_HEART_4, TEX_HEART_5];
 
 const OBSTACLE_TEX: Record<Obstacle['sprite'], TextureAsset> = {
   slime_red: TEX_SLIME_RED,
@@ -813,7 +815,7 @@ export class FlipGravity extends Component {
   // ══════════════════════════════════════════════
 
   private updateHeartUI(): void {
-    const idx = Math.max(0, Math.min(3, this.lives));
+    const idx = Math.max(0, Math.min(5, this.lives));
     this.viewModel.HeartSrc = HEART_TEX[idx];
   }
 
