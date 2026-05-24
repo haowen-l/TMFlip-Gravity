@@ -4,6 +4,7 @@ description: Guides background, floor, and ceiling PNG regeneration in FlipGravi
 include: as_needed
 agents:
   - task
+  - scripting
 local_tools:
   - generate_gameplan_image_bulk
   - make_image_tileable

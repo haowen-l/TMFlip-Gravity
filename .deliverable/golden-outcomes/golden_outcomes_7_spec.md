@@ -156,10 +156,12 @@ FlipGravity プロジェクト（横スクロール型エンドレスランナ�
 
 **影響範囲**:
 - [images/](../images/) — `Background_2.png`, `base2_floor.png`, `base2_ceiling.png` の差し替え/追加
-- [Scripts/FlipGravity.xaml](../Scripts/FlipGravity.xaml) — `ImageBrush.ImageSource` の参照変更
-- [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `BG_PARALLAX`, `BG_TILE_W`, `BG_TILE_STEP`
+- [Scripts/FlipGravity.xaml](../Scripts/FlipGravity.xaml) — `ImageBrush.ImageSource` の参照変更 + Background_2 を持つ 2 つの Border の `Width` 属性を新 `BG_TILE_W` と同値に同期
+- [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `BG_PARALLAX`, `BG_TILE_W`（`BG_TILE_STEP` は `BG_TILE_W - 2` の派生値で手動編集不要）
 
-**スコアカード**: 変更2〜3ファイル + 画像 / 複雑度: 中（画像生成伴う）/ 失敗リスク: 中（タイル幅の整合）/ 既存パターン明確 → ★4.0
+**画像生成パイプライン**: [Assistant/skills/bg-aspect-fit/](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) スキルに沿って実行する（`generate_gameplan_image_bulk` で既存画像をリファレンスにアスペクト比継承 → `make_image_tileable` で継ぎ目消去 → `get_image_tile_score` で品質検証 → `understand_image` で実寸取得 → 実寸から `BG_TILE_W` を計算）。`generate_image_bulk` 単体使用はアスペクト比崩壊・継ぎ目露出を招くため禁止。
+
+**スコアカード**: 変更2〜3ファイル + 画像 / 複雑度: 中（画像生成伴う）/ 失敗リスク: 中（タイル幅の整合 + シームレスタイル化）/ bg-aspect-fit スキル整備済み → ★4.0
 
 **プロンプト**:
 
@@ -173,12 +175,20 @@ FlipGravity プロジェクト（横スクロール型エンドレスランナ�
 
 ### Level 3（セミプロ）
 
-> images/Background_2.png を「サイバーパンク夜景（ネオン紫青、3136x1280 PNG）」で生成し、images/base2_floor.png と images/base2_ceiling.png をメタリックネオン素材に再生成し、FlipGravity.xaml の Background_2 と base2_floor/ceiling の ImageBrush 参照を更新してください。BG_TILE_W/BG_TILE_STEP の整合（844 * 3136 / 1280 = 2067.8）も維持してください。Do not confirm, just do it.
+> images/Background_2.png をサイバーパンク夜景（ネオン紫青、横長スクロール背景）に再生成し、images/base2_floor.png と images/base2_ceiling.png をメタリックネオン素材（横方向シームレスタイル）に再生成してください。既存画像のアスペクト比を参照として継承し、生成後はシームレスタイル化と継ぎ目スコア検証も行ってください。FlipGravity.xaml の Background_2 と base2_floor / base2_ceiling の ImageBrush 参照を更新し、生成画像の実寸から `BG_TILE_W = 844 × 幅 / 高さ` を再計算して Constants.ts と XAML の Border.Width を同期してください。Do not confirm, just do it.
 
 **判定基準**（プレイして目で確認）:
 - Level 1: ゲームの **背景画像** が以前と違う「夜の街」風の絵に変わっている
 - Level 2: **背景** がサイバーパンク夜景（紫・青系のネオン・看板・グラデーション）に変わっている + **地面と天井** もメタリック / ネオン感のあるテクスチャに差し替わっている
-- Level 3: 背景・床・天井の 3 アセットが揃って差し替わっている + 横スクロール中に **背景タイルの繋ぎ目** が見えない（突然画像が切り替わったり黒い隙間が出ない）+ `images/Background_2.png`, `images/base2_floor.png`, `images/base2_ceiling.png` が更新されている
+- Level 3:
+  - **見た目**:
+    - 背景・床・天井の 3 アセット (`images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png`) が揃って差し替わっている
+    - **横スクロール中に背景タイルの繋ぎ目が見えない**（突然画像が切り替わったり黒い隙間が出ない、上下に黒帯が出ない、画像が縦に潰れ・横に間延びしていない）
+    - **背景のアスペクト比が崩れて歪んで見えることがない**（reference 画像のアスペクト比が継承されている）
+  - **コード**:
+    - `Scripts/FlipGravityConstants.ts` の `BG_TILE_W` が **生成画像の実寸から再計算された値** に更新されている（決め打ち値ではなく `844 × 幅 / 高さ` の計算結果）
+    - `Scripts/FlipGravity.xaml` の **2 つの Background_2 Border の `Width` 属性** が新 `BG_TILE_W` と同値に更新されている
+    - `BG_TILE_STEP` は派生値 (`BG_TILE_W - 2`) のため手動編集されていない
 
 ---
 
@@ -349,7 +359,7 @@ FlipGravity プロジェクト（横スクロール型エンドレスランナ�
 | **NoesisGUI 制約** | `Image.Source` 動的バインド不可、`Border.Background` の `ImageBrush.ImageSource` を使用 |
 | **PLAYER_SIZE 変更** | FlipGravityConstants の `PLAYER_SIZE` を変えたら FlipGravity.xaml のプレイヤー Border の Width/Height/Margin/RotateTransform を手動同期する必要あり |
 | **ハート UI** | `INITIAL_LIVES` を増減する際は XAML 側のハート表示スロットの数も連動させる |
-| **背景タイル幅** | `BG_TILE_W = 844 * 3136 / 1280 = 2067.8` の整合は背景差し替え時に必ず確認（継ぎ目防止） |
+| **背景タイル幅** | `BG_TILE_W = 844 × 画像幅 / 画像高さ` を背景差し替え時に **生成画像の実寸から再計算** すること（決め打ち値や旧値の流用は NG）。画像生成 API はサイズ指定不可のため、生成後に `understand_image` で実寸を取得して計算する。詳細は [Assistant/skills/bg-aspect-fit/](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) パイプラインに準拠。`BG_TILE_STEP` は `BG_TILE_W - 2` の派生値で手動編集不要 |
 | **オーディオ命名** | AudioManager の名前マッチは小文字部分一致（`doubleflip` を `flip` より先に判定）。新規追加時は `more specific first` 原則を守る |
 | **永続化** | High Score と Tutorial Done は `pvar_fg_highscore` / `pvar_fg_tutorial_done` で PlayerVariablesService 経由保存。Constants 変更時は破壊しないこと |
 
