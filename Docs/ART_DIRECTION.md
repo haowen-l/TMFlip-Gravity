@@ -5,6 +5,30 @@
 
 ---
 
+## 🔴 画像差替の必須プロトコル (Background_2 / base2_floor / base2_ceiling 共通)
+
+**`images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png` を再生成・差し替え・テーマ変更するときは、必ず [Assistant/skills/bg-aspect-fit/bg-aspect-fit.md](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) のパイプラインに従うこと。**
+
+### ❌ 禁止パターン (アスペクト比崩壊・継ぎ目露出を招く)
+
+```
+generate_image_bulk(...)  ← attachments なし単体使用は禁止
+→ copy_local_file
+→ BG_TILE_W = 844 ← 決め打ち変更
+```
+
+### ✅ 必須パイプライン (bg-aspect-fit が定義)
+
+1. `generate_gameplan_image_bulk` — `attachments` に **既存画像のフルパス** を渡し、アスペクト比継承
+2. `make_image_tileable` — 横スクロール継ぎ目をシームレス化
+3. `get_image_tile_score` — スコア ≥ 0.9 を満たすまで反復 (最大 3 回)
+4. `understand_image` — 生成画像の実ピクセル寸法を取得
+5. `BG_TILE_W = 844 × width / height` で計算 → Constants.ts と XAML 同期
+
+詳細は [bg-aspect-fit スキル](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md)。プロンプトテンプレート・トラブルシューティング・サイズ早見表を収録。
+
+---
+
 ## 背景 (Background, parallax 0.5x)
 
 | アセット | 解像度 / アスペクト | 用途 | 差替時の同期先 |
@@ -13,6 +37,7 @@
 | `images/Background.png` | (legacy) | 旧背景。現状未使用だが残置 | — |
 
 **差替ルール**:
+- **画像生成は必ず上記「画像差替の必須プロトコル」(bg-aspect-fit) に従う**
 - 必ず横長の単一画像 1 枚を用意 (タイル境界が見えてもよい絵柄なら継ぎ目処理は楽)
 - 透過は不要 (Stretch="Fill" で全面塗りつぶし)
 - 縦方向のパララックスは意図的に未実装 (プレイテストで motion sickness 報告あり)

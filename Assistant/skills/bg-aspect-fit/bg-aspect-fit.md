@@ -1,91 +1,67 @@
 ---
 name: bg-aspect-fit
-description: FlipGravity の背景・床・天井 PNG を再生成・差し替えるときに、アスペクト比を崩さずシームレスタイル化し、BG_TILE_W / BG_TILE_STEP / Border.Width を自動再計算するためのパイプラインスキル。`generate_gameplan_image_bulk` で既存画像のアスペクト比を継承して再生成 →`make_image_tileable` で継ぎ目を消去 → `get_image_tile_score` で品質保証 → `understand_image` で実寸取得 → `Scripts/FlipGravity.xaml` と `Scripts/FlipGravityConstants.ts` を同期。`customizing-environment-visuals` から呼ばれる low-level スキル。
+description: Guides background, floor, and ceiling PNG regeneration in FlipGravity by chaining reference-aware image generation, seamless tiling, tile-score validation, and aspect-ratio-preserving constant sync. Use when regenerating or theme-swapping the environment visuals — `images/Background_2.png`, `images/base2_floor.png`, `images/base2_ceiling.png` (e.g., "Change the background to cyberpunk night city", "Make the floor and ceiling metallic", "Reskin the environment to a horror theme", "Swap the background to a forest").
 include: as_needed
-agents: [scripting]
+agents:
+  - task
+local_tools:
+  - generate_gameplan_image_bulk
+  - make_image_tileable
+  - get_image_tile_score
+  - understand_image
 ---
 
-# bg-aspect-fit
+# How to regenerate FlipGravity environment images (background / floor / ceiling)
 
-FlipGravity の背景 PNG を **アスペクト比保持 + シームレスタイル化** で安全に差し替えるための画像生成パイプライン。
+This skill replaces the legacy `generate_image_bulk` workflow that loses aspect ratio and leaves visible seams on the scrolling background.
 
-`customizing-environment-visuals` がユーザー意図を受け取った後、実際の画像処理・寸法計算・定数同期はこのスキルが担う。
+## Target assets
 
-## いつ使うか
-
-- `images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png` のいずれかを差し替える
-- 横スクロール背景に **継ぎ目** が出ている / 出るリスクがある
-- 既存画像のアスペクト比をそのまま使いたい（`BG_TILE_W` を再計算したくない）
-- 新アスペクト比の画像で差し替えたい（`BG_TILE_W` の再計算が必要）
-
-## 前提知識
-
-| ファイル | 用途 | アスペクト比への依存 |
+| Asset | Role | Aspect-ratio sensitivity |
 |---|---|---|
-| `images/Background_2.png` | 横スクロール背景タイル | **強い** — `BG_TILE_W = 844 × W / H` で計算 |
-| `images/base2_floor.png` | 床装飾レイヤー | 弱い — `Stretch="Uniform"` でレターボックス保持 |
-| `images/base2_ceiling.png` | 天井装飾レイヤー | 弱い — 同上 |
+| `images/Background_2.png` | Horizontally scrolling tile background (parallax 0.5x) | **High** — `BG_TILE_W = 844 × width / height` must be recomputed |
+| `images/base2_floor.png` | Floor decoration overlay | Low — `Stretch="Uniform"` preserves it via letterboxing |
+| `images/base2_ceiling.png` | Ceiling decoration overlay | Low — same as floor |
 
-定数の同期関係:
+## Sync targets (after regeneration)
 
-- `Scripts/FlipGravityConstants.ts` の `BG_TILE_W` = `844 × Background_2.png の幅 / 高さ`
-- `BG_TILE_STEP = BG_TILE_W - 2` （従属定数、自動追従）
-- `Scripts/FlipGravity.xaml` の 2 つの Background_2 Border の `Width` 属性 = `BG_TILE_W` と同値
+| File | What to update |
+|---|---|
+| `Scripts/FlipGravityConstants.ts` | `BG_TILE_W` numeric value + the size comment (e.g. `(3136x1280)`) |
+| `Scripts/FlipGravity.xaml` | The two Background_2 `Border` elements' `Width` attribute (currently `"2067.8"`) + the AI-WARN / AI-NOTE size comments |
 
-## パイプライン全体像
+`BG_TILE_STEP = BG_TILE_W - 2` is a derived constant — do not edit it.
 
-```
-[既存] images/Background_2.png
-       │
-       ▼
-[Step 1] generate_gameplan_image_bulk
-         attachments = ["images/Background_2.png"]    ← 既存画像をリファレンス
-         outputDirectory + outputFileName で同パス上書き
-       │
-       ▼
-[Step 2] make_image_tileable
-         attachments = ["images/Background_2.png"]
-         prompt = マテリアル説明 (例: "cyberpunk neon cityscape")
-       │
-       ▼
-[Step 3] get_image_tile_score
-         スコア >= 0.9 を満たすまで Step 2 を反復 (最大 3 回)
-       │
-       ▼
-[Step 4] understand_image
-         "この画像の幅と高さをピクセル単位で答えてください"
-         → 実寸 W, H を取得
-       │
-       ▼
-[Step 5] BG_TILE_W = 844 × W / H を計算
-       │
-       ▼
-[Step 6] Scripts/FlipGravityConstants.ts と Scripts/FlipGravity.xaml を更新
-```
+## Workflow
 
-## Step 1: 画像生成（per-image reference 付き）
+### Step 1: Regenerate with reference attachments
 
-**`generate_image_bulk` ではなく `generate_gameplan_image_bulk` を使う。** 各バリエーションに個別の `attachments` を渡せるため、既存画像のアスペクト比を継承できる。
+Use `generate_gameplan_image_bulk` so each variation can attach the **existing** image as a reference. This preserves aspect ratio without manual recomputation.
+
+CRITICAL: `attachments`, `outputDirectory`, and `outputFileName` must all be **absolute paths** (e.g., `C:/Users/.../FlipGravoty_1/images/Background_2.png`). Relative paths fail with `file not found`.
 
 ```
 generate_gameplan_image_bulk(
   variations: [
     {
-      attachments: ["<project-abs-path>/images/Background_2.png"],
-      prompt: "<新テーマのプロンプト>。Keep the same aspect ratio and horizontal layout as the reference image. Seamless horizontally tileable.",
-      outputDirectory: "<project-abs-path>/images",
+      id: "background",
+      attachments: ["<abs>/images/Background_2.png"],
+      prompt: "<theme description>. Keep the same aspect ratio and horizontal layout as the reference image. Seamless horizontally tileable, no visible seams at left/right edges.",
+      outputDirectory: "<abs>/images",
       outputFileName: "Background_2.png"
     },
     {
-      attachments: ["<project-abs-path>/images/base2_floor.png"],
-      prompt: "<床のテーマプロンプト>。Same aspect ratio as reference.",
-      outputDirectory: "<project-abs-path>/images",
+      id: "floor",
+      attachments: ["<abs>/images/base2_floor.png"],
+      prompt: "<floor theme>. Same aspect ratio as reference. Seamless horizontally tileable strip.",
+      outputDirectory: "<abs>/images",
       outputFileName: "base2_floor.png"
     },
     {
-      attachments: ["<project-abs-path>/images/base2_ceiling.png"],
-      prompt: "<天井のテーマプロンプト>。Same aspect ratio as reference.",
-      outputDirectory: "<project-abs-path>/images",
+      id: "ceiling",
+      attachments: ["<abs>/images/base2_ceiling.png"],
+      prompt: "<ceiling theme>. Same aspect ratio as reference. Seamless horizontally tileable strip.",
+      outputDirectory: "<abs>/images",
       outputFileName: "base2_ceiling.png"
     }
   ],
@@ -93,137 +69,106 @@ generate_gameplan_image_bulk(
 )
 ```
 
-### プロンプト構築の必須要素
+CRITICAL: Total prompt length per variation must be ≤ 550 chars.
 
-- **既存アスペクト比を継承する文言** を必ず入れる: `"Keep the same aspect ratio and horizontal layout as the reference image"`
-- 横スクロール背景には `"seamless horizontally tileable, no visible seams at left/right edges"` を入れる
-- 床・天井には `"seamless horizontally tileable, edge alignment"` を入れる
-- プロンプト全体は 550 文字以内（`generate_image_bulk` 系の制約）
+### Step 2: Make tileable
 
-### 絶対パスの罠
-
-`attachments` / `outputDirectory` は **絶対パス必須**。`understand_image` と同様に相対パスは失敗する。プロジェクトルートを先頭に付与すること。
-
-## Step 2: シームレスタイル化
-
-`generate_gameplan_image_bulk` の結果だけでは横の継ぎ目が残ることが多い。横スクロール背景には必ず `make_image_tileable` を後段で適用する。
+Apply `make_image_tileable` to remove residual horizontal seams. The prompt should be a **material description** (not a scene description).
 
 ```
 make_image_tileable(
-  attachments: ["<abs-path>/images/Background_2.png"],
-  prompt: "cyberpunk neon city skyline at night, horizontally tileable seamless background"
+  attachments: ["<abs>/images/Background_2.png"],
+  prompt: "cyberpunk neon city skyline at night"     // material-style description works best
 )
 ```
 
-床・天井も同様にタイル化する（横方向にループするため）。
+Repeat for `base2_floor.png` and `base2_ceiling.png` (these also tile horizontally during scroll).
 
-### プロンプトはマテリアル説明にする
+### Step 3: Validate with tile score
 
-`make_image_tileable` のプロンプトは **マテリアル名** が効く（例: `'cobblestone wall'`, `'wooden planks'`, `'grass terrain'`）。背景画像でも「素材としての視覚的特徴」を簡潔に書く。
+Call `get_image_tile_score` on each image. The score is 0.0–1.0.
 
-## Step 3: タイル品質スコアで検証
+| Score | Action |
+|---|---|
+| ≥ 0.90 | Pass — proceed to Step 4 |
+| 0.70–0.89 | Marginal — re-apply `make_image_tileable` once, rescore |
+| < 0.70 | Fail — revise the prompt and re-run Step 1 (max 3 loops) |
 
-```
-get_image_tile_score(image_path: "<abs-path>/images/Background_2.png")
-→ score: 0.0 〜 1.0
-```
+If 3 loops still score < 0.90, report the score to the user and ask whether to proceed anyway.
 
-### 判定基準
+### Step 4: Get real dimensions
 
-| スコア | 判定 | 対応 |
-|---|---|---|
-| ≥ 0.90 | 合格 | Step 4 へ進む |
-| 0.70〜0.89 | 微妙 | `make_image_tileable` を 1 回再適用、再スコア |
-| < 0.70 | 不合格 | プロンプトを見直して Step 1 から再生成（最大 3 ループ） |
-
-3 ループしてもスコアが上がらない場合は、ユーザーに「現状スコア X、これで進めるか別テーマで再生成するか」を確認する。
-
-## Step 4: 実寸を取得
-
-`understand_image` で生成画像の実ピクセル寸法を取得する。
+Use `understand_image` with **absolute paths** to extract the actual width and height of the generated PNG.
 
 ```
 understand_image(
-  attachments: ["<abs-path>/images/Background_2.png"],   ← 絶対パス必須
-  prompt: "この画像の幅と高さをピクセル単位で正確に答えてください。応答は 'width: N, height: M' のフォーマットで返してください。"
+  attachments: ["<abs>/images/Background_2.png"],
+  prompt: "Reply with ONLY the image dimensions in this exact format: 'width: N, height: M' where N and M are integer pixel values."
 )
 ```
 
-応答例: `width: 1536, height: 832`
+If the model's reply is ambiguous, ask the user to confirm the dimensions from the MHS Asset Browser.
 
-### 寸法取得が信頼できない場合
-
-`understand_image` は本来「画像の内容説明」用なので、寸法回答が不正確な場合がある。応答が曖昧なときは:
-
-1. ユーザーに「生成された Background_2.png を MHS の Asset Browser で確認し、Width × Height を教えてください」と尋ねる
-2. または、`crop_image_to_content` のような他ツールが返す寸法情報を流用する
-
-## Step 5: BG_TILE_W を計算
+### Step 5: Compute BG_TILE_W
 
 ```
 BG_TILE_W = 844 × width / height
-BG_TILE_STEP = BG_TILE_W - 2    (自動追従なので手動更新不要)
 ```
 
-### 早見表（参考値）
+Reference table (Canvas height = 844):
 
-| 画像サイズ (W × H) | BG_TILE_W |
+| Image (W × H) | BG_TILE_W |
 |---|---|
 | 1024 × 1024 (1:1) | 844.0 |
 | 1536 × 832 (≈1.85:1) | 1558.7 |
 | 1792 × 1024 (1.75:1) | 1477.0 |
 | 2048 × 1024 (2:1) | 1688.0 |
-| 3136 × 1280 (2.45:1) | 2067.8 ← 現状値 |
+| 3136 × 1280 (2.45:1) | 2067.8 (current default) |
 | 4096 × 1024 (4:1) | 3376.0 |
 
-## Step 6: コードベース同期
+### Step 6: Sync code
 
-### 6a. `Scripts/FlipGravityConstants.ts`
+#### 6a. `Scripts/FlipGravityConstants.ts`
 
-`BG_TILE_W` の数値だけを差し替える。コメント内のサイズ表記（例: `(3136x1280)`）も合わせて更新する。
+Update the numeric value and the explanatory comment:
 
 ```ts
-// 背景タイル幅: Background_2.png (<新W>x<新H>) を Canvas 全高 844 にスケールした自然幅
-export const BG_TILE_W = <新値>;
+// 背景タイル幅: Background_2.png (<new W>x<new H>) を Canvas 全高 844 にスケールした自然幅
+export const BG_TILE_W = <new value>;
 ```
 
-`BG_TILE_STEP = BG_TILE_W - 2` の式はそのまま残す（従属計算）。
+Do **not** touch `BG_TILE_STEP = BG_TILE_W - 2` (derived).
 
-### 6b. `Scripts/FlipGravity.xaml`
+#### 6b. `Scripts/FlipGravity.xaml`
 
-Background_2 を参照する **2 つの Border** の `Width` 属性を新 `BG_TILE_W` に更新する（grep: `ImageSource="/Root;component/images/Background_2.png"`）。
+Two `Border` elements own `Background_2`. Find them by grepping `ImageSource="/Root;component/images/Background_2.png"` and update each `Width` attribute.
 
-```xml
-<Border Width="<新値>" Height="844" ...>
-  <Border.Background>
-    <ImageBrush ImageSource="/Root;component/images/Background_2.png" Stretch="Fill" ... />
-  </Border.Background>
-</Border>
-```
+Use `replace_text_local_file` with `replace_all: true` if both Border widths share the exact same old value.
 
-XAML 内の AI-WARN / AI-NOTE コメント内のサイズ表記もあわせて更新する。
+Update AI-WARN / AI-NOTE size comments inline as well.
 
-### 6c. base2_floor / base2_ceiling 側
+#### 6c. base2_floor / base2_ceiling
 
-これらは `Stretch="Uniform"` なので **Border サイズ変更は原則不要**。アスペクト比保持はレターボックスで担保される。XAML コメント内のサイズ表記だけ更新する（例: `base2_ceiling.png (585x304)` → `(新W x 新H)`）。
+`Stretch="Uniform"` letterboxes them, so **Border sizes do not need to change**. Only update inline size comments (e.g., `(585x304)` → new size).
 
-## アンチパターン
+## Important Rules
 
-| やってはいけないこと | 理由 |
-|---|---|
-| `generate_image_bulk` を attachments なしで呼ぶ | 既存アスペクト比が継承されず、`BG_TILE_W` 再計算が常に必要になる |
-| Background_2.png を `Stretch="Uniform"` に変える | 横スクロール継ぎ目が消えてしまい、画面に余白が出る |
-| `make_image_tileable` をスキップ | 継ぎ目が見える状態でリリースしてしまう |
-| `BG_TILE_W` だけ更新して XAML の Border.Width を放置 | TS とビューが乖離 → スクロール時に不自然なジャンプ |
-| `understand_image` に相対パスを渡す | 'file not found' で失敗（絶対パス必須） |
+- CRITICAL: NEVER call `generate_image_bulk` directly for these three assets. It loses the reference aspect ratio and produces seams.
+- CRITICAL: All file paths passed to `generate_gameplan_image_bulk`, `make_image_tileable`, `understand_image` must be **absolute**.
+- CRITICAL: NoesisGUI `ImageBrush.ImageSource` is a static literal — do NOT try to bind it dynamically. Always edit the XAML string directly.
+- CRITICAL: `BG_TILE_W` must match `Border.Width` exactly. Updating one without the other causes a jump in the scroll loop.
+- The `Background_2` border uses `Stretch="Fill"` intentionally. Keep it — the Border width is sized to match the image aspect ratio so no distortion occurs.
+- Background_2's horizontal scroll relies on `BG_TILE_STEP = BG_TILE_W - 2` (2 px overlap between adjacent tiles to hide sub-pixel rounding). Never override this formula.
 
-## トラブルシューティング
+## Troubleshooting
 
-### Q. `generate_gameplan_image_bulk` が「attachments not supported」と返す
-→ MHS のバージョンが古い可能性。`generate_image` を **1 枚ずつ** 呼び、各呼び出しで `attachments` を渡す方式にフォールバックする。
+- **`generate_gameplan_image_bulk` returns "attachments not supported"** — fall back to calling `generate_image` once per asset, passing `attachments` per call.
+- **Tile score stays low after `make_image_tileable`** — shorten the prompt to a pure material name (e.g., `"neon cyberpunk skyline"`); long compositional instructions can hurt.
+- **Aspect ratio drifted despite the reference attachment** — re-run Step 1 with `"strictly preserve the input aspect ratio"` appended to the prompt. If it still drifts, accept the new ratio and let Step 5 recompute `BG_TILE_W`.
+- **`understand_image` returns a vague answer** — ask the user to check the dimensions in the MHS Asset Browser and supply them manually.
 
-### Q. `make_image_tileable` 後のスコアが上がらない
-→ プロンプトを **マテリアル名のみ** に絞る（例: `"neon cyberpunk skyline"`）。長文の構図指示はかえって悪化することがある。
+## Related
 
-### Q. 生成後にアスペクト比が変わってしまった
-→ attachments の参照が効いていない。プロンプトに `"strictly preserve the input aspect ratio"` を追記して再生成。それでも変わるなら `BG_TILE_W` 再計算で対応する。
+- `Docs/ART_DIRECTION.md` — full asset table and theme guidance
+- `Docs/PROJECT_SUMMARY.md` — Known Constraints (NoesisGUI static literal, BG_TILE_W formula)
+- `Assistant/skills/customizing-environment-visuals/customizing-environment-visuals.md` — higher-level entry point for environment-visual remix requests
