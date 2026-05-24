@@ -1,12 +1,29 @@
-tasks: []
+tasks:
+  - name: Fix partially loaded world flash on startup
+    status: done
+    summary: "Added full-screen black overlay with FallbackValue=1 that hides world until title screen is ready"
+    files: [FlipGravityVM, FlipGravity XAML]
+  - name: Fix jump button unresponsive on platform
+    status: done
+    summary: "Fixed grounded state flickering on step platforms by adding groundedStepIndex tracking"
+    files: [Scripts/FlipGravity.ts]
 
-done:
-  - Fix partially loaded world flash on startup -- black overlay hides world until title ready
-  - Fix jump button unresponsive on platform -- groundedStepIndex tracking fixes flicker
-  - Fix high score not persisting between sessions -- PlayerVariablesService persistence added
-  - Add high score reset button in god mode -- RESET DATA button clears persisted data
-  - AI templating of ability buttons -- 72×72 slots with even spacing, Slot 4 empty for AI
-  - Update COIN_SCORE and INITIAL_LIVES -- COIN_SCORE=500, INITIAL_LIVES=5 with heart_4/5 assets
+  - name: Fix high score not persisting between sessions
+    status: done
+    summary: "Added PlayerVariablesService persistence for high score and tutorial-done flag via NetworkEvents"
+    files: [Scripts/FlipGravity.ts]
+
+  - name: Add high score reset button in god mode
+    status: done
+    summary: "Added RESET DATA button visible only in god mode; clears persisted high score and tutorial flag"
+    files: [Scripts/FlipGravity.ts, Scripts/FlipGravityConstants.ts, Scripts/FlipGravity.xaml]
+
+  - name: AI templating of ability buttons
+    status: done
+    summary: "Resized ability buttons (Slot 1/2/3) to 72×72 with even spacing (gap=16, margin=15); Slot 2 left empty as AI template slot. Removed Shield ability implementation that conflicted with the template."
+    files: [Scripts/FlipGravity.ts, Scripts/FlipGravityConstants.ts, Scripts/FlipGravity.xaml, Docs/HUD_BUTTONS.md, Assistant/skills/customizing-abilities/customizing-abilities.md]
+
+done: []
 
 chopping_block:
   disabled_systems: []

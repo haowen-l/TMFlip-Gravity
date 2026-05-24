@@ -118,7 +118,7 @@ export const COIN_HITBOX_SIZE = COIN_SIZE * COIN_HITBOX_SCALE;
 // 変更時影響: コイン取得時の画面ポップアップ表示 (`+N`) は本定数から派生するため
 // 自動で追従する (Scripts/FlipGravity.ts:spawnCoinPopup)。他にハードコードされた
 // 表示値は無いので、本値のみ書き換えれば UI とロジックが整合する。
-export const COIN_SCORE = 500;
+export const COIN_SCORE = 100;
 // AI-NOTE: 経過時間 × DISTANCE_SCORE_MULT が距離スコアに加算される / 変更可能範囲: 1〜100
 export const DISTANCE_SCORE_MULT = 10;
 
@@ -188,11 +188,11 @@ export const BTN_PRESS_SCALE = 0.88;    // 縮小倍率
 export const BTN_PRESS_DURATION = 0.12; // 復帰までの秒数
 
 // ══════════════════════ 残基システム (Lives) ══════════════════════
-// AI-WARN: 開始時残基数 / 変更可能範囲: 1〜5 のみ。
-// 6 以上に増やす場合は (1) images/heart_6.png 以上の新規 PNG を追加、
+// AI-WARN: 開始時残基数 / 変更可能範囲: 1〜3 のみ。
+// 4 以上に増やす場合は (1) images/heart_4.png 以上の新規 PNG を追加、
 // (2) Scripts/FlipGravity.ts の HEART_TEX[] 配列を拡張、(3) updateHeartUI() の clamp 上限を引き上げる
-// の 3 点を同時に修正しないとハート UI が壊れる (現状 heart_0..heart_5 の 6 段階のみ用意)。
-export const INITIAL_LIVES = 5;         // 開始時残基数
+// の 3 点を同時に修正しないとハート UI が壊れる (現状 heart_0..heart_3 の 4 段階のみ用意)。
+export const INITIAL_LIVES = 3;         // 開始時残基数
 // AI-NOTE: 被弾後の無敵時間 / 変更可能範囲: 0.5〜5.0
 // 点滅は BLINK_CYCLE=0.12 秒周期。長くしすぎると無敵を体感しにくいので 4 秒以下推奨。
 export const INVULN_DURATION = 1.5;     // 無敵時間 (秒)

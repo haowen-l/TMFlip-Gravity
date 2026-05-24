@@ -7,7 +7,7 @@ FlipGravity is a side-scrolling endless runner game ported to Meta Horizon Studi
 - **Gravity Flip**: Tap to reverse gravity direction (with mid-air double flip)
 - **Jump**: Standard jump when grounded
 - **Emergency Delete**: Clears all obstacles with a lightning effect (cooldown-based)
-- **Lives System**: Players have 5 lives with temporary invulnerability after taking damage
+- **Lives System**: Players have 3 lives with temporary invulnerability after taking damage
 - **Difficulty Scaling**: Speed increases over time with level thresholds
 - **Scoring**: Distance-based scoring plus coin collection bonuses
 
@@ -40,7 +40,7 @@ FlipGravity is a side-scrolling endless runner game ported to Meta Horizon Studi
 ## Known Constraints
 変更時に踏みやすい技術制約・ガード条件:
 
-- **`INITIAL_LIVES` は 1〜5 のみ** — `images/heart_0.png`〜`heart_5.png` の 6 段階しか PNG が無いため、6 以上に増やす場合は (1) `heart_6.png` 以上の新規 PNG 追加、(2) `Scripts/FlipGravity.ts:HEART_TEX` 配列の拡張、(3) `updateHeartUI()` の clamp 上限 (現状 5) 引き上げ、の 3 点を同時修正する必要がある。
+- **`INITIAL_LIVES` は 1〜3 のみ** — `images/heart_0.png`〜`heart_3.png` の 4 段階しか PNG が無いため、4 以上に増やす場合は (1) `heart_4.png` 以上の新規 PNG 追加、(2) `Scripts/FlipGravity.ts:HEART_TEX` 配列の拡張、(3) `updateHeartUI()` の clamp 上限 (現状 3) 引き上げ、の 3 点を同時修正する必要がある。
 - **NoesisGUI: `ImageBrush.ImageSource` は静的リテラル必須** — `Image.Source` の動的バインド (`{Binding}`) は不可。背景や障害物の画像を「動的に差し替える」UI 設計は採用できないため、ImageSource は `"/Root;component/images/foo.png"` 形式の固定文字列で書く。
 - **AudioManager は子エンティティ名の小文字部分一致でバインド** — typo は silent failure (無音)。新規追加時は **"more specific first" 原則** を守ること (例: `doubleflip` 判定を `flip` より先に置かないと `doubleflip` 名コンポが `flipComp` にバインドされる)。
 - **背景タイル幅の整合** — `BG_TILE_W = 844 * 画像幅 / 画像高さ` の式が崩れると継ぎ目に黒線/白線が出る。画像差替時は両方を必ず再計算する。
