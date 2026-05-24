@@ -82,20 +82,89 @@
 
 ## ボタン UI (Control panel)
 
-> **HUD ボタンの位置・サイズ・スタイル規約は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md) を正本とする**。本セクションはアセット (画像ファイル) の規格のみ扱う。
-
 | アセット | 用途 |
 |---|---|
 | `images/UI_base2.png` | コントロールパネル背景 (高さ 200) |
-| `images/jump_button.png` | ジャンプボタン (96×96) |
-| `images/flip_button2.png` | フリップボタン (96×96) |
-| `images/delete_obstacle.png` | 緊急回避ボタン (88×88) |
+| `images/delete_obstacle.png` | 緊急回避ボタン (Slot 1, 88×88) |
+| `images/jump_button.png` | ジャンプボタン (Slot 3, 96×96) |
+| `images/flip_button2.png` | フリップボタン (Slot 4, 96×96) |
 | `images/{ability}_button.png` | (新アビリティ追加時) 88×88 または 96×96 透明 PNG |
 
-**差替ルール**:
-- 各 PNG は透明枠を含むため `Viewbox` で内側矩形をクロップ済み。差替時は不透明領域の比率を維持するか Viewbox 値を再調整
-- 新アビリティ追加時はこのカテゴリに新ボタン PNG を追加。**サイズはスロット表に従う** (Slot 1/2 は 88×88、Slot 3/4 は 96×96)
-- **画像アセット方式が必須**。XAML の Button 背景は `<ImageBrush Source="..."/>` のみ使用すること。`SolidColorBrush` (`Background="#FF..."`) や `<TextBlock>` ラベルでボタンを構成することは禁止 (詳細は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md))
+### 🔴 HUD ボタンの絶対ルール (新アビリティ追加時必読)
+
+新ボタン実装時に **絶対に守る** こと：
+
+1. **HUD は最大 4 スロット**。5 個目以降の追加は禁止。
+   - 4 つすべて埋まっている場合は **ユーザーに「どの既存ボタンを置き換えますか？」を必ず確認** すること。
+2. **`flip` スロット (Canvas.Left=279) は交換不可**。新アビリティで上書きしてはいけない。
+3. **背景は `<ImageBrush Source="..."/>` のみ**。以下は **禁止**：
+   - ❌ `SolidColorBrush` / `Background="#FF4488FF"` のような単色背景
+   - ❌ `<TextBlock Text="MAGNET"/>` のようなラベルテキスト
+   - ❌ 本表以外のサイズ・座標
+4. **必ず Constants / XAML / TypeScript の 3 ファイルを同期** して編集する。1 つでも漏れると silent failure。
+
+### スロット定義表 (HEAD 実態に基づく確定座標)
+
+| Slot # | デフォルト機能 | アセット | Canvas.Left | Canvas.Top | W×H | 交換可否 |
+|--------|----------------|---------------------------|-------------|------------|-------|----------|
+| 1      | 緊急回避 (del) | `delete_obstacle.png`     | 15          | 64         | 72×72 | **可** ✅ |
+| 2      | (空き / 拡張)  | (未定義 / 新アビリティ用) | 103         | 64         | 72×72 | **可** ✅ |
+| 3      | ジャンプ (jump)| `jump_button.png`         | 191         | 64         | 72×72 | **可** ✅ |
+| 4      | フリップ (flip)| `flip_button2.png`        | 279         | 52         | 96×96 | **不可** ❌ |
+
+アビリティスロット (1/2/3) は 72×72 固定で、gap=16, margin=15 の等間隔配置。全ボタン中心 Y=635 で水平整列。サイズや座標を勝手に変えると等間隔配置が崩れる。
+
+### 新アビリティ追加の決定木
+
+```
+新アビリティを追加したい
+    ↓
+現在の HUD ボタン数を数える (デフォルト = 3: del/jump/flip)
+    ↓
+┌─────────────────┬───────────────────────────────────┐
+│ 3 つ以下         │ 4 つ既に埋まっている              │
+│ ↓                │ ↓                                 │
+│ 空きスロットを   │ ユーザーに「どの既存ボタンを     │
+│ 選んで追加       │ 置き換えますか？」を必ず確認     │
+│ (Slot 2 を推奨)  │ (del/jump のみ交換可、flip 不可) │
+└─────────────────┴───────────────────────────────────┘
+```
+
+### 新ボタンの XAML テンプレート (Slot 2 = Canvas.Left=95 の場合、コピペ用)
+
+```xml
+<!-- {Ability} button (Slot 2, center x=139)
+     必ず ImageBrush ベース。TextBlock ラベル・単色背景は禁止。 -->
+<Border Width="88" Height="88" Canvas.Left="95" Canvas.Top="56"
+        RenderTransformOrigin="0.5,0.5">
+  <Border.RenderTransform>
+    <TransformGroup>
+      <ScaleTransform ScaleX="{Binding Path={Ability}BtnS, FallbackValue=1}"
+                      ScaleY="{Binding Path={Ability}BtnS, FallbackValue=1}"/>
+    </TransformGroup>
+  </Border.RenderTransform>
+  <Border.Background>
+    <ImageBrush ImageSource="/Root;component/images/{ability}_button.png" Stretch="UniformToFill"
+                Viewbox="0.08,0.08,0.84,0.84" ViewboxUnits="RelativeToBoundingBox"/>
+  </Border.Background>
+</Border>
+<!-- CD オーバーレイ (内部の TextBlock は CD 秒数表示専用で例外的に OK) -->
+<Border Width="88" Height="88" Canvas.Left="95" Canvas.Top="56"
+        Background="#CC000000" CornerRadius="44"
+        Opacity="{Binding Path={Ability}CdOp, FallbackValue=0}">
+  <TextBlock Text="{Binding Path={Ability}CdTx, FallbackValue=''}" Foreground="#FFFFFFFF"
+             FontSize="28" FontWeight="Bold"
+             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+</Border>
+```
+
+### 画像アセット差替ルール
+
+- 各 PNG は透明枠を含むため `Viewbox` で内側矩形 (0.08〜0.92) をクロップ済み。差替時は不透明領域の比率を維持するか Viewbox 値を再調整
+- 新アビリティ追加時の PNG サイズはスロット表に従う (Slot 1/2 = 88×88、Slot 3/4 = 96×96)
+- 透明 PNG (背景透過) が必須。不透明背景つき画像は NG
+
+> 自己チェックリスト・3 ファイル同期テンプレート (Constants / TypeScript 含む) の詳細は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md) を参照。
 
 ---
 

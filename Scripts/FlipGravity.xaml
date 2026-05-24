@@ -539,23 +539,28 @@
           </Border.Background>
         </Border>
 
-        <!-- Emergency delete button (left, Slot 1, center x=58)
-             Use UniformToFill + Viewbox to crop transparent corners that
-             NoesisGUI otherwise renders as white.
+        <!-- ボタンレイアウト (390 幅パネル内):
+               Slot 1 (del)        : L=15,  Top=64, 72×72, center=(51, 100)
+               Slot 2 (空き / 新アビリティ用) : L=103, Top=64, 72×72, center=(139, 100)
+               Slot 3 (jump)       : L=191, Top=64, 72×72, center=(227, 100)
+               Slot 4 (flip)       : L=279, Top=52, 96×96, center=(327, 100)  ← 必須・サイズ維持
+             gap=16, margin=15, 全ボタン中心 Y=100 (絶対 Y=635) で水平整列。
              AI-SYNC: Scripts/FlipGravity.ts doEmergencyDelete() および
                       Scripts/FlipGravityConstants.ts EMERGENCY_COOLDOWN。
              AI-NOTE: HUD ボタン規約の正本は Docs/HUD_BUTTONS.md。新アビリティ追加時は必ず参照。
                       ルール:
                        (1) HUD は最大 4 スロット (5 個目以降は追加禁止)。
-                       (2) flip スロット (Canvas.Left=278) は交換不可。del/jump/空きスロは置換可。
-                       (3) 背景は <ImageBrush Source="*.png"/> のみ。SolidColorBrush と
+                       (2) flip スロット (Canvas.Left=279, 96×96) は交換・縮小不可。
+                       (3) アビリティボタン (Slot 1/2/3) は 72×72 固定で等間隔配置。
+                       (4) 背景は <ImageBrush Source="*.png"/> のみ。SolidColorBrush と
                            TextBlock ラベルは禁止 (CD オーバーレイ内の TextBlock は例外)。
-                       (4) スロット座標は Docs/HUD_BUTTONS.md の表に厳密に従う:
-                           Slot 1=14/56/88×88, Slot 2=95/56/88×88, Slot 3=172/52/96×96, Slot 4=278/52/96×96
-                       (5) Constants / XAML / TypeScript の 3 ファイル同期が必須。
-                       (6) FlipGravity.ts:doEmergencyDelete() のワークフロー (0)-(7) も参照。 -->
+                       (5) ImageBrush の Viewbox crop は装飾が上下に伸びる画像では外す。
+                           安全装飾無しなら Viewbox="0.08,0.08,0.84,0.84" で可。
+                       (6) Constants / XAML / TypeScript の 3 ファイル同期が必須。
+                       (7) FlipGravity.ts:doEmergencyDelete() のワークフロー (0)-(7) も参照。 -->
 
-        <Border Width="88" Height="88" Canvas.Left="14" Canvas.Top="56"
+        <!-- Emergency delete button (Slot 1, 72×72, center x=51) -->
+        <Border Width="72" Height="72" Canvas.Left="15" Canvas.Top="64"
                 RenderTransformOrigin="0.5,0.5">
           <Border.RenderTransform>
             <TransformGroup>
@@ -564,21 +569,22 @@
             </TransformGroup>
           </Border.RenderTransform>
           <Border.Background>
-            <ImageBrush ImageSource="/Root;component/images/delete_obstacle.png" Stretch="UniformToFill"
-                        Viewbox="0.08,0.08,0.84,0.84" ViewboxUnits="RelativeToBoundingBox"/>
+            <ImageBrush ImageSource="/Root;component/images/delete_obstacle.png" Stretch="Uniform"/>
           </Border.Background>
         </Border>
         <!-- Emergency cooldown overlay -->
-        <Border Width="88" Height="88" Canvas.Left="14" Canvas.Top="56"
-                Background="#CC000000" CornerRadius="44"
+        <Border Width="72" Height="72" Canvas.Left="15" Canvas.Top="64"
+                Background="#CC000000" CornerRadius="36"
                 Opacity="{Binding Path=EmCdOp, FallbackValue=0}">
           <TextBlock Text="{Binding Path=EmCdTx, FallbackValue=''}" Foreground="#FFFFFFFF"
-                     FontSize="28" FontWeight="Bold"
+                     FontSize="24" FontWeight="Bold"
                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
 
-        <!-- Jump button (right-center, center x=220) -->
-        <Border Width="96" Height="96" Canvas.Left="172" Canvas.Top="52"
+        <!-- Slot 2 は空き (新アビリティ用テンプレ枠)。Docs/HUD_BUTTONS.md 参照。 -->
+
+        <!-- Jump button (Slot 3, 72×72, center x=227) -->
+        <Border Width="72" Height="72" Canvas.Left="191" Canvas.Top="64"
                 RenderTransformOrigin="0.5,0.5">
           <Border.RenderTransform>
             <TransformGroup>
@@ -587,14 +593,13 @@
             </TransformGroup>
           </Border.RenderTransform>
           <Border.Background>
-            <ImageBrush ImageSource="/Root;component/images/jump_button.png" Stretch="UniformToFill"
-                        Viewbox="0.08,0.08,0.84,0.84" ViewboxUnits="RelativeToBoundingBox"/>
+            <ImageBrush ImageSource="/Root;component/images/jump_button.png" Stretch="Uniform"/>
           </Border.Background>
         </Border>
 
-        <!-- Flip button (right, center x=326)
+        <!-- Flip button (Slot 4, 96×96, center x=327) - 必須ボタン・サイズ維持
              Crop the transparent border (x,y=0..0.1 and 0.9..1 are Alpha=0) -->
-        <Border Width="96" Height="96" Canvas.Left="278" Canvas.Top="52"
+        <Border Width="96" Height="96" Canvas.Left="279" Canvas.Top="52"
                 RenderTransformOrigin="0.5,0.5">
           <Border.RenderTransform>
             <TransformGroup>
