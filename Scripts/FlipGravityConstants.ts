@@ -153,15 +153,35 @@ export const RESET_BTN_Y_MIN = 116;
 export const RESET_BTN_Y_MAX = 144;
 
 // ══════════════════════ Button Hit Zones (コントロールパネル) ══════════════════════
-// ボタン配置: 左=緊急回避 / 右中=ジャンプ / 右=フリップ
-// パネル Y=644..844, 中心 Y=744 (ボタン中心)
-export const BTN_DELETE_X = 58;   // center
-export const BTN_DELETE_Y = 635;
-export const BTN_FLIP_X = 326;
+// AI-NOTE: HUD ボタン規約の正本は Docs/HUD_BUTTONS.md。
+// スロット番号は右から 1, 2, 3, 4 (右側が最重要)。空きは右から埋めていく原則。
+//   ┌──────┬──────────────┬──────────┬─────────────┬───────────┬───────┬────────┐
+//   │ Slot │ デフォルト   │ Canvas.L │ Canvas.Top  │  W×H     │ 中心X │ 交換   │
+//   ├──────┼──────────────┼──────────┼─────────────┼───────────┼───────┼────────┤
+//   │  1   │ flip         │  279     │   52        │  96×96   │ 327   │ 不可！│ ← 一番右
+//   │  2   │ jump         │  191     │   64        │  72×72   │ 227   │ 可     │
+//   │  3   │ del (緊急)   │  103     │   64        │  72×72   │ 139   │ 可     │
+//   │  4   │ (空きスロ)   │   15     │   64        │  72×72   │  51   │ 可     │ ← 一番左
+//   └──────┴──────────────┴──────────┴─────────────┴───────────┴───────┴────────┘
+// ルール:
+//  - HUD は最大 4 スロット。5 個目以降は追加禁止。
+//  - Slot 1 = flip (一番右、96×96) は交換・縮小禁止。
+//  - アビリティ 3 ボタン (Slot 2/3/4) は 72×72 固定で、Canvas.Left = 191 / 103 / 15、
+//    gap=16, margin=15 の等間隔配置。全ボタン中心 Y=635 で水平整列。
+//  - 新アビリティ追加は「右から空きスロットを埋める」: 現状 Slot 4 (L=15) が空きなので、
+//    Meta AI 経由でも手動でも次の新アビリティは Slot 4 に入る。
+//    Slot 4 が埋まった後は Slot 3 を置換 (del を廃す等)、というように右側を優先する。
+//  - 新ボタン背景は <ImageBrush Source="*.png"/> のみ。単色背景・テキストラベル禁止。
+//  - ImageBrush の Viewbox crop は装飾が PNG 上下に伸びる画像では外し Stretch="Uniform" のみ。
+// ボタン配置: 左=空き (新アビリティ用) / 中央左=緊急回避 / 中央右=ジャンプ / 右=フリップ
+// パネル Y=535..735, 各ボタン中心 Y=635 (パネル内 Top=100)
+export const BTN_FLIP_X = 327;    // Slot 1: center = 279 + 96/2
 export const BTN_FLIP_Y = 635;
-export const BTN_JUMP_X = 220;
+export const BTN_JUMP_X = 227;    // Slot 2: center = 191 + 72/2
 export const BTN_JUMP_Y = 635;
-export const BTN_HIT_RADIUS = 60;
+export const BTN_DELETE_X = 139;  // Slot 3: center = 103 + 72/2
+export const BTN_DELETE_Y = 635;
+export const BTN_HIT_RADIUS = 50; // 隣接ボタン中心間隔 88 / 2 = 44 より少し大きく、closest-wins で吸収
 
 // ボタン押下フィードバック
 export const BTN_PRESS_SCALE = 0.88;    // 縮小倍率
