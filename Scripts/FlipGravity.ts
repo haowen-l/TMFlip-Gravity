@@ -1103,16 +1103,24 @@ export class FlipGravity extends Component {
   // 緊急回避 (全オブジェクト削除 + 雷エフェクト)
   // ══════════════════════════════════════════════════
   // AI-NOTE: 新アビリティ追加パターン (Shield / Slowmo / Magnet 等を増やす場合の雛形)
+  //   (0) ★最初に Docs/HUD_BUTTONS.md でスロット割り当てを決定する★
+  //       - HUD は最大 4 スロット、5 個目は追加禁止 (4 つ埋まっていればユーザーに置換確認)
+  //       - flip スロット (Canvas.Left=278) は交換不可。del/jump/空きスロのみ置換可
+  //       - 推奨: Slot 2 (Canvas.Left=95, 88×88) を新アビリティに割り当て
+  //       - 注意: Slot 1 と Slot 2 は座標重複あり、同時有効化禁止
   //   (1) Scripts/FlipGravityConstants.ts に `*_COOLDOWN` / `*_DURATION` 定数を追加
   //   (2) 本クラスのプロパティに `xxxCD: number = 0` / `xxxTimer: number = 0` を追加
   //   (3) `doXxx()` メソッドを本 doEmergencyDelete() の構造そのまま (state ガード →
   //       条件発動 → effect → cooldown 開始 → SE 発火) で作る
   //   (4) `updateCooldowns()` の if ブロックを増やす + `updateXxxEffect()` を onUpdate に追加
-  //   (5) Scripts/FlipGravity.xaml の Control Panel (Delete ボタン付近 line 510-545) に
-  //       `XxxBtn` Border を対称にコピー。背景画像と Canvas.Left/Top を変える
+  //   (5) Scripts/FlipGravity.xaml の Control Panel に `XxxBtn` Border を追加。
+  //       ★背景は <ImageBrush Source="*.png"/> のみ。SolidColorBrush と TextBlock ラベルは禁止★
+  //       (CD オーバーレイ内の TextBlock は CD 秒数表示専用で例外)
+  //       Canvas.Left / Top / W×H は Docs/HUD_BUTTONS.md のスロット表に厳密に従う
   //   (6) ViewModel (FlipGravityViewModel) に `XxxBtnS` / `XxxCdOp` / `XxxCdTx` バインドを追加
   //   (7) OnFocusedInteractionInputStartedEvent ハンドラのヒットゾーン分岐 (BTN_DELETE_X 周辺)
   //       を BTN_XXX_X / BTN_XXX_Y で増やし、押下時に doXxx() を呼ぶ
+  //   (8) images/{xxx}_button.png を追加 (88×88 または 96×96 透明 PNG)
 
   private doEmergencyDelete() {
     if (this.state !== 'playing' || this.isDead) return;

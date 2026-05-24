@@ -31,7 +31,7 @@ FlipGravity is a side-scrolling endless runner game ported to Meta Horizon Studi
 
 - **スコアシステム・ライフ数** — `Scripts/FlipGravityConstants.ts` の `COIN_SCORE` / `DISTANCE_SCORE_MULT` / `INITIAL_LIVES` / `INVULN_DURATION`。Constants 1 ファイル完結。
 - **プレイヤー物理** — `Scripts/FlipGravityConstants.ts` の `GRAVITY` / `JUMP_VELOCITY` / `MAX_FALL_SPEED` / `FLIP_DURATION`。Constants 1 ファイル完結。
-- **新アビリティ追加** — `Scripts/FlipGravityConstants.ts` + `Scripts/FlipGravity.ts` + `Scripts/FlipGravity.xaml` の 3 ファイル同期。緊急回避 (`doEmergencyDelete`) を雛形パターンとして使用可能。
+- **新アビリティ追加** — `Scripts/FlipGravityConstants.ts` + `Scripts/FlipGravity.ts` + `Scripts/FlipGravity.xaml` の 3 ファイル同期。緊急回避 (`doEmergencyDelete`) を雛形パターンとして使用可能。**HUD ボタン規約は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md) を正本とすること** (最大 4 スロット、`flip` 固定、`ImageBrush` 必須、5 個目追加禁止)。
 - **環境ビジュアル** — `images/` 配下の `Background_2.png` / `base2_floor.png` / `base2_ceiling.png` 差替 + `Scripts/FlipGravity.xaml` の `ImageBrush.ImageSource` 更新 + `Scripts/FlipGravityConstants.ts` の `BG_TILE_W` / `BG_PARALLAX` 調整。
 - **BGM/SE 追加・差替** — `audio/` 配下の `.ogg` + `space.hstf` の SoundComponent 子エンティティ + `Scripts/AudioManager.ts` + `Scripts/FlipGravity.ts` (呼び出し側) の 4 層同期。
 - **難易度カーブ** — `Scripts/FlipGravityConstants.ts` の `SCROLL_SPEEDS` / `SPAWN_INTERVALS` / `LEVEL_THRESHOLDS` (5 要素配列を 3 本)。

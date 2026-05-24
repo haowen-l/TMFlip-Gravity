@@ -539,16 +539,21 @@
           </Border.Background>
         </Border>
 
-        <!-- Emergency delete button (left, center x=58)
+        <!-- Emergency delete button (left, Slot 1, center x=58)
              Use UniformToFill + Viewbox to crop transparent corners that
              NoesisGUI otherwise renders as white.
              AI-SYNC: Scripts/FlipGravity.ts doEmergencyDelete() および
                       Scripts/FlipGravityConstants.ts EMERGENCY_COOLDOWN。
-             AI-NOTE: 新アビリティを追加する場合はこの Border (88x88, Canvas.Left=14, Canvas.Top=56)
-                      を対称コピー (例: Canvas.Left=288 で右下空きスロット) し、
-                      ImageBrush.ImageSource / DelBtnS バインドを新ボタン名 (例: SldBtnS) に置換、
-                      対応する CD オーバーレイ (EmCdOp/EmCdTx) も同様にコピーする。
-                      FlipGravity.ts:doEmergencyDelete() のワークフロー (1)-(7) も参照。 -->
+             AI-NOTE: HUD ボタン規約の正本は Docs/HUD_BUTTONS.md。新アビリティ追加時は必ず参照。
+                      ルール:
+                       (1) HUD は最大 4 スロット (5 個目以降は追加禁止)。
+                       (2) flip スロット (Canvas.Left=278) は交換不可。del/jump/空きスロは置換可。
+                       (3) 背景は <ImageBrush Source="*.png"/> のみ。SolidColorBrush と
+                           TextBlock ラベルは禁止 (CD オーバーレイ内の TextBlock は例外)。
+                       (4) スロット座標は Docs/HUD_BUTTONS.md の表に厳密に従う:
+                           Slot 1=14/56/88×88, Slot 2=95/56/88×88, Slot 3=172/52/96×96, Slot 4=278/52/96×96
+                       (5) Constants / XAML / TypeScript の 3 ファイル同期が必須。
+                       (6) FlipGravity.ts:doEmergencyDelete() のワークフロー (0)-(7) も参照。 -->
 
         <Border Width="88" Height="88" Canvas.Left="14" Canvas.Top="56"
                 RenderTransformOrigin="0.5,0.5">

@@ -87,6 +87,17 @@ Phase B/C を 0 件とした根拠: `FlipGravityConstants.ts` は既に名前付
 
 - [x] A-5.7: `Assistant/skills/customizing-abilities/customizing-abilities.md` 新規生成 (緊急回避を雛形パターンとして含める)
 
+### HUD ボタン規約の正本化 (Meta AI 出力ブレ防止)
+
+- [x] A-5.8: `Docs/HUD_BUTTONS.md` を新規作成 (HUD ボタン規約の正本: 最大 4 スロット、`flip` 固定、`ImageBrush` 必須、`SolidColorBrush`/`TextBlock` ラベル禁止、スロット表 Slot 1-4 の Canvas.Left/Top/W×H 確定値、新アビリティ追加の決定木、3 ファイル同期テンプレート、自己チェックリスト)
+- [x] A-5.9: `Docs/PROJECT_SUMMARY.md` "What Can Be Customized" 「新アビリティ追加」行に `Docs/HUD_BUTTONS.md` 参照リンクと 1 行ルールサマリを追記
+- [x] A-5.10: `Docs/ART_DIRECTION.md` ボタン UI セクション冒頭に「位置・サイズ・スタイルは `Docs/HUD_BUTTONS.md` を正本」明記 + 画像アセット方式必須 (SolidColorBrush + TextBlock 禁止) を追記
+- [x] A-5.11: `Assistant/skills/customizing-abilities/customizing-abilities.md` の Shield 追加例を画像アセット方式 (Slot 2 = Canvas.Left=95, `<ImageBrush Source="shield_button.png"/>`, TextBlock ラベルなし) に書き換え + 「絶対ルール」セクションを冒頭に追加
+- [x] A-5.12: `Scripts/FlipGravityConstants.ts` のボタン定数群直前にスロット表 AI-NOTE を挿入
+- [x] A-5.13: `Scripts/FlipGravity.xaml` の Emergency delete button AI-NOTE を更新 (「対称コピー例は Canvas.Left=288」記述を削除、HUD_BUTTONS.md 参照とルール (1)-(6) に置換)
+- [x] A-5.14: `Scripts/FlipGravity.ts` の `doEmergencyDelete()` 直上 AI-NOTE に手順 (0)「Docs/HUD_BUTTONS.md でスロット割り当てを決定」と (8)「画像 PNG 追加」を追加、(5) を「ImageBrush 必須、SolidColorBrush と TextBlock ラベル禁止」に強化
+- [x] A-5.15: `.deliverable/golden-outcomes/golden_outcomes_7_spec.md` 成果#5「New Ability」の **L3 プロンプトと L3 判定基準のみ** を書き換え (HUD 4 スロット制約、`flip` 固定、画像アセット必須、スロット表参照を必須記述に追加; 判定基準にこれらの遵守チェック項目を追加)
+
 ---
 
 ## GP #6 Environment / Visual — 8 tasks

@@ -82,16 +82,20 @@
 
 ## ボタン UI (Control panel)
 
+> **HUD ボタンの位置・サイズ・スタイル規約は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md) を正本とする**。本セクションはアセット (画像ファイル) の規格のみ扱う。
+
 | アセット | 用途 |
 |---|---|
 | `images/UI_base2.png` | コントロールパネル背景 (高さ 200) |
 | `images/jump_button.png` | ジャンプボタン (96×96) |
 | `images/flip_button2.png` | フリップボタン (96×96) |
 | `images/delete_obstacle.png` | 緊急回避ボタン (88×88) |
+| `images/{ability}_button.png` | (新アビリティ追加時) 88×88 または 96×96 透明 PNG |
 
 **差替ルール**:
 - 各 PNG は透明枠を含むため `Viewbox` で内側矩形をクロップ済み。差替時は不透明領域の比率を維持するか Viewbox 値を再調整
-- 新アビリティ追加時はこのカテゴリに新ボタン PNG を追加 (88×88 推奨)
+- 新アビリティ追加時はこのカテゴリに新ボタン PNG を追加。**サイズはスロット表に従う** (Slot 1/2 は 88×88、Slot 3/4 は 96×96)
+- **画像アセット方式が必須**。XAML の Button 背景は `<ImageBrush Source="..."/>` のみ使用すること。`SolidColorBrush` (`Background="#FF..."`) や `<TextBlock>` ラベルでボタンを構成することは禁止 (詳細は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md))
 
 ---
 
@@ -122,3 +126,4 @@
 - ゲーム定数: `Scripts/FlipGravityConstants.ts`
 - UI レイアウト: `Scripts/FlipGravity.xaml`
 - プロジェクト全体仕様: `Docs/PROJECT_SUMMARY.md`
+- **HUD ボタン規約 (正本)**: [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md)

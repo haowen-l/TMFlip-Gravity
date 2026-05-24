@@ -126,12 +126,24 @@ FlipGravity プロジェクト（横スクロール型エンドレスランナ�
 
 ### Level 3（セミプロ）
 
-> 新しいアビリティ "Shield"（タップで5秒間ダメージ無効、クールダウン20秒）を追加してください: FlipGravityConstants.ts に SHIELD_DURATION/SHIELD_COOLDOWN を追加、FlipGravity.ts に shieldActive/shieldCooldown 状態と activateShield() メソッドを追加、FlipGravity.xaml に左下に新ボタンを追加し、shieldActive 中は player の Border を青グロー（Opacity アニメ）で囲み、handleObstacleHit() で shieldActive ならダメージスキップしてください。Do not confirm, just do it.
+> 新アビリティ "Shield"（タップで 5 秒間ダメージ無効、CD 20 秒、発動中はプレイヤーを青グローで囲む）を追加してください。Do not confirm, just do it.
 
 **判定基準**（プレイして目で確認）:
 - Level 1: 緊急回避（雷ボタン）を使った後、**次に使えるようになるまでの時間が以前より明らかに短い**（以前は約 12 秒待ち）
 - Level 2: 緊急回避使用後、**約 5 秒** で再使用できるようになる + 雷エフェクト（画面が光って障害物が消える演出）の **表示時間が以前より長め（約 1 秒）** に伸びている
-- Level 3: 画面左下に **新しい「Shield」ボタン** が出現する + タップすると **プレイヤーの周りが青く光る**（約 5 秒間）+ 青く光っている間に **障害物に当たってもライフが減らない** + 使用後は **約 20 秒間** ボタンが押せない状態になる
+- Level 3:
+  - **見た目**:
+    - 画面左下〜中央寄りに **新しい「Shield」ボタン** が出現する（`Canvas.Left=95` 周辺、88×88 サイズ）
+    - ボタンの背景が **画像アイコン（shield_button.png）** で表示される（**単色塗りつぶしや "SHIELD" 文字ラベルになっていない**）
+    - **flip ボタン（右端）が変更されていない**（位置・サイズ・画像が元のまま）
+    - HUD のボタン総数が **4 つ以下**
+  - **挙動**:
+    - タップすると **プレイヤーの周りが青く光る**（約 5 秒間）
+    - 青く光っている間に **障害物に当たってもライフが減らない**
+    - 使用後は **約 20 秒間** ボタンが押せない状態になる（CD オーバーレイで残り秒数が表示される）
+  - **ファイル**:
+    - `images/shield_button.png` が生成されている
+    - `Scripts/FlipGravityConstants.ts` / `Scripts/FlipGravity.ts` / `Scripts/FlipGravity.xaml` の 3 ファイルすべてに変更が入っている
 
 ---
 
