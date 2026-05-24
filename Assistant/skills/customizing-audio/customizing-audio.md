@@ -74,15 +74,31 @@ Scripts/FlipGravity.ts
 
 差し替えのみなら層 2 の `audioSource` 再バインドだけで完了（層 3・4 はスキップ可）。
 
-## 既存音資産一覧（2026-05 時点）
-
-`audio/` 直下のレガシー artifact（`_ogg.ogg` 接尾辞付き）:
-**BGM**: `title_bgm_ogg.ogg`, `title_bgm_2_ogg.ogg`, `playing_bgm_ogg.ogg`, `playing_bgm_2_ogg.ogg`, `result_bgm_ogg.ogg`, `result_bgm_2_ogg.ogg`, `bgm_main_ogg.ogg`
-**SE**: `flip_se_ogg.ogg`, `double_flip_se_ogg.ogg`, `coin_se_ogg.ogg`, `death_se_ogg.ogg`, `button_se_ogg.ogg`, `speedup_se_ogg.ogg`
+## 既存音資産一覧と長さリファレンス（2026-05 時点）
 
 space.hstf 側の対応エンティティ（PascalCase）: `TitleBgm`, `PlayingBgm`, `ResultBgm`, `ButtonSe`, `CoinSe`, `DeathSe`, `DoubleFlipSe`, `FlipSe`, `SpeedupSe` ほか。
 
 AudioManager の名前マッチキーワード: `bgm+title`, `bgm+play`, `bgm+result`, `doubleflip` / `double_flip`, `flip`, `jump`, `coin`, `death`, `lightning`, `speedup` / `speed_up`, `button` / `click`。
+
+### SE 一覧（連続発火・短尺）
+
+| エンティティ | artifact | 長さ | 差し替え時の推奨 duration |
+|---|---|---|---|
+| ButtonSe | `button_se_ogg.ogg` | **0.06 秒** | `0.1` |
+| DoubleFlipSe | `double_flip_se_ogg.ogg` | **0.10 秒** | `0.15` |
+| FlipSe | `flip_se_ogg.ogg` | **0.12 秒** | `0.2` |
+| CoinSe | `coin_se_ogg.ogg` | **0.20 秒** | `0.3` |
+| SpeedupSe | `speedup_se_ogg.ogg` | **0.30 秒** | `0.4` |
+| DeathSe | `death_se_ogg.ogg` | **0.40 秒** | `0.5` |
+
+### BGM 一覧（ループ素材）
+
+| エンティティ | artifact | 長さ | 差し替え時の推奨 duration |
+|---|---|---|---|
+| ResultBgm | `result_bgm_ogg.ogg` / `result_bgm_2_ogg.ogg` | **14.28 秒** | `15` |
+| TitleBgm | `title_bgm_ogg.ogg` / `title_bgm_2_ogg.ogg` | **24.36 秒** | `25` |
+| (メイン) | `bgm_main_ogg.ogg` | **27.43 秒** | `28` |
+| PlayingBgm | `playing_bgm_ogg.ogg` / `playing_bgm_2_ogg.ogg` | **59.80 秒** | `60` |
 
 **新規ファイルは `_ogg` 接尾辞を付けない**（レガシー命名なので継承不要）。`audio/origin/` は **過去のソース退避フォルダ**で、ビルドパイプラインから切断済み（読むだけ可、新規書き込み禁止）。
 
@@ -119,17 +135,29 @@ AudioManager の名前マッチキーワード: `bgm+title`, `bgm+play`, `bgm+re
 
 ```
 generate_sfx_audio({
-  prompt: "snappy retro arcade 'whoosh-flip' sound for gravity flip, single instant burst, bright and punchy, 0.3 seconds maximum",
+  prompt: "snappy retro arcade 'whoosh-flip' sound for gravity flip, single instant burst, bright and punchy, 0.2 seconds maximum",
   destinationPath: "audio/flip_se.wav",
-  duration: 0.4
+  duration: 0.2
 })
 ```
 
+**duration 決定のルール**:
+
+1. **ユーザーが秒数を明示している** → その値を使う（例:「0.5 秒の派手なジングルに」→ `duration: 0.5`）
+2. **既存 SE / BGM の差し替え（明示なし）** → **「既存音資産一覧と長さリファレンス」表の「差し替え時の推奨 duration」を使う**（既存と同じ感覚を維持するため）
+   - 例: FlipSe 差し替え依頼で秒数指定なし → 推奨 `0.2`（既存が 0.12s）
+   - 例: CoinSe 差し替え依頼で秒数指定なし → 推奨 `0.3`（既存が 0.20s）
+3. **新規追加（明示なし）** → 用途に応じて以下のデフォルトを使う:
+   - 連続発火 SE (フリップ・ジャンプ・コイン系): `0.2〜0.4`
+   - 単発 SE (死亡・スピードアップ・雷系): `0.4〜0.7`
+   - ジングル (ボーナス・フィーバー系): `1.0〜1.5`
+   - ボタン UI 音: `0.1`
+
 **プロンプトのコツ**:
 - 英語で書く（日本語より精度が出る）
-- **長さを秒で明示**（連続発火 SE は **0.2〜0.4 秒、絶対に 0.5 秒以下**、打撃音は 0.1〜0.3 秒、ジングルは 0.8〜1.5 秒）
+- **長さを秒で明示** — `prompt` 内にも `"X seconds maximum"` を入れて `duration` 値と一致させる（duration だけだとモデルが上限以内で大きく下回ることがあるため、prompt 側からも誘導）
 - **連続発火 SFX は必ず `"extremely short"` `"single instant burst"` `"X seconds maximum"` を含める** — モデルが秒数指定を緩く解釈して 5〜10 秒の長尺音を出すことがあるため
-- **`duration` パラメータ必須**
+- **`duration` パラメータ必須**（公式未文書化だが実証済みで上限値として機能する）
 - **音色形容詞**: retro arcade, 8-bit, chiptune, punchy, snappy, bright, satisfying, woosh, sparkle, futuristic
 - **避ける**: realistic / scary / long / sustained / loop / ambient
 
@@ -142,7 +170,16 @@ generate_ambient_audio({
 })
 ```
 
-- 長さ 20〜30 秒、必ず `"looping"` を含める
+**長さの決定ルール**（SFX と同じ方針）:
+
+1. **ユーザーが秒数を明示している** → その値を使う
+2. **既存 BGM の差し替え（明示なし）** → 「既存音資産一覧と長さリファレンス」表の「差し替え時の推奨 duration」を使う
+   - 例: TitleBgm 差し替え → 推奨 `25`（既存が 24.36s）
+   - 例: PlayingBgm 差し替え → 推奨 `60`（既存が 59.80s）
+3. **新規追加（明示なし）** → `25` 秒をデフォルト
+
+- 必ず `"looping"` を含める
+- prompt 末尾にも `"<N> seconds"` を入れて誘導する
 
 #### TTS
 
@@ -342,19 +379,21 @@ if (this.coinsCollected % 10 === 0) GameAudio.playPowerup();
 
 ---
 
-## 音響パラメータの目安
+## 音響パラメータの目安（新規追加時のデフォルト）
 
-| 用途 | 長さ | volume | pitch |
+差し替えの場合は冒頭の「既存音資産一覧と長さリファレンス」表を優先する。新規追加の場合のみ以下のデフォルトを使う。
+
+| 用途 | 長さ (duration) | volume | pitch |
 |---|---|---|---|
-| フリップ音（連続発火 SFX） | **0.2〜0.4s**。`duration: 0.4` 必須 | `SE_VOLUME = 0.5` | 一定 |
-| ジャンプ音 | 0.1〜0.3s。`duration: 0.3` | 0.5 | 一定 |
-| コイン取得音 | 0.1〜0.3s | 0.5 | コンボ連動なら 1.0→1.4 |
-| 死亡 SE | 0.5〜1.0s | 0.5 | 一定 |
-| ボタン SE | 0.05〜0.15s | 0.5 | 一定 |
-| 雷 / スピードアップ SE | 0.3〜0.7s | 0.5 | 一定 |
-| ジングル | 0.8〜1.5s | 0.5 | 一定 |
-| TTS セリフ | テキスト依存 | 0.5 | 一定 |
-| ループ BGM | 20〜30s | `BGM_VOLUME = 0.3`（クロスフェード 1.8s） | 一定 |
+| フリップ音（連続発火 SFX） | `0.2`（既存 FlipSe = 0.12s） | `SE_VOLUME = 0.5` | 一定 |
+| ジャンプ音 | `0.2` | 0.5 | 一定 |
+| コイン取得音 | `0.3`（既存 CoinSe = 0.20s） | 0.5 | コンボ連動なら 1.0→1.4 |
+| 死亡 SE | `0.5`（既存 DeathSe = 0.40s） | 0.5 | 一定 |
+| ボタン SE | `0.1`（既存 ButtonSe = 0.06s） | 0.5 | 一定 |
+| 雷 / スピードアップ SE | `0.4`（既存 SpeedupSe = 0.30s） | 0.5 | 一定 |
+| ジングル (ボーナス・フィーバー等) | `1.2` | 0.5 | 一定 |
+| TTS セリフ | テキスト依存 (duration 指定不要) | 0.5 | 一定 |
+| ループ BGM | `25`（既存タイトル/メイン基準） | `BGM_VOLUME = 0.3`（クロスフェード 1.8s） | 一定 |
 
 `AudioManager.ts` 上部の定数 (`BGM_VOLUME`, `SE_VOLUME`, `BGM_FADE_IN`, `BGM_FADE_OUT`) で全体調整可能。
 
