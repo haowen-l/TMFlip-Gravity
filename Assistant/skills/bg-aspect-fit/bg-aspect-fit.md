@@ -66,21 +66,21 @@ generate_gameplan_image_bulk(
     {
       id: "background",
       attachments: ["<abs>/images/Background_2.png"],
-      prompt: "<theme description>. STRICT aspect ratio 2.45:1 (W:H = 3136:1280), wide panoramic horizontal scrolling background. Do not output square. Seamless horizontally tileable, no visible seams at left/right edges.",
+      prompt: "<theme description>. STRICT aspect ratio 2.45:1 (W:H = 3136:1280), wide panoramic horizontal scrolling background. Do not output square. Seamless horizontally tileable: LEFT edge must visually continue into RIGHT edge. CRITICAL: NO single prominent centered landmark (no moon, planet, sun, spotlight, hero building). Use a continuous repeating skyline pattern with uniform density across the entire width.",
       outputDirectory: "<abs>/images",
       outputFileName: "Background_2.png"
     },
     {
       id: "floor",
       attachments: ["<abs>/images/base2_floor.png"],
-      prompt: "<floor theme>. STRICT aspect ratio 1.20:1 (W:H = 585:486), wide horizontal strip. Do not output square. Seamless horizontally tileable.",
+      prompt: "<floor theme>. STRICT aspect ratio 1.20:1 (W:H = 585:486), wide horizontal strip. Do not output square. Seamless horizontally tileable: LEFT edge must match RIGHT edge. Uniform repeating texture/pattern, no centered focal point.",
       outputDirectory: "<abs>/images",
       outputFileName: "base2_floor.png"
     },
     {
       id: "ceiling",
       attachments: ["<abs>/images/base2_ceiling.png"],
-      prompt: "<ceiling theme>. STRICT aspect ratio 1.92:1 (W:H = 585:304), wide horizontal strip. Do not output square. Seamless horizontally tileable.",
+      prompt: "<ceiling theme>. STRICT aspect ratio 1.92:1 (W:H = 585:304), wide horizontal strip. Do not output square. Seamless horizontally tileable: LEFT edge must match RIGHT edge. Uniform repeating texture/pattern, no centered focal point.",
       outputDirectory: "<abs>/images",
       outputFileName: "base2_ceiling.png"
     }
@@ -89,7 +89,14 @@ generate_gameplan_image_bulk(
 )
 ```
 
-CRITICAL: Each prompt MUST contain the literal phrase `STRICT aspect ratio W:H` with the numbers from Step 0, AND `Do not output square`. Natural-language hints like "same aspect as reference" alone do NOT work.
+CRITICAL: Each prompt MUST contain ALL of:
+- `STRICT aspect ratio W:H` (numbers from Step 0)
+- `Do not output square`
+- `LEFT edge must (visually continue into|match) RIGHT edge` (seamless wrap directive)
+- `NO single prominent centered landmark` (anti-focal-point clause) — replace examples appropriate to theme (e.g., for forest: "no single hero tree"; for ocean: "no single ship/island")
+- A `repeating pattern` / `uniform density` clause
+
+Natural-language hints like "same aspect as reference" alone do NOT work. Pixel-level tileability (`make_image_tileable` in Step 2) cannot fix semantic problems like a prominent moon being chopped at the seam.
 
 CRITICAL: Total prompt length per variation must be ≤ 550 chars.
 
@@ -131,17 +138,47 @@ make_image_tileable(
 
 Repeat for `base2_floor.png` and `base2_ceiling.png` (these also tile horizontally during scroll).
 
-### Step 3: Validate with tile score
+### Step 3: Validate with tile score (pixel-level)
 
 Call `get_image_tile_score` on each image. The score is 0.0–1.0.
 
 | Score | Action |
 |---|---|
-| ≥ 0.90 | Pass — proceed to Step 4 |
+| ≥ 0.90 | Pass — proceed to Step 3.5 |
 | 0.70–0.89 | Marginal — re-apply `make_image_tileable` once, rescore |
 | < 0.70 | Fail — revise the prompt and re-run Step 1 (max 3 loops) |
 
-If 3 loops still score < 0.90, report the score to the user and ask whether to proceed anyway.
+If 3 loops still score < 0.90, proceed to Step 3.5 anyway — semantic check often catches things tile score misses.
+
+### Step 3.5: Semantic tileability check (catches "centered landmark chopped at seam")
+
+`get_image_tile_score` only measures pixel-level edge continuity. It CANNOT detect when a prominent visual element (planet, moon, hero building, signature spotlight) sits near the center of the image — that element will look obviously interrupted when the player scrolls past the seam, even if pixel edges match perfectly.
+
+Use `understand_image` with **absolute paths** to ask the model semantically:
+
+```
+understand_image(
+  attachments: ["<abs>/images/Background_2.png"],
+  prompt: "This image is intended for seamless horizontal tiling (the right edge will be placed next to a copy of the left edge). Please check: (1) Does the LEFT edge visually continue into the RIGHT edge if placed side-by-side? (2) Are there any prominent UNIQUE elements (a single moon, a single planet, a single hero building, a single spotlight) that would visibly NOT repeat naturally when tiled? Reply STRICTLY in this format on one line: 'TILEABLE=yes|no, REASON=<short reason>, UNIQUE_ELEMENTS=<comma-separated list or none>'"
+)
+```
+
+| Response | Action |
+|---|---|
+| `TILEABLE=yes` AND `UNIQUE_ELEMENTS=none` | Pass — proceed to Step 4 |
+| `TILEABLE=no` OR `UNIQUE_ELEMENTS=<non-empty>` | Fail — re-run Step 1 with feedback embedded in the prompt (see below), max 2 additional loops |
+
+When re-running Step 1 after Step 3.5 failure, prepend to the original prompt:
+```
+PREVIOUS ATTEMPT FAILED: <REASON from understand_image>.
+AVOID: <UNIQUE_ELEMENTS list>.
+Generate a continuous repeating pattern with no unique central element.
+```
+
+If after 2 additional loops Step 3.5 still fails, **report to the user** the specific element causing the seam problem (e.g., "the centered Saturn breaks tiling"), and offer alternatives:
+- Regenerate with an abstract pattern (neon circuit grid, hex tiles, geometric pattern)
+- Accept the current image despite the seam
+- User-provided replacement
 
 ### Step 4: Reuse the dimensions captured in Step 1.5
 
@@ -232,6 +269,8 @@ Update inline size comments to match (`(585x304)` → `(new_W x new_H)`).
 - CRITICAL: `generate_gameplan_image_bulk` does NOT inherit aspect ratio from `attachments` alone. You MUST embed the numeric aspect ratio (e.g., `STRICT aspect ratio 1.92:1 (W:H = 585:304)`) in the prompt AND include `Do not output square`. Without this, the model commonly outputs 1024×1024 regardless of the reference.
 - CRITICAL: Always run Step 0 (measure reference) BEFORE Step 1 (generation). Without numeric W:H, Step 1 cannot construct a valid prompt.
 - CRITICAL: Always run Step 1.5 (aspect verification) AFTER Step 1. If drift ≥ 30%, the floor/ceiling will have visible gaps in the scroll loop.
+- CRITICAL: Always run Step 3.5 (semantic tileability check) AFTER Step 3. Pixel-level tile score cannot detect "prominent centered landmark chopped at the seam" (e.g., a single planet/moon/hero building). Without Step 3.5, the user will see an obviously broken seam during horizontal scroll even when tile score is high.
+- CRITICAL: The Step 1 prompt MUST exclude single prominent landmarks. Phrases like `NO single prominent centered landmark`, `no single moon/planet/sun`, `continuous repeating pattern` are required. Without these, the image generator tends to add a hero subject at the center.
 - CRITICAL: All file paths passed to `generate_gameplan_image_bulk`, `make_image_tileable`, `understand_image` must be **absolute**.
 - CRITICAL: NoesisGUI `ImageBrush.ImageSource` is a static literal — do NOT try to bind it dynamically. Always edit the XAML string directly.
 - CRITICAL: `BG_TILE_W` must match `Border.Width` exactly. Updating one without the other causes a jump in the scroll loop.
@@ -245,6 +284,8 @@ Update inline size comments to match (`(585x304)` → `(new_W x new_H)`).
 - **Tile score stays low after `make_image_tileable`** — shorten the prompt to a pure material name (e.g., `"neon cyberpunk skyline"`); long compositional instructions can hurt.
 - **All generated images come out 1024×1024 even though references were attached** — this is the default failure mode of `generate_gameplan_image_bulk`. Ensure Step 0 measured the references and Step 1 embedded `STRICT aspect ratio W:H` + `Do not output square` in EVERY variation's prompt. If it still fails after 3 retries in Step 1.5, accept the new aspect and recompute Border.Height / Canvas.Top in Step 6c.
 - **Floor/ceiling has visible gaps in horizontal scroll after regeneration** — this is the symptom of aspect drift without Step 6c recomputation. Run `understand_image` on the current floor/ceiling, compute the effective rendered width at the current Border.Height, and if it's narrower than the Canvas width (390 px) or the previous rendered width, recompute Border.Height per Step 6c.
+- **Background has a visible seam at a unique landmark (e.g., a planet/moon chopped at the edge)** — this is the symptom of Step 3.5 being skipped or the Step 1 prompt missing the anti-landmark clause. Re-run Step 1 with prompt explicitly stating: `NO single prominent centered landmark (no moon, no planet, no hero building), use continuous repeating skyline pattern with uniform density`. Verify with Step 3.5 before accepting.
+- **Tile score is high (≥0.9) but the image still looks broken when scrolling** — this is exactly the case Step 3.5 catches. Pixel edges match but a semantic element (e.g., Saturn) sits centered and gets visually "chopped" at the seam. Re-run Step 1 with anti-landmark clauses.
 - **`understand_image` returns a vague answer** — ask the user to check the dimensions in the MHS Asset Browser and supply them manually.
 
 ## Related
