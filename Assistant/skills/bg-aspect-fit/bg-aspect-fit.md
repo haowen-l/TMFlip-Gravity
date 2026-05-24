@@ -35,9 +35,28 @@ This skill replaces the legacy `generate_image_bulk` workflow that loses aspect 
 
 ## Workflow
 
-### Step 1: Regenerate with reference attachments
+### Step 0: Measure reference aspect ratios FIRST
 
-Use `generate_gameplan_image_bulk` so each variation can attach the **existing** image as a reference. This preserves aspect ratio without manual recomputation.
+CRITICAL: `generate_gameplan_image_bulk` does NOT reliably inherit the aspect ratio of `attachments`. Empirically, it tends to output square (1024×1024) regardless of the reference shape. To force aspect preservation, you must **measure the reference dimensions first and embed them in the prompt as a number**.
+
+Use `understand_image` with **absolute paths** to extract the width and height of each existing reference image:
+
+```
+understand_image(
+  attachments: [
+    "<abs>/images/Background_2.png",
+    "<abs>/images/base2_floor.png",
+    "<abs>/images/base2_ceiling.png"
+  ],
+  prompt: "For each image, reply with the dimensions in this exact format: 'filename: width=N, height=M' (one line per image, integers only)."
+)
+```
+
+Record each `W:H` and compute the aspect ratio (e.g., `585:304` → `1.92:1`). These numbers are used in Step 1's prompts.
+
+### Step 1: Regenerate with reference attachments AND numeric aspect ratios
+
+Use `generate_gameplan_image_bulk` with reference attachments **and** the numeric aspect ratio embedded in each prompt. The numeric form is what actually steers the generator — the attachment alone is insufficient.
 
 CRITICAL: `attachments`, `outputDirectory`, and `outputFileName` must all be **absolute paths** (e.g., `C:/Users/.../FlipGravoty_1/images/Background_2.png`). Relative paths fail with `file not found`.
 
@@ -47,21 +66,21 @@ generate_gameplan_image_bulk(
     {
       id: "background",
       attachments: ["<abs>/images/Background_2.png"],
-      prompt: "<theme description>. Keep the same aspect ratio and horizontal layout as the reference image. Seamless horizontally tileable, no visible seams at left/right edges.",
+      prompt: "<theme description>. STRICT aspect ratio 2.45:1 (W:H = 3136:1280), wide panoramic horizontal scrolling background. Do not output square. Seamless horizontally tileable, no visible seams at left/right edges.",
       outputDirectory: "<abs>/images",
       outputFileName: "Background_2.png"
     },
     {
       id: "floor",
       attachments: ["<abs>/images/base2_floor.png"],
-      prompt: "<floor theme>. Same aspect ratio as reference. Seamless horizontally tileable strip.",
+      prompt: "<floor theme>. STRICT aspect ratio 1.20:1 (W:H = 585:486), wide horizontal strip. Do not output square. Seamless horizontally tileable.",
       outputDirectory: "<abs>/images",
       outputFileName: "base2_floor.png"
     },
     {
       id: "ceiling",
       attachments: ["<abs>/images/base2_ceiling.png"],
-      prompt: "<ceiling theme>. Same aspect ratio as reference. Seamless horizontally tileable strip.",
+      prompt: "<ceiling theme>. STRICT aspect ratio 1.92:1 (W:H = 585:304), wide horizontal strip. Do not output square. Seamless horizontally tileable.",
       outputDirectory: "<abs>/images",
       outputFileName: "base2_ceiling.png"
     }
@@ -70,7 +89,34 @@ generate_gameplan_image_bulk(
 )
 ```
 
+CRITICAL: Each prompt MUST contain the literal phrase `STRICT aspect ratio W:H` with the numbers from Step 0, AND `Do not output square`. Natural-language hints like "same aspect as reference" alone do NOT work.
+
 CRITICAL: Total prompt length per variation must be ≤ 550 chars.
+
+### Step 1.5: Verify generated aspect ratio matches reference
+
+After Step 1, call `understand_image` again to verify each generated image's actual dimensions, then compute the aspect-ratio drift from the reference.
+
+```
+understand_image(
+  attachments: [
+    "<abs>/images/Background_2.png",
+    "<abs>/images/base2_floor.png",
+    "<abs>/images/base2_ceiling.png"
+  ],
+  prompt: "For each image, reply with 'filename: width=N, height=M' (one line per image)."
+)
+```
+
+Compute `drift = |new_aspect - ref_aspect| / ref_aspect` for each image.
+
+| Drift | Action |
+|---|---|
+| < 0.10 (10%) | Pass — proceed to Step 2 |
+| 0.10–0.30 | Marginal — re-run Step 1 with `"strictly preserve the input aspect ratio"` appended to the prompt |
+| ≥ 0.30 | Fail — likely Meta AI's API ignored the aspect hint. Re-run Step 1 up to 2 times. If still failing, **report to user with both reference and new dimensions**, and ask whether to accept the new aspect (in which case Border.Height / Canvas.Top in XAML must also be recomputed — see Step 6c). |
+
+Aspect drift ≥ 30% on **floor** or **ceiling** is especially damaging because they tile horizontally with `Stretch="Uniform"` + AlignmentY — a shorter aspect means a narrower display width, creating visible gaps in the scroll loop.
 
 ### Step 2: Make tileable
 
@@ -97,9 +143,11 @@ Call `get_image_tile_score` on each image. The score is 0.0–1.0.
 
 If 3 loops still score < 0.90, report the score to the user and ask whether to proceed anyway.
 
-### Step 4: Get real dimensions
+### Step 4: Reuse the dimensions captured in Step 1.5
 
-Use `understand_image` with **absolute paths** to extract the actual width and height of the generated PNG.
+The actual dimensions of all three generated PNGs were already captured during Step 1.5 (aspect verification). **Do not call `understand_image` again** — reuse those numbers for the `BG_TILE_W` calculation in Step 5.
+
+If for some reason Step 1.5 was skipped (not recommended), call `understand_image` here with absolute paths:
 
 ```
 understand_image(
@@ -148,16 +196,46 @@ Use `replace_text_local_file` with `replace_all: true` if both Border widths sha
 
 Update AI-WARN / AI-NOTE size comments inline as well.
 
-#### 6c. base2_floor / base2_ceiling
+#### 6c. base2_floor / base2_ceiling — recompute layout when aspect drifts
 
-`Stretch="Uniform"` letterboxes them, so **Border sizes do not need to change**. Only update inline size comments (e.g., `(585x304)` → new size).
+`Stretch="Uniform"` preserves the image's aspect ratio inside the Border, so when the **image's aspect ratio changes**, the **rendered width inside the Border also changes**. This creates visible gaps in the horizontal scroll loop if not compensated.
+
+**Concrete example** (why this matters):
+- Original ceiling 585×304, Border `Height=210` with `Stretch="Uniform"` → rendered width ≈ `210 × 585/304 ≈ 404 px`
+- New ceiling 1024×1024, same Border `Height=210` → rendered width = `210 × 1024/1024 = 210 px`
+- → Effective image width drops by ~half, creating an obvious **gap between scroll tiles**
+
+**Decision rule**:
+
+| New aspect vs reference aspect | Action |
+|---|---|
+| Drift < 10% (Step 1.5 passed) | Only update inline size comments (e.g., `(585x304)` → new size). Border sizes can stay |
+| Drift ≥ 10% | Recompute Border layout: keep the image's bottom/top edge anchored at the play boundary (Y=100 ceiling / Y=500 floor), and adjust `Height` so the rendered width still spans the Canvas width (390 px) or the desired scroll tile width |
+
+**Recompute formula** (when drift ≥ 10%):
+
+For floor (anchored at top edge Y=500):
+- Target display: image's top edge at Y=500, image spans Canvas width 390 at its natural aspect
+- New `Height` = `390 × new_height / new_width`
+- `Canvas.Top` = `500` (unchanged, AlignmentY="Top" keeps top edge anchored)
+
+For ceiling (anchored at bottom edge Y=100):
+- Target display: image's bottom edge at Y=100, image spans Canvas width 390 at its natural aspect
+- New `Height` = `390 × new_height / new_width`
+- `Canvas.Top` = `100 - new_Height` (bottom edge stays at Y=100, AlignmentY="Bottom")
+
+Update inline size comments to match (`(585x304)` → `(new_W x new_H)`).
 
 ## Important Rules
 
 - CRITICAL: NEVER call `generate_image_bulk` directly for these three assets. It loses the reference aspect ratio and produces seams.
+- CRITICAL: `generate_gameplan_image_bulk` does NOT inherit aspect ratio from `attachments` alone. You MUST embed the numeric aspect ratio (e.g., `STRICT aspect ratio 1.92:1 (W:H = 585:304)`) in the prompt AND include `Do not output square`. Without this, the model commonly outputs 1024×1024 regardless of the reference.
+- CRITICAL: Always run Step 0 (measure reference) BEFORE Step 1 (generation). Without numeric W:H, Step 1 cannot construct a valid prompt.
+- CRITICAL: Always run Step 1.5 (aspect verification) AFTER Step 1. If drift ≥ 30%, the floor/ceiling will have visible gaps in the scroll loop.
 - CRITICAL: All file paths passed to `generate_gameplan_image_bulk`, `make_image_tileable`, `understand_image` must be **absolute**.
 - CRITICAL: NoesisGUI `ImageBrush.ImageSource` is a static literal — do NOT try to bind it dynamically. Always edit the XAML string directly.
 - CRITICAL: `BG_TILE_W` must match `Border.Width` exactly. Updating one without the other causes a jump in the scroll loop.
+- CRITICAL: For floor/ceiling, if aspect ratio drifts ≥10% from reference, you MUST recompute Border.Height and Canvas.Top (Step 6c). Leaving the old Border dimensions causes the image to render narrower than expected, creating visible scroll-loop gaps.
 - The `Background_2` border uses `Stretch="Fill"` intentionally. Keep it — the Border width is sized to match the image aspect ratio so no distortion occurs.
 - Background_2's horizontal scroll relies on `BG_TILE_STEP = BG_TILE_W - 2` (2 px overlap between adjacent tiles to hide sub-pixel rounding). Never override this formula.
 
@@ -165,7 +243,8 @@ Update AI-WARN / AI-NOTE size comments inline as well.
 
 - **`generate_gameplan_image_bulk` returns "attachments not supported"** — fall back to calling `generate_image` once per asset, passing `attachments` per call.
 - **Tile score stays low after `make_image_tileable`** — shorten the prompt to a pure material name (e.g., `"neon cyberpunk skyline"`); long compositional instructions can hurt.
-- **Aspect ratio drifted despite the reference attachment** — re-run Step 1 with `"strictly preserve the input aspect ratio"` appended to the prompt. If it still drifts, accept the new ratio and let Step 5 recompute `BG_TILE_W`.
+- **All generated images come out 1024×1024 even though references were attached** — this is the default failure mode of `generate_gameplan_image_bulk`. Ensure Step 0 measured the references and Step 1 embedded `STRICT aspect ratio W:H` + `Do not output square` in EVERY variation's prompt. If it still fails after 3 retries in Step 1.5, accept the new aspect and recompute Border.Height / Canvas.Top in Step 6c.
+- **Floor/ceiling has visible gaps in horizontal scroll after regeneration** — this is the symptom of aspect drift without Step 6c recomputation. Run `understand_image` on the current floor/ceiling, compute the effective rendered width at the current Border.Height, and if it's narrower than the Canvas width (390 px) or the previous rendered width, recompute Border.Height per Step 6c.
 - **`understand_image` returns a vague answer** — ask the user to check the dimensions in the MHS Asset Browser and supply them manually.
 
 ## Related
