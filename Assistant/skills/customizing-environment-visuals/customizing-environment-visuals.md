@@ -1,111 +1,111 @@
 ---
 name: customizing-environment-visuals
-description: FlipGravity の背景・床/天井テクスチャ・パララックス挙動を差し替える。「背景を夜の街に」「サイバーパンク背景に」「床と天井もメタリックに」「パララックスを強く」といったリクエストに対応。
+description: Swap FlipGravity background, floor/ceiling textures, and parallax behavior. Use for requests like "make the background a night city", "switch to cyberpunk background", "give the floor and ceiling a metallic look too", or "make parallax stronger".
 include: as_needed
 agents: [scripting]
 ---
 
 # customizing-environment-visuals
 
-クリエイターが FlipGravity の環境ビジュアル (背景・床・天井) をリミックスするときに参照するスキル。
+Skill referenced when a creator remixes FlipGravity environment visuals (background, floor, ceiling).
 
-## 🔴 必須プロトコル: 画像生成は `bg-aspect-fit` スキルを使う
+## 🔴 Required protocol: use the `bg-aspect-fit` skill for image generation
 
-`images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png` を **新規生成・差し替え・テーマ変更する場合は、必ず [bg-aspect-fit](../bg-aspect-fit/bg-aspect-fit.md) スキルのパイプラインに従う**。
+When **newly generating, replacing, or rethemeing `images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png`, you must follow the [bg-aspect-fit](../bg-aspect-fit/bg-aspect-fit.md) pipeline**.
 
-### ❌ やってはいけないこと
+### ❌ Do not do this
 
 ```
-generate_image_bulk(variations=[...])  ← attachments なしの単体使用は禁止
+generate_image_bulk(variations=[...])  ← forbidden when used alone without attachments
 ↓
 copy_local_file (generatedImages → images)
 ↓
-BG_TILE_W = 844 ← 決め打ち変更
+BG_TILE_W = 844 ← hard-coded change
 ```
 
-このパターンは:
-- 既存画像のアスペクト比を継承しない → BG_TILE_W が画像実寸と整合しない
-- 横スクロール時に継ぎ目が露出する (シームレスタイル化されない)
-- 品質保証なし
+This pattern:
+- Does not inherit the aspect ratio of the existing image → BG_TILE_W will not match the image dimensions
+- Exposes a visible seam when side-scrolling (the image is not made into a seamless tile)
+- Has no quality assurance
 
-### ✅ 正しいパイプライン (`bg-aspect-fit` で定義)
+### ✅ The correct pipeline (defined by `bg-aspect-fit`)
 
 ```
-generate_gameplan_image_bulk (attachments=既存画像で参照)
+generate_gameplan_image_bulk (attachments = existing image as reference)
   ↓
-make_image_tileable (継ぎ目消去)
+make_image_tileable (eliminate the seam)
   ↓
-get_image_tile_score (≥ 0.9 まで反復)
+get_image_tile_score (iterate until ≥ 0.9)
   ↓
-understand_image (実寸取得)
+understand_image (obtain actual dimensions)
   ↓
-BG_TILE_W = 844 × W / H を計算 → Constants.ts / XAML 同期
+BG_TILE_W = 844 × W / H → sync Constants.ts and XAML
 ```
 
-詳細手順とプロンプトテンプレートは [bg-aspect-fit](../bg-aspect-fit/bg-aspect-fit.md) を参照。
+See [bg-aspect-fit](../bg-aspect-fit/bg-aspect-fit.md) for detailed steps and prompt templates.
 
 ---
 
-## 触る場所 (2〜3 ファイル + 画像)
+## Where to edit (2–3 files + images)
 
-| 何を | どこ |
+| What | Where |
 |---|---|
-| 背景画像 | `images/Background_2.png` (差替または再生成) |
-| 床画像 | `images/base2_floor.png` (差替) |
-| 天井画像 | `images/base2_ceiling.png` (差替) |
-| ImageSource 参照 | `Scripts/FlipGravity.xaml` の Layer 1 / Layer 2 |
-| タイル幅とパララックス | `Scripts/FlipGravityConstants.ts` の `BG_TILE_W` / `BG_PARALLAX` |
+| Background image | `images/Background_2.png` (replace or regenerate) |
+| Floor image | `images/base2_floor.png` (replace) |
+| Ceiling image | `images/base2_ceiling.png` (replace) |
+| ImageSource references | Layer 1 / Layer 2 in `Scripts/FlipGravity.xaml` |
+| Tile width and parallax | `BG_TILE_W` / `BG_PARALLAX` in `Scripts/FlipGravityConstants.ts` |
 
-## 必須: 継ぎ目防止計算
+## Required: seam-prevention calculation
 
-背景画像を別アスペクト比のものに差し替えたら、**必ず** 以下を再計算:
+When you swap the background for one with a different aspect ratio, **always** recompute:
 
 ```
-BG_TILE_W = 844 * 画像幅 / 画像高さ
+BG_TILE_W = 844 * image_width / image_height
 ```
 
-例: `Background_2.png` が `3136×1280` → `BG_TILE_W = 844 * 3136 / 1280 = 2067.8`
+Example: `Background_2.png` at `3136×1280` → `BG_TILE_W = 844 * 3136 / 1280 = 2067.8`
 
-更新箇所:
-- `Scripts/FlipGravityConstants.ts:BG_TILE_W` の値
-- `Scripts/FlipGravity.xaml` の Background_2 Border 2 個分の `Width` 属性 (現状 `"2067.8"`)
+Update locations:
+- The value of `Scripts/FlipGravityConstants.ts:BG_TILE_W`
+- The `Width` attribute on both Background_2 Borders in `Scripts/FlipGravity.xaml` (currently `"2067.8"`)
 
-これを怠ると継ぎ目に黒線/白線が出る。
+Skipping this produces a black or white seam line.
 
-## NoesisGUI 制約: ImageSource は静的リテラル必須
+## NoesisGUI constraint: ImageSource must be a static literal
 
-`{Binding Path=...}` での動的差替は **不可**。
-新画像を使うには XAML の `ImageSource="/Root;component/images/foo.png"` を直接書き換える。
+Dynamic swapping via `{Binding Path=...}` is **not supported**.
+To use a new image, directly edit the XAML `ImageSource="/Root;component/images/foo.png"`.
 
-## 床・天井差替時の注意
+## Notes for floor/ceiling replacement
 
-| アセット | アスペクト前提 | Border 配置 |
+| Asset | Aspect assumption | Border placement |
 |---|---|---|
-| `base2_ceiling.png` | 585×304 (≒ 1.92:1) | Canvas.Top=-110, Height=210, AlignmentY="Bottom" で下端を Y=100 (CEILING_Y) に固定 |
-| `base2_floor.png` | 585×486 (≒ 1.20:1) | Canvas.Top=500, Height=324, AlignmentY="Top" で上端を Y=500 (FLOOR_Y) に固定 |
+| `base2_ceiling.png` | 585×304 (≒ 1.92:1) | Canvas.Top=-110, Height=210, AlignmentY="Bottom" pins the bottom edge to Y=100 (CEILING_Y) |
+| `base2_floor.png` | 585×486 (≒ 1.20:1) | Canvas.Top=500, Height=324, AlignmentY="Top" pins the top edge to Y=500 (FLOOR_Y) |
 
-アスペクト比が変わったら Border の `Height` と `Canvas.Top` を再計算。
+If the aspect ratio changes, recompute the Border's `Height` and `Canvas.Top`.
 
-## パララックス調整
+## Parallax adjustment
 
 ```ts
-export const BG_PARALLAX = 0.5;  // 範囲: 0.1〜1.0 / 値小=ゆっくり遠景、値大=高速近景
+export const BG_PARALLAX = 0.5;  // range: 0.1–1.0 / low = slow distant scenery, high = fast near-foreground
 ```
 
-## 典型プロンプト → 変更パターン
+## Typical prompts → change patterns
 
-- 「背景を夜の街に」 → `Background_2.png` を AI 生成 (3136×1280, 横長夜景)
-- 「サイバーパンク」 → 紫青ネオン系を `Background_2.png` + `base2_*` 全部に展開
-- 「パララックスをもっと強く」 → `BG_PARALLAX = 0.5 → 0.7`
+- "Background as a night city" → AI-generate `Background_2.png` (3136×1280, wide nightscape)
+- "Cyberpunk" → apply a purple/blue neon palette to `Background_2.png` + all `base2_*` assets
+- "Make parallax stronger" → `BG_PARALLAX = 0.5 → 0.7`
 
-## 過去の画像生成失敗パターン (CSV 実証)
+## Past image-generation failure patterns (CSV-evidenced)
 
-- **一枚絵化**: プロンプトで「タイル可能な横長背景画像、シームレス」を明示
-- **進行方向逆**: キャラ画像生成時に「右向きで走る」を明示
-- **背景透過されない**: キャラ・障害物生成時に「透過 PNG、背景なし」を明示
+- **Single illustration instead of a tile**: explicitly write "tileable wide background image, seamless" in the prompt
+- **Wrong travel direction**: when generating character images, explicitly write "running to the right"
+- **Background not transparent**: when generating characters / obstacles, explicitly write "transparent PNG, no background"
 
-## 関連
+## Related
 
-- `Docs/ART_DIRECTION.md` — 全アセット関連表
-- `Docs/PROJECT_SUMMARY.md` — Known Constraints セクションに NoesisGUI 制約あり
-- `Scripts/FlipGravity.xaml` の Layer 1 / Layer 2 コメントに同じ手順あり
+- `Docs/ART_DIRECTION.md` — full asset reference table
+- `Docs/PROJECT_SUMMARY.md` — NoesisGUI constraint in the Known Constraints section
+- The same procedure appears in the Layer 1 / Layer 2 comments of `Scripts/FlipGravity.xaml`

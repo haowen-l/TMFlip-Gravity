@@ -1,169 +1,170 @@
 # FlipGravity - Art Direction
 
-横スクロールエンドレスランナーの全画像アセットと用途・差替ルールをまとめた関連表。
-リミックス時にどのアセットを差し替えると何が変わるか、どこまで変更してよいかを 1 ファイルで把握するための priming 用 Docs。
+A reference table of every image asset in this side-scrolling endless runner, with its purpose and replacement rules.
+A priming Doc to capture, in a single file, what changes when an asset is swapped and how far it is safe to change.
 
 ---
 
-## 🔴 画像差替の必須プロトコル (Background_2 / base2_floor / base2_ceiling 共通)
+## 🔴 Required protocol for image replacement (common to Background_2 / base2_floor / base2_ceiling)
 
-**`images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png` を再生成・差し替え・テーマ変更するときは、必ず [Assistant/skills/bg-aspect-fit/bg-aspect-fit.md](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) のパイプラインに従うこと。**
+**When regenerating, replacing, or rethemeing `images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png`, you must always follow the [Assistant/skills/bg-aspect-fit/bg-aspect-fit.md](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) pipeline.**
 
-### ❌ 禁止パターン (アスペクト比崩壊・継ぎ目露出を招く)
+### ❌ Forbidden pattern (breaks aspect ratios, exposes seams)
 
 ```
-generate_image_bulk(...)  ← attachments なし単体使用は禁止
+generate_image_bulk(...)  ← forbidden when used alone without attachments
 → copy_local_file
-→ BG_TILE_W = 844 ← 決め打ち変更
+→ BG_TILE_W = 844 ← hard-coded change
 ```
 
-### ✅ 必須パイプライン (bg-aspect-fit が定義)
+### ✅ Required pipeline (defined by bg-aspect-fit)
 
-1. `generate_gameplan_image_bulk` — `attachments` に **既存画像のフルパス** を渡し、アスペクト比継承
-2. `make_image_tileable` — 横スクロール継ぎ目をシームレス化
-3. `get_image_tile_score` — スコア ≥ 0.9 を満たすまで反復 (最大 3 回)
-4. `understand_image` — 生成画像の実ピクセル寸法を取得
-5. `BG_TILE_W = 844 × width / height` で計算 → Constants.ts と XAML 同期
+1. `generate_gameplan_image_bulk` — pass the **full path of the existing image** in `attachments` to inherit the aspect ratio
+2. `make_image_tileable` — make the side-scrolling seam seamless
+3. `get_image_tile_score` — iterate (up to 3 times) until the score is ≥ 0.9
+4. `understand_image` — obtain the actual pixel dimensions of the generated image
+5. Compute `BG_TILE_W = 844 × width / height` → sync Constants.ts and XAML
 
-詳細は [bg-aspect-fit スキル](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md)。プロンプトテンプレート・トラブルシューティング・サイズ早見表を収録。
+For details, see the [bg-aspect-fit skill](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md), which includes prompt templates, troubleshooting, and a size cheat sheet.
 
 ---
 
-## 背景 (Background, parallax 0.5x)
+## Background (parallax 0.5x)
 
-| アセット | 解像度 / アスペクト | 用途 | 差替時の同期先 |
+| Asset | Resolution / aspect | Purpose | Sync target on replacement |
 |---|---|---|---|
-| `images/Background_2.png` | 3136×1280 (横長) | プレイ中の背景 (タイル化して横スクロール) | `Scripts/FlipGravityConstants.ts:BG_TILE_W` を `844 * 画像幅 / 画像高さ` で再計算 / `Scripts/FlipGravity.xaml` の Background_2 Border.Width を同じ値に |
-| `images/Background.png` | (legacy) | 旧背景。現状未使用だが残置 | — |
+| `images/Background_2.png` | 3136×1280 (wide) | In-play background (tiled and side-scrolled) | Recompute `Scripts/FlipGravityConstants.ts:BG_TILE_W` as `844 * image_width / image_height` / update the `Width` of the Background_2 Borders in `Scripts/FlipGravity.xaml` to the same value |
+| `images/Background.png` | (legacy) | Old background. Currently unused but retained | — |
 
-**差替ルール**:
-- **画像生成は必ず上記「画像差替の必須プロトコル」(bg-aspect-fit) に従う**
-- 必ず横長の単一画像 1 枚を用意 (タイル境界が見えてもよい絵柄なら継ぎ目処理は楽)
-- 透過は不要 (Stretch="Fill" で全面塗りつぶし)
-- 縦方向のパララックスは意図的に未実装 (プレイテストで motion sickness 報告あり)
+**Replacement rules**:
+- **Image generation must always follow the "Required protocol for image replacement" above (bg-aspect-fit)**
+- Always provide a single wide image (if the artwork tolerates a visible tile boundary, the seam treatment is easier)
+- Transparency is not needed (Stretch="Fill" fully repaints the area)
+- Vertical parallax is intentionally not implemented (playtesting reported motion sickness)
 
 ---
 
-## 床・天井フレーム (Ground frame)
+## Floor / ceiling frame (Ground frame)
 
-| アセット | 解像度 | 用途 | 配置 |
+| Asset | Resolution | Purpose | Placement |
 |---|---|---|---|
-| `images/base2_ceiling.png` | 585×304 | 天井スライス (不透明) | Canvas.Top=-110, Height=210, AlignmentY="Bottom" で下端を Y=100 に固定 |
-| `images/base2_floor.png` | 585×486 | 床スライス (不透明) | Canvas.Top=500, Height=324, AlignmentY="Top" で上端を Y=500 に固定 |
-| `images/base2.png` | (legacy) | 旧地面 | — |
+| `images/base2_ceiling.png` | 585×304 | Ceiling slice (opaque) | Canvas.Top=-110, Height=210, AlignmentY="Bottom" pins the bottom edge to Y=100 |
+| `images/base2_floor.png` | 585×486 | Floor slice (opaque) | Canvas.Top=500, Height=324, AlignmentY="Top" pins the top edge to Y=500 |
+| `images/base2.png` | (legacy) | Old ground | — |
 
-**差替ルール**:
-- アスペクト比が変わったら Border の Height と Canvas.Top を再計算
-- ceiling は「画像下端 = プレイ境界 Y=100」、floor は「画像上端 = プレイ境界 Y=500」になるよう AlignmentY を維持
-
----
-
-## プレイヤースプライト
-
-| アセット | 解像度 / 用途 |
-|---|---|
-| `images/player_1.png` | 接地時 (中立ポーズ) |
-| `images/player_air_1.png` | 空中ポーズ |
-| `images/player_walk_1.png`〜`player_walk_12.png` | 走行アニメ 12 フレーム |
-| `images/walk_1.png`〜`walk_6.png` | (legacy) 旧 6 フレーム走行アニメ |
-
-**差替ルール**:
-- 進行方向は **右向き** (キャラが画面右を向いて走る)。新しいキャラを生成するときは進行方向を必ず指定する
-- 透過 PNG (背景透明) が必須。一枚絵 (枠付き、背景塗りつぶし) は NG
-- `PLAYER_SIZE = 72` を変える場合は XAML のプレイヤー Border (Width/Height/Margin/RotateTransform) を手動同期
+**Replacement rules**:
+- If the aspect ratio changes, recompute the Border's Height and Canvas.Top
+- For the ceiling, "the image bottom edge = playable boundary Y=100"; for the floor, "the image top edge = playable boundary Y=500". Maintain AlignmentY accordingly.
 
 ---
 
-## 障害物・コイン
+## Player sprite
 
-| アセット | 解像度 / 用途 |
+| Asset | Resolution / purpose |
 |---|---|
-| `images/step_obstacle_0.png` | step タイプ (天井/床から突き出るプラットフォーム) |
-| `images/coin.png` | コイン (回収) |
-| `images/slime_red_0.png` / `slime_purple_0.png` | moving タイプの素材候補 |
-| `images/bird_blue_0.png` | moving タイプの素材候補 |
-| `images/delete_obstacle.png` | 緊急回避ボタン (UI) |
+| `images/player_1.png` | Grounded (neutral pose) |
+| `images/player_air_1.png` | Airborne pose |
+| `images/player_walk_1.png`–`player_walk_12.png` | 12-frame running animation |
+| `images/walk_1.png`–`walk_6.png` | (legacy) old 6-frame running animation |
 
-**差替ルール**:
-- spike タイプは現状 Rectangle (赤) で描画。スプライト化する場合は `Scripts/FlipGravity.xaml` の各 `Obs00Src..Obs15Src` バインドで対応 (現状はランタイム可変なので画像差替で多様化できる)
-- 透過 PNG 必須
+**Replacement rules**:
+- The travel direction is **to the right** (the character faces right while running). Always specify the travel direction when generating a new character.
+- A transparent PNG (background transparent) is required. A single illustration (with a frame, opaque background) is NG.
+- If you change `PLAYER_SIZE = 72`, manually sync the player Border in the XAML (Width/Height/Margin/RotateTransform).
 
 ---
 
-## ハート UI (Lives)
+## Obstacles and coins
 
-| アセット | 用途 |
+| Asset | Resolution / purpose |
 |---|---|
-| `images/heart_0.png` | 残機 0 (空) |
-| `images/heart_1.png` | 残機 1 |
-| `images/heart_2.png` | 残機 2 |
-| `images/heart_3.png` | 残機 3 (満タン) |
+| `images/step_obstacle_0.png` | step type (platforms protruding from the ceiling/floor) |
+| `images/coin.png` | Coin (collectible) |
+| `images/slime_red_0.png` / `slime_purple_0.png` | Candidate material for the moving type |
+| `images/bird_blue_0.png` | Candidate material for the moving type |
+| `images/delete_obstacle.png` | Emergency delete button (UI) |
 
-**差替ルール**:
-- 4 段階のみ。`INITIAL_LIVES` を 4 以上にする場合は `heart_4.png` 以上を新規追加し、`Scripts/FlipGravity.ts:HEART_TEX` と `updateHeartUI()` の clamp 上限 (現状 3) を引き上げる必要あり
-- PNG サイズ 256×212 / 不透明 BBox 238×103 / 上 57px・下 52px の透明パディング前提でレイアウト計算済み (`HEART_PANEL_*` 定数)
+**Replacement rules**:
+- The spike type is currently drawn as a Rectangle (red). To switch to sprites, use the per-obstacle bindings `Obs00Src..Obs15Src` in `Scripts/FlipGravity.xaml` (since these are runtime-variable, replacement images alone can add variety).
+- Transparent PNG is required.
 
 ---
 
-## ボタン UI (Control panel)
+## Heart UI (Lives)
 
-| アセット | 用途 |
+| Asset | Purpose |
 |---|---|
-| `images/UI_base2.png` | コントロールパネル背景 (高さ 200) |
-| `images/delete_obstacle.png` | 緊急回避ボタン (Slot 1, 88×88) |
-| `images/jump_button.png` | ジャンプボタン (Slot 3, 96×96) |
-| `images/flip_button2.png` | フリップボタン (Slot 4, 96×96) |
-| `images/{ability}_button.png` | (新アビリティ追加時) 88×88 または 96×96 透明 PNG |
+| `images/heart_0.png` | 0 lives (empty) |
+| `images/heart_1.png` | 1 life |
+| `images/heart_2.png` | 2 lives |
+| `images/heart_3.png` | 3 lives (full) |
 
-### 🔴 HUD ボタンの絶対ルール (新アビリティ追加時必読)
+**Replacement rules**:
+- Only 4 steps. To set `INITIAL_LIVES` to 4 or more, add new PNGs starting from `heart_4.png` and raise both the `HEART_TEX` array in `Scripts/FlipGravity.ts` and the clamp upper bound in `updateHeartUI()` (currently 3).
+- Layout math assumes PNG size 256×212 / opaque BBox 238×103 / 57px transparent padding on top, 52px on the bottom (`HEART_PANEL_*` constants).
 
-新ボタン実装時に **絶対に守る** こと：
+---
 
-1. **HUD は最大 4 スロット**。5 個目以降の追加は禁止。
-   - 4 つすべて埋まっている場合は **ユーザーに「どの既存ボタンを置き換えますか？」を必ず確認** すること。
-2. **スロット番号は右から 1, 2, 3, 4**。Slot 1 = flip (一番右、Canvas.Left=279, 96×96) は **交換・縮小不可**。新アビリティで上書きしてはいけない。
-3. **空きスロットは右から埋める**。新アビリティは「最も右にある空きスロット」に追加する (現状 Slot 4 = Canvas.Left=15)。Meta AI 経由でも本ルールに従う。
-4. **背景は `<ImageBrush Source="..."/>` のみ**。以下は **禁止**：
-   - ❌ `SolidColorBrush` / `Background="#FF4488FF"` のような単色背景
-   - ❌ `<TextBlock Text="MAGNET"/>` のようなラベルテキスト
-   - ❌ 本表以外のサイズ・座標
-4. **必ず Constants / XAML / TypeScript の 3 ファイルを同期** して編集する。1 つでも漏れると silent failure。
+## Button UI (Control panel)
 
-### スロット定義表 (HEAD 実態に基づく確定座標)
+| Asset | Purpose |
+|---|---|
+| `images/UI_base2.png` | Control panel background (height 200) |
+| `images/delete_obstacle.png` | Emergency delete button (Slot 1, 88×88) |
+| `images/jump_button.png` | Jump button (Slot 3, 96×96) |
+| `images/flip_button2.png` | Flip button (Slot 4, 96×96) |
+| `images/{ability}_button.png` | (When adding a new ability) 88×88 or 96×96 transparent PNG |
 
-スロット番号は **右から 1, 2, 3, 4**。
+### 🔴 Absolute HUD-button rules (required reading when adding a new ability)
 
-| Slot # | 位置 | デフォルト機能 | アセット | Canvas.Left | Canvas.Top | W×H | 交換可否 |
-|--------|------|----------------|---------------------------|-------------|------------|-------|----------|
-| 1      | 一番右 | フリップ (flip)| `flip_button2.png`        | 279         | 52         | 96×96 | **不可** ❌ |
-| 2      | 右中 | ジャンプ (jump)| `jump_button.png`         | 191         | 64         | 72×72 | **可** ✅ |
-| 3      | 左中 | 緊急回避 (del) | `delete_obstacle.png`     | 103         | 64         | 72×72 | **可** ✅ |
-| 4      | 一番左 | (空き / 拡張)  | (未定義 / 新アビリティ用) | 15          | 64         | 72×72 | **可** ✅ |
+When implementing a new button, **always** observe these:
 
-アビリティスロット (2/3/4) は 72×72 固定で、gap=16, margin=15 の等間隔配置。全ボタン中心 Y=635 で水平整列。サイズや座標を勝手に変えると等間隔配置が崩れる。空きスロットは右から埋める原則のため、現状新アビリティの第一選択は Slot 4 (Canvas.Left=15)。
+1. **The HUD has at most 4 slots**. Adding a 5th button or beyond is forbidden.
+   - If all 4 are filled, **always ask the user "which existing button should be replaced?"**.
+2. **Slot numbers run from right to left: 1, 2, 3, 4**. Slot 1 = flip (rightmost, Canvas.Left=279, 96×96) **must not be replaced or shrunk**. It must not be overwritten by a new ability.
+3. **Fill empty slots from the right**. A new ability is placed in "the rightmost empty slot" (currently Slot 4 = Canvas.Left=15). This rule applies whether the change is made via Meta AI or by hand.
+4. **The background must be `<ImageBrush Source="..."/>` only**. The following are **forbidden**:
+   - ❌ Solid color backgrounds such as `SolidColorBrush` / `Background="#FF4488FF"`
+   - ❌ Label text such as `<TextBlock Text="MAGNET"/>`
+   - ❌ Sizes or coordinates outside the table in this document
+4. **Always edit Constants / XAML / TypeScript in sync as a 3-file change**. Missing any one results in a silent failure.
 
-### 新アビリティ追加の決定木
+### Slot definition table (confirmed coordinates based on HEAD)
+
+Slot numbers run from right to left: **1, 2, 3, 4**.
+
+| Slot # | Position | Default function | Asset | Canvas.Left | Canvas.Top | W×H | Replaceable |
+|--------|----------|------------------|---------------------------|-------------|------------|-------|-------------|
+| 1      | Rightmost | flip            | `flip_button2.png`        | 279         | 52         | 96×96 | **No** ❌    |
+| 2      | Right-center | jump        | `jump_button.png`         | 191         | 64         | 72×72 | **Yes** ✅   |
+| 3      | Left-center | emergency delete | `delete_obstacle.png` | 103         | 64         | 72×72 | **Yes** ✅   |
+| 4      | Leftmost | (empty / extension) | (undefined / for new ability) | 15  | 64         | 72×72 | **Yes** ✅   |
+
+Ability slots (2/3/4) are fixed at 72×72 with equal spacing (gap=16, margin=15). All buttons are horizontally aligned with center Y=635. Changing the size or coordinates breaks the equal spacing. Following the "fill empty slots from the right" rule, the first choice for a new ability is currently Slot 4 (Canvas.Left=15).
+
+### Decision tree for adding a new ability
 
 ```
-新アビリティを追加したい
+Want to add a new ability
     ↓
-現在の HUD ボタン数を数える (デフォルト = 3: flip/jump/del)
+Count the current number of HUD buttons (default = 3: flip/jump/del)
     ↓
 ┌─────────────────────┬───────────────────────────────────┐
-│ 3 つ以下             │ 4 つ既に埋まっている              │
+│ 3 or fewer           │ Already 4                         │
 │ ↓                    │ ↓                                 │
-│ 最も右の空きスロット │ ユーザーに「どの既存ボタンを     │
-│ に追加 (現状 Slot 4) │ 置き換えますか？」を必ず確認     │
-│                     │ (del/jump のみ交換可、flip 不可) │
+│ Add to the rightmost │ Always ask the user "which        │
+│ empty slot           │ existing button should be         │
+│ (currently Slot 4)   │ replaced?" (only del/jump are     │
+│                     │  replaceable; flip is not)         │
 └─────────────────────┴───────────────────────────────────┘
 ```
 
-### 新ボタンの XAML テンプレート (Slot 4 = Canvas.Left=15 の場合、コピペ用)
+### XAML template for a new button (for Slot 4 = Canvas.Left=15, copy/paste)
 
 ```xml
 <!-- {Ability} button (Slot 4, 72×72, center x=51)
-     必ず ImageBrush ベース。TextBlock ラベル・単色背景は禁止。
-     PNG 上下に装飾が伸びるアセットなら Viewbox crop を外し Stretch="Uniform" のみにする。 -->
+     Always use an ImageBrush base. TextBlock labels and solid color backgrounds are forbidden.
+     For PNGs whose decoration extends beyond the top/bottom, drop the Viewbox crop and render with Stretch="Uniform" only. -->
 <Border Width="72" Height="72" Canvas.Left="15" Canvas.Top="64"
         RenderTransformOrigin="0.5,0.5">
   <Border.RenderTransform>
@@ -176,7 +177,7 @@ generate_image_bulk(...)  ← attachments なし単体使用は禁止
     <ImageBrush ImageSource="/Root;component/images/{ability}_button.png" Stretch="Uniform"/>
   </Border.Background>
 </Border>
-<!-- CD オーバーレイ (内部の TextBlock は CD 秒数表示専用で例外的に OK) -->
+<!-- CD overlay (the TextBlock inside is exceptionally OK as it is dedicated to displaying CD seconds) -->
 <Border Width="72" Height="72" Canvas.Left="15" Canvas.Top="64"
         Background="#CC000000" CornerRadius="36"
         Opacity="{Binding Path={Ability}CdOp, FallbackValue=0}">
@@ -186,41 +187,41 @@ generate_image_bulk(...)  ← attachments なし単体使用は禁止
 </Border>
 ```
 
-### 画像アセット差替ルール
+### Image asset replacement rules
 
-- アビリティスロット (2/3/4) の PNG は装飾が上下に伸びる場合 `Stretch="Uniform"` のみで表示し Viewbox crop を使わない。装飾無しなら `Viewbox="0.08,0.08,0.84,0.84"` で内側拡大可
-- 新アビリティ追加時の PNG サイズはスロット表に従う (Slot 2/3/4 = 72×72、Slot 1 = 96×96)
-- 透明 PNG (背景透過) が必須。不透明背景つき画像は NG
+- For PNGs whose decoration extends top/bottom, render with `Stretch="Uniform"` only (do not use a Viewbox crop). For PNGs without decoration, you may enlarge with `Viewbox="0.08,0.08,0.84,0.84"`.
+- When adding a new ability, follow the slot table for the PNG size (Slots 2/3/4 = 72×72, Slot 1 = 96×96).
+- A transparent PNG (background transparent) is required. An image with an opaque background is NG.
 
-> 自己チェックリスト・3 ファイル同期テンプレート (Constants / TypeScript 含む) の詳細は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md) を参照。
+> For the self-check checklist and the full 3-file sync template (including Constants / TypeScript), see [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md).
 
 ---
 
-## キービジュアル / その他
+## Key visual / others
 
-| アセット | 用途 |
+| Asset | Purpose |
 |---|---|
-| `images/FlipGravityKV.png` | タイトル画面の全画面背景 (390×844 想定) |
+| `images/FlipGravityKV.png` | Full-screen background of the title screen (assumes 390×844) |
 
-**差替ルール**:
-- `Stretch="UniformToFill"` でフィットさせるため、縦横比 ≈ 390:844 ≈ 0.462 を意識した縦長構図推奨
-
----
-
-## アセット生成時の共通失敗パターン (CSV 実証ベース)
-
-過去の社内アンケート CSV で記録された画像生成失敗パターン:
-
-- **一枚絵化** — キャラ画像が「走るポーズ」ではなく「枠付きの一枚絵」になる → プロンプトで「アニメーションスプライト、透過 PNG、走行ポーズ」を明示
-- **進行方向逆** — 左向きで生成される → プロンプトで「右向きで走る」を明示
-- **背景透過されない** — 不透明な背景つきで生成される → プロンプトで「透過 PNG、背景なし」を明示
-- **アスペクト比崩壊** — Background_2 系で 16:9 などにされる → プロンプトでターゲット解像度を明示 (例: 3136×1280)
+**Replacement rules**:
+- Fitted via `Stretch="UniformToFill"`, so prefer a portrait composition with an aspect ratio close to 390:844 ≈ 0.462
 
 ---
 
-## 関連ファイル
+## Common asset-generation failure patterns (CSV-evidenced)
 
-- ゲーム定数: `Scripts/FlipGravityConstants.ts`
-- UI レイアウト: `Scripts/FlipGravity.xaml`
-- プロジェクト全体仕様: `Docs/PROJECT_SUMMARY.md`
-- **HUD ボタン規約 (正本)**: [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md)
+Image-generation failure patterns recorded in past internal-survey CSVs:
+
+- **Single illustration instead of an animation** — a character image comes out as a "framed single illustration" instead of a "running pose" → explicitly write "animation sprite, transparent PNG, running pose" in the prompt
+- **Wrong travel direction** — generated facing left → explicitly write "running to the right" in the prompt
+- **Background not transparent** — generated with an opaque background → explicitly write "transparent PNG, no background" in the prompt
+- **Broken aspect ratio** — Background_2 generated as 16:9 etc. → specify the target resolution in the prompt (e.g. 3136×1280)
+
+---
+
+## Related files
+
+- Game constants: `Scripts/FlipGravityConstants.ts`
+- UI layout: `Scripts/FlipGravity.xaml`
+- Full project spec: `Docs/PROJECT_SUMMARY.md`
+- **HUD button rules (canonical)**: [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md)

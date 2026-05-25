@@ -1,45 +1,45 @@
 ---
 name: customizing-abilities
-description: FlipGravity の緊急回避 (雷削除) を調整、または Magnet/Slowmo 等の新しい使用可能アビリティを追加する。「緊急回避のクールダウンを短く」「マグネット効果を作って」「スローモーション機能を追加」といったリクエストに対応。
+description: Tune the FlipGravity emergency delete (lightning clear), or add new usable abilities such as Magnet or Slowmo. Use for requests like "shorten the emergency delete cooldown", "create a magnet effect", or "add a slow-motion ability".
 include: as_needed
 agents: [scripting]
 ---
 
 # customizing-abilities
 
-クリエイターが緊急回避の調整や新アビリティ追加をリクエストしたときに参照するスキル。
+Skill referenced when a creator asks to tune the emergency delete or add a new ability.
 
-> ⚠️ **新ボタン追加前に必読**: HUD ボタンの位置・サイズ・スタイルは [Docs/HUD_BUTTONS.md](../../../Docs/HUD_BUTTONS.md) を **正本** とすること。本スキルのコード例はそこに従う。
+> ⚠️ **Required reading before adding a new button**: treat [Docs/HUD_BUTTONS.md](../../../Docs/HUD_BUTTONS.md) as the **canonical source** for HUD button positions, sizes, and styles. The code samples in this skill follow that document.
 
-## 🔴 HUD ボタンの絶対ルール (最優先)
+## 🔴 Absolute HUD-button rules (top priority)
 
-新アビリティボタンを追加する前に **必ず守る** こと：
+Before adding a new ability button, **always** observe these rules:
 
-1. **HUD は最大 4 スロット**。5 個目以降の追加は **禁止**。
-   - 4 つすべて埋まっている場合は **ユーザーに「どの既存ボタンを置き換えますか？」を必ず確認**。
-2. **スロット番号は右から 1, 2, 3, 4**。`Slot 1 = flip` (一番右、Canvas.Left=279, 96×96) は **交換・縮小不可**。
-3. **空きスロットは右から埋める**。新アビリティは「最も右にある空きスロット」に追加する。現状の配置 (flip / jump / del / 空き) では Slot 4 (Canvas.Left=15) が空きなので、新アビリティはそこに入る。Meta AI 経由でも本ルールに従う。
-4. **アビリティスロット (2/3/4) は 72×72 固定**。サイズや座標を勝手に変えると等間隔配置が崩れて隣のボタンと衝突する。
-5. **背景は `<ImageBrush Source="..."/>` のみ**。`SolidColorBrush` (単色) や `<TextBlock>` ラベルは **禁止**。
-6. 詳細スロット表は [Docs/HUD_BUTTONS.md](../../../Docs/HUD_BUTTONS.md) を参照。
+1. **The HUD has at most 4 slots**. Adding a 5th button or beyond is **forbidden**.
+   - If all 4 are filled, **always ask the user "which existing button should be replaced?"** before proceeding.
+2. **Slot numbers run from right to left: 1, 2, 3, 4**. `Slot 1 = flip` (rightmost, Canvas.Left=279, 96×96) **must not be replaced or shrunk**.
+3. **Fill empty slots from the right**. A new ability is placed in "the rightmost empty slot". In the current layout (flip / jump / del / empty), Slot 4 (Canvas.Left=15) is the only empty slot, so a new ability goes there. This rule applies whether the change is made via Meta AI or by hand.
+4. **Ability slots (2/3/4) are fixed at 72×72**. Arbitrarily changing the size or coordinates breaks the equal spacing and causes the new button to collide with its neighbors.
+5. **Backgrounds must be `<ImageBrush Source="..."/>` only**. `SolidColorBrush` (solid color) and `<TextBlock>` labels are **forbidden**.
+6. See [Docs/HUD_BUTTONS.md](../../../Docs/HUD_BUTTONS.md) for the full slot table.
 
-## 既存アビリティの調整 (Constants のみ)
+## Tuning existing abilities (Constants only)
 
-「クールダウンを短く」「雷の演出を長く」などの調整は `Scripts/FlipGravityConstants.ts` の 2 定数で完結:
+Adjustments such as "shorten the cooldown" or "lengthen the lightning effect" are completed by editing 2 constants in `Scripts/FlipGravityConstants.ts`:
 
 ```ts
-export const EMERGENCY_COOLDOWN = 12.0; // クールダウン秒 (範囲: 2〜30)
-export const LIGHTNING_DURATION = 0.5;  // 雷フラッシュ表示秒 (範囲: 0.2〜2.0)
+export const EMERGENCY_COOLDOWN = 12.0; // cooldown seconds (range: 2–30)
+export const LIGHTNING_DURATION = 0.5;  // lightning flash display seconds (range: 0.2–2.0)
 ```
 
-## 新アビリティ追加 (3 ファイル同期)
+## Adding a new ability (3-file sync)
 
-緊急回避 (`doEmergencyDelete`) を雛形にして同じパターンで増やす。例として Magnet (5 秒間コインを引き寄せる、クールダウン 20 秒) を **Slot 4 (一番左の空きスロット, Canvas.Left=15, 72×72)** に追加する手順:
+Use emergency delete (`doEmergencyDelete`) as a template and follow the same pattern. As an example, here are the steps to add Magnet (pull coins toward the player for 5 seconds, cooldown 20 seconds) to **Slot 4 (the leftmost empty slot, Canvas.Left=15, 72×72)**:
 
-### 0. スロット割り当てを先に決定
+### 0. Decide the slot assignment first
 
-[Docs/HUD_BUTTONS.md](../../../Docs/HUD_BUTTONS.md) のスロット表を見て、どこに置くか決める。空きスロットを右から探していき、**最初に見つかった空きスロット** (現状 Slot 4 = Canvas.Left=15) に追加する。
-アビリティスロット (2/3/4) は **72×72 固定**、勝手にサイズを変えると隣のボタンと衝突する。
+Look at the slot table in [Docs/HUD_BUTTONS.md](../../../Docs/HUD_BUTTONS.md) and decide where to place the button. Search for empty slots starting from the right and pick the **first empty slot found** (currently Slot 4 = Canvas.Left=15).
+Ability slots (2/3/4) are **fixed at 72×72**; arbitrarily changing the size will cause the new button to collide with its neighbors.
 
 ### 1. Constants (`Scripts/FlipGravityConstants.ts`)
 
@@ -48,21 +48,21 @@ export const LIGHTNING_DURATION = 0.5;  // 雷フラッシュ表示秒 (範囲: 
 export const MAGNET_DURATION = 5.0;
 export const MAGNET_COOLDOWN = 20.0;
 
-// ボタンヒットゾーン (Slot 4: Canvas.Left=15, Canvas.Top=64, 72×72)
-// 詳細: Docs/HUD_BUTTONS.md スロット表参照
+// Button hit zone (Slot 4: Canvas.Left=15, Canvas.Top=64, 72×72)
+// Details: see the slot table in Docs/HUD_BUTTONS.md
 export const BTN_MAGNET_X = 51;   // center = 15 + 72/2
 export const BTN_MAGNET_Y = 635;  // center = panel Y(535) + Canvas.Top(64) + 72/2
 ```
 
-### 2. ロジック (`Scripts/FlipGravity.ts`)
+### 2. Logic (`Scripts/FlipGravity.ts`)
 
 ```ts
-// プロパティ
+// Properties
 private magnetActive: boolean = false;
 private magnetTimer: number = 0;
 private magnetCD: number = 0;
 
-// メソッド (doEmergencyDelete の構造そのまま)
+// Method (same structure as doEmergencyDelete)
 private activateMagnet() {
   if (this.state !== 'playing' || this.isDead) return;
   if (this.magnetCD > 0) return;
@@ -72,32 +72,32 @@ private activateMagnet() {
   GameAudio.playButton();
 }
 
-// updateCooldowns に追加
+// Add to updateCooldowns
 if (this.magnetCD > 0) {
   this.magnetCD -= dt;
   if (this.magnetCD < 0) this.magnetCD = 0;
 }
 
-// updateMagnet (onUpdate に追加)
+// updateMagnet (added to onUpdate)
 private updateMagnet(dt: number) {
   if (this.magnetTimer <= 0) {
     this.magnetActive = false;
     return;
   }
   this.magnetTimer -= dt;
-  // magnetActive 中はコインをプレイヤーに引き寄せる処理を追加 (updateCoins 内で参照)
+  // While magnetActive is true, add logic that pulls coins toward the player (referenced inside updateCoins)
 }
 ```
 
-### 3. XAML (`Scripts/FlipGravity.xaml`) — **画像アセット方式必須**
+### 3. XAML (`Scripts/FlipGravity.xaml`) — **image asset required**
 
-緊急回避ボタン (`Canvas.Left=103, 72×72`) と同じパターンを **Slot 4 の座標 (Canvas.Left=15)** に置く。**背景は ImageBrush のみ、TextBlock ラベル禁止**。
+Place the same pattern as the emergency delete button (`Canvas.Left=103, 72×72`) at the **Slot 4 coordinates (Canvas.Left=15)**. **Background must be ImageBrush only; TextBlock labels are forbidden.**
 
 ```xml
 <!-- Magnet button (Slot 4, 72×72, center x=51)
-     Docs/HUD_BUTTONS.md スロット表に従う。
-     必ず ImageBrush ベースで実装すること。TextBlock ラベルは禁止。
-     PNG 上下に装飾突起があるアセットは Viewbox crop を外し Stretch="Uniform" のみで描画する。 -->
+     Follow the slot table in Docs/HUD_BUTTONS.md.
+     Always implement using an ImageBrush base. TextBlock labels are forbidden.
+     For PNGs whose decoration extends beyond the top/bottom, drop the Viewbox crop and render with Stretch="Uniform" only. -->
 <Border Width="72" Height="72" Canvas.Left="15" Canvas.Top="64"
         RenderTransformOrigin="0.5,0.5">
   <Border.RenderTransform>
@@ -111,7 +111,7 @@ private updateMagnet(dt: number) {
   </Border.Background>
 </Border>
 
-<!-- Magnet cooldown overlay (CD 秒数表示専用の TextBlock は OK) -->
+<!-- Magnet cooldown overlay (a TextBlock dedicated to displaying remaining CD seconds is OK) -->
 <Border Width="72" Height="72" Canvas.Left="15" Canvas.Top="64"
         Background="#CC000000" CornerRadius="36"
         Opacity="{Binding Path=MagCdOp, FallbackValue=0}">
@@ -121,34 +121,34 @@ private updateMagnet(dt: number) {
 </Border>
 ```
 
-> **重要**: クールダウンオーバーレイ内の `TextBlock` は **CD 残り秒数表示** のためであり、ボタンラベルではないため許可される。ボタン **本体** に `Text="MAGNET"` のような文字列ラベルを入れるのは禁止。背景に単色 (`Background="#FF4488FF"` など) を使うのも禁止。アイコンは必ず `images/magnet_button.png` のような画像 PNG を用意して `ImageBrush` で読み込む。
+> **Important**: The `TextBlock` inside the cooldown overlay is for **displaying remaining CD seconds**, not a button label, so it is allowed. A label string like `Text="MAGNET"` on the **button body itself** is forbidden. A solid color background (`Background="#FF4488FF"` etc.) on the button is also forbidden. Always provide a PNG image such as `images/magnet_button.png` and load it via `ImageBrush`.
 
-### 4. アセット
+### 4. Asset
 
-`images/magnet_button.png` を新規追加する (72×72 以上の正方形 PNG、装飾を含む全体が見える透明枠付き)。生成手順は [Docs/ART_DIRECTION.md](../../../Docs/ART_DIRECTION.md) のボタン UI セクションを参照。
+Add a new `images/magnet_button.png` (a square PNG at 72×72 or larger with a transparent border that includes all decoration). For the generation procedure, see the Button UI section of [Docs/ART_DIRECTION.md](../../../Docs/ART_DIRECTION.md).
 
-### 5. ViewModel と入力ハンドラ
+### 5. ViewModel and input handler
 
-- ViewModel に `MagBtnS` / `MagCdOp` / `MagCdTx` を追加
-- 入力ハンドラ (`OnFocusedInteractionInputStartedEvent`) のヒットゾーン分岐に `BTN_MAGNET_X` / `BTN_MAGNET_Y` を追加して `activateMagnet()` を発火
-- magnetActive 中の視覚演出 (プレイヤーに磁力リング等) が必要なら ViewModel に `PlayerGlowOp` 等を追加
+- Add `MagBtnS` / `MagCdOp` / `MagCdTx` to the ViewModel
+- Add `BTN_MAGNET_X` / `BTN_MAGNET_Y` to the hit-zone branching of the input handler (`OnFocusedInteractionInputStartedEvent`) and trigger `activateMagnet()`
+- If you need a visual effect during magnetActive (e.g. magnetic rings around the player), add something like `PlayerGlowOp` to the ViewModel
 
-### 6. 自己チェックリスト (実装後に必ず確認)
+### 6. Self-check checklist (always verify after implementation)
 
-- [ ] HUD ボタン数が 4 つ以下
-- [ ] 追加ボタンの背景が **ImageBrush** (`SolidColorBrush` でない)
-- [ ] 追加ボタン本体に **TextBlock ラベルがない** (CD オーバーレイの秒数表示は OK)
-- [ ] Slot 1 (Canvas.Left=279, flip, 96×96) が変更されていない
-- [ ] アビリティスロット (2/3/4) が 72×72 固定、Canvas.Left = 191 / 103 / 15
-- [ ] 新アビリティを最も右の空きスロットに追加した (空き Slot がスキップされていない)
-- [ ] 全ボタン中心 Y=635 で水平整列
-- [ ] PNG 上下に装飾突起がある場合 Viewbox crop なし (Stretch="Uniform" のみ)
-- [ ] `images/{ability}_button.png` が存在する (または生成タスク済み)
-- [ ] Constants / XAML / TypeScript の 3 ファイルすべてに変更が入っている
+- [ ] The HUD has 4 or fewer buttons
+- [ ] The added button uses **ImageBrush** (not `SolidColorBrush`) as its background
+- [ ] The added button body has **no TextBlock label** (a remaining-seconds TextBlock inside the CD overlay is OK)
+- [ ] Slot 1 (Canvas.Left=279, flip, 96×96) is unchanged
+- [ ] Ability slots (2/3/4) are fixed at 72×72 and at Canvas.Left = 191 / 103 / 15
+- [ ] The new ability is placed in the rightmost empty slot (no empty slots are skipped)
+- [ ] All buttons are horizontally aligned with center Y=635
+- [ ] For PNGs whose decoration extends beyond the top/bottom, no Viewbox crop is used (Stretch="Uniform" only)
+- [ ] `images/{ability}_button.png` exists (or is queued for generation)
+- [ ] All three files (Constants / XAML / TypeScript) have been updated
 
-## 関連
+## Related
 
-- **HUD ボタン規約 (正本)**: [Docs/HUD_BUTTONS.md](../../../Docs/HUD_BUTTONS.md)
-- `Scripts/FlipGravity.ts` の `doEmergencyDelete()` 直上に同じ手順が AI-NOTE で書かれている
-- `Scripts/FlipGravity.xaml` の Emergency delete button コメントに対称コピー手順あり
-- アセット規格: [Docs/ART_DIRECTION.md](../../../Docs/ART_DIRECTION.md) のボタン UI セクション
+- **HUD button rules (canonical source)**: [Docs/HUD_BUTTONS.md](../../../Docs/HUD_BUTTONS.md)
+- An AI-NOTE with the same procedure exists directly above `doEmergencyDelete()` in `Scripts/FlipGravity.ts`
+- A mirrored copy of the procedure exists in the Emergency delete button comments of `Scripts/FlipGravity.xaml`
+- Asset specifications: the Button UI section of [Docs/ART_DIRECTION.md](../../../Docs/ART_DIRECTION.md)

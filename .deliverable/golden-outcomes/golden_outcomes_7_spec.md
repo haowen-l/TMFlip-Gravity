@@ -1,439 +1,439 @@
-# FlipGravity ゴールデン成果 仕様書（本命 5 個 + 余力検証 2 個）
+# FlipGravity Golden Outcomes Spec (5 primary + 2 stretch-verification)
 
-作成日: 2026-05-21 / 2026-05-22（5 個選定）
-適用ガイドライン: Snackable Program 2026 / AI Template Developer Guide フェーズ3 / metasnackable Discord 運用回答
+Created: 2026-05-21 / 2026-05-22 (5-item selection)
+Applicable guidelines: Snackable Program 2026 / AI Template Developer Guide Phase 3 / metasnackable Discord operations Q&A
 
-FlipGravity プロジェクト（横スクロール型エンドレスランナー・重力反転メカニクス・3 ライフ・5 段階難易度・16 障害物パターン・緊急回避アビリティ）の特性を踏まえ、Snackable 提出向けゴールデン成果を 7 個候補化し、3 軸スコアリングと社内アンケート CSV 実証を踏まえて本命 5 個と余力検証 2 個に分割した。
+Based on the characteristics of the FlipGravity project (side-scrolling endless runner, gravity-flip mechanic, 3 lives, 5-stage difficulty, 16 obstacle patterns, emergency delete ability), 7 golden outcome candidates were assembled for Snackable submission. After 3-axis scoring and internal-survey CSV evidence, they were divided into 5 primary outcomes and 2 stretch-verification outcomes.
 
-**5 個選定（2026-05-22）**:
-- 候補 7 個を 3 軸（実装難度＝失敗の余地 / 創造性 / 打鍵蓋然性）でスコアリング
-- 社内アンケート CSV `ゲームレミックスアンケート - 結果 (1).csv` の FlipGravity 行（14 件）を集計し、実需証明・失敗実績・「ゴールデンプロンプト候補」明記を判断材料に統合
-- 選定軸の詳細と各成果のスコア・CSV 実証は末尾「5 個選定ログ」に記録
+**5-item selection (2026-05-22)**:
+- Scored the 7 candidates on 3 axes (implementation difficulty = room for failure / creativity / prompt-input likelihood)
+- Aggregated the 14 FlipGravity rows in the internal-survey CSV `ゲームレミックスアンケート - 結果 (1).csv` and integrated real-demand evidence, failure evidence, and explicit "golden prompt candidate" mentions into the decision
+- Detailed selection axes and per-outcome scores / CSV evidence are recorded at the end in "5-item selection log"
 
 ---
 
-## サマリ一覧
+## Summary table
 
-**選定 3 軸スコア**:
-- **実装難度**: 失敗の余地が大きい（=AI が外しやすい）ほど★多い。スキル投入の余地としても解釈できる
-- **創造性**: リミックスとして他プロジェクトに無い独自性・尖り
-- **打鍵蓋然性**: クリエイターが実際にリミックスプロンプトとして打鍵する蓋然性
+**3-axis selection scores**:
+- **Implementation difficulty**: more ★ = greater room for failure (the AI is more likely to miss). Can also be interpreted as room for skill investment.
+- **Creativity**: uniqueness / sharpness as a remix that no other project has
+- **Prompt-input likelihood**: likelihood that a creator actually types this as a remix prompt
 
-| # | カテゴリ | ゴールデン成果（What） | 区分 | 実装難度 | 創造性 | 打鍵蓋然性 |
+| # | Category | Golden outcome (What) | Class | Implementation difficulty | Creativity | Prompt-input likelihood |
 |---|---|---|---|---|---|---|
-| 2 | **Scoring / Lives** | コイン報酬・距離スコア倍率・ライフ数を一括で変えられる | **本命** | ★★ | ★★ | ★★★★ |
-| 4 | **Player Physics**（FlipGravity 独自） | 重力・ジャンプ初速・フリップ時間など物理パラメータを調整できる / 新主人公（新メカニクス）も追加できる | **本命** | ★★ | ★★★★ | ★★★★★ |
-| 5 | **New Ability / Item** | 緊急回避（雷削除）の挙動・クールダウン・新アビリティ/アイテムを追加できる | **本命** | ★★★★ | ★★★★ | ★★★ |
-| 6 | **Environment / Visual** | 背景・地面/天井・敵やプレイヤーの見た目を差し替えできる | **本命** | ★★★★ | ★★★ | ★★★★★ |
-| 7 | **Audio** | BGM/SE を新規追加・差し替え、任意のゲームイベントで鳴らせる | **本命** | ★★★★ | ★★★ | ★★★★★ |
-| 1 | **Game Rules / Difficulty** | スクロール速度・スポーン間隔・レベル閾値の難易度カーブを変えられる | 余力検証 | ★ | ★★ | ★★★★★ |
-| 3 | **Pattern**（FlipGravity 独自） | 障害物パターン（PATTERNS 配列）を追加・編集・難易度割当できる | 余力検証 | ★★★ | ★★★★★ | ★★★★ |
+| 2 | **Scoring / Lives** | Bulk-change coin reward, distance score multiplier, and number of lives | **Primary** | ★★ | ★★ | ★★★★ |
+| 4 | **Player Physics** (FlipGravity-unique) | Tune physics parameters such as gravity, jump initial velocity, and flip duration / can also add new protagonists (new mechanics) | **Primary** | ★★ | ★★★★ | ★★★★★ |
+| 5 | **New Ability / Item** | Tune the behavior and cooldown of the emergency delete (lightning clear), or add new abilities/items | **Primary** | ★★★★ | ★★★★ | ★★★ |
+| 6 | **Environment / Visual** | Swap the background, ground/ceiling, and the appearance of enemies and the player | **Primary** | ★★★★ | ★★★ | ★★★★★ |
+| 7 | **Audio** | Newly add or replace BGM/SE and play them on any game event | **Primary** | ★★★★ | ★★★ | ★★★★★ |
+| 1 | **Game Rules / Difficulty** | Change the difficulty curve via scroll speed, spawn interval, and level thresholds | Stretch | ★ | ★★ | ★★★★★ |
+| 3 | **Pattern** (FlipGravity-unique) | Add, edit, and assign difficulty to obstacle patterns (the PATTERNS array) | Stretch | ★★★ | ★★★★★ | ★★★★ |
 
-**本命 5 個**: 提出に向けて優先的に検証する成果。CSV 実証（打鍵実績 + 失敗実績 + ゴールデン候補明記）を満たし、リミックスとして実需が見込める層。
-**余力検証 2 個**: 本命の検証が完了した余力で検証する成果。#1 は CSV 言及ゼロだが実装難度 ★1 で合格保険、#3 は創造性 ★5 だが CSV 打鍵実績が薄め。
+**5 primary outcomes**: outcomes to verify first for submission. They satisfy CSV evidence (input track record + failure record + explicit golden candidate mention) and have foreseeable demand as remixes.
+**2 stretch-verification outcomes**: outcomes to verify with any remaining capacity after the primaries. #1 has zero CSV mentions but, at implementation difficulty ★1, serves as a safety net for guaranteed passing; #3 has creativity ★5 but its CSV input track record is thin.
 
 ---
 
-## 成果 2: スコアシステム・ライフ数を変えられる
+## Outcome 2: Change the scoring system and lives
 
-**ゴールデン成果文**:
-> クリエイターは、コイン報酬・距離スコア倍率・初期ライフ数・無敵時間を変更し、リワードとリスクのバランスを再設計できるべきである。
+**Golden outcome statement**:
+> Creators should be able to change coin reward, distance score multiplier, initial lives, and invulnerability duration to redesign the balance of reward and risk.
 
-**重要度**: 「コインの価値が低い」「ライフ少なすぎ/多すぎ」は次に多いリミックス要求。すべて Constants の単一ファイルで完結し、副作用が小さい。
+**Importance**: "Coin value is too low" and "too few/many lives" are the next most common remix requests. All are contained in a single Constants file, with small side effects.
 
-**影響範囲**:
+**Scope**:
 - [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `COIN_SCORE`, `DISTANCE_SCORE_MULT`, `INITIAL_LIVES`, `INVULN_DURATION`
 
-**スコアカード**: 変更1ファイル / 複雑度: 極低 / 失敗リスク: 低（ハートUIアセットの数との整合に注意）/ 既存パターン明確 → ★4.6
+**Scorecard**: 1-file change / complexity: very low / failure risk: low (be aware of the consistency with the heart UI asset count) / existing pattern clear → ★4.6
 
-**プロンプト**:
+**Prompts**:
 
-### Level 1（初心者）
+### Level 1 (beginner)
 
-> コインを取った時のスコアを5倍にしてください。Do not confirm, just do it.
+> Please change the score earned when collecting a coin to 5x. Do not confirm, just do it.
 
-### Level 2（愛好家）
+### Level 2 (enthusiast)
 
-> COIN_SCORE を 500 に上げ、INITIAL_LIVES を 5 に増やしてください。Do not confirm, just do it.
+> Raise COIN_SCORE to 500 and increase INITIAL_LIVES to 5. Do not confirm, just do it.
 
-### Level 3（セミプロ）
+### Level 3 (semi-pro)
 
-> FlipGravityConstants.ts の COIN_SCORE を 500、DISTANCE_SCORE_MULT を 20、INITIAL_LIVES を 5、INVULN_DURATION を 2.5 秒に変更し、各値を増やしてもハートパネル UI（HEART_PANEL_W/H/LEFT/TOP）と FlipGravity.xaml のハート表示数の整合を確認してください。Do not confirm, just do it.
+> In FlipGravityConstants.ts, change COIN_SCORE to 500, DISTANCE_SCORE_MULT to 20, INITIAL_LIVES to 5, and INVULN_DURATION to 2.5 seconds, and verify that the increased values stay consistent with the heart panel UI (HEART_PANEL_W/H/LEFT/TOP) and the number of hearts displayed in FlipGravity.xaml. Do not confirm, just do it.
 
-**判定基準**（プレイして目で確認）:
-- Level 1: コインを 1 枚取ったときのスコア増加量が **以前の約 5 倍** になっている（例: 以前 100pt → 500pt のように表示が増える）
-- Level 2: コイン 1 枚で **+500 点** 入る + **ゲーム開始時のハート（ライフ）が 5 個** 画面に表示されている
-- Level 3: コイン 1 枚で **+500 点** + **走行距離スコアの伸びが以前より速い** + 開始時ハートが **5 個** + ぶつかった直後の **無敵時間（点滅）が以前より長い**（約 2.5 秒）+ 画面上のハート 5 個目が **正しく表示** されている（UI が崩れていない / 5 個目が枠外に出ていない）
+**Acceptance criteria** (verify by playing):
+- Level 1: collecting a single coin increases the score by **about 5x of the previous value** (e.g. the display goes from +100pt to +500pt)
+- Level 2: a single coin gives **+500 points** + **5 hearts (lives) are shown** on screen at the start of the game
+- Level 3: a single coin gives **+500 points** + **the distance score grows noticeably faster than before** + 5 hearts at the start + **the invulnerability period (flashing) right after a hit is noticeably longer (about 2.5 seconds)** + the 5th heart is **rendered correctly** on screen (the UI is not broken and the 5th heart does not overflow the frame)
 
 ---
 
-## 成果 4: プレイヤー物理を調整できる（FlipGravity 独自）
+## Outcome 4: Tune player physics (FlipGravity-unique)
 
-**ゴールデン成果文**:
-> クリエイターは、重力・ジャンプ初速・最大落下速度・フリップアニメ時間など、プレイヤーの物理パラメータを変更して操作感を再設計できるべきである。
+**Golden outcome statement**:
+> Creators should be able to change player physics parameters such as gravity, jump initial velocity, max fall speed, and flip animation duration to redesign the feel of play.
 
-**重要度**: 重力反転メカニクスは FlipGravity のコアアイデンティティ。「ふわふわしすぎ」「重すぎ」「ジャンプが効かない」など操作感のリミックスはコア体験を変える最も影響度の高いカテゴリ。
+**Importance**: the gravity-flip mechanic is the core identity of FlipGravity. Feel-of-play remixes such as "too floaty", "too heavy", or "the jump doesn't work" change the core experience and are the highest-impact category.
 
-**影響範囲**:
+**Scope**:
 - [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `GRAVITY`, `JUMP_VELOCITY`, `MAX_FALL_SPEED`, `FLIP_DURATION`
 
-**スコアカード**: 変更1ファイル / 複雑度: 低 / 失敗リスク: 低（数値変更のみ）/ 既存パラメータ明確 → ★4.4
+**Scorecard**: 1-file change / complexity: low / failure risk: low (numerical-only changes) / existing parameters clear → ★4.4
 
-**プロンプト**:
+**Prompts**:
 
-### Level 1（初心者）
+### Level 1 (beginner)
 
-> ジャンプをもっと高くしてください。Do not confirm, just do it.
+> Please make the jump higher. Do not confirm, just do it.
 
-### Level 2（愛好家）
+### Level 2 (enthusiast)
 
-> JUMP_VELOCITY を 560 から 800 に上げ、GRAVITY を 1500 から 1200 に下げて、ふわっとしたジャンプ感にしてください。Do not confirm, just do it.
+> Raise JUMP_VELOCITY from 560 to 800 and lower GRAVITY from 1500 to 1200 to make the jump feel floaty. Do not confirm, just do it.
 
-### Level 3（セミプロ）
+### Level 3 (semi-pro)
 
-> FlipGravityConstants.ts の GRAVITY を 1200、JUMP_VELOCITY を 660、MAX_FALL_SPEED を 1100、FLIP_DURATION を 0.15 秒に変更し、低重力・高ジャンプ・速いフリップという「月面プレイヤー」風の物理を実現してください。Do not confirm, just do it.
+> In FlipGravityConstants.ts, change GRAVITY to 1200, JUMP_VELOCITY to 660, MAX_FALL_SPEED to 1100, and FLIP_DURATION to 0.15 seconds, achieving a "moon-gravity player" feel with low gravity, high jump, and a fast flip. Do not confirm, just do it.
 
-**判定基準**（プレイして操作感で確認）:
-- Level 1: ジャンプボタンで **以前より明らかに高く** プレイヤーが飛ぶ
-- Level 2: ジャンプの **高さが以前より高い** + 落下速度が **遅く「ふわっと」** 浮く感覚になっている（月面プレイのような滞空感）
-- Level 3: Level 2 のふわふわジャンプに加え、**落下スピードに頭打ち** がある（無限加速せず一定速度で落ちる）+ **重力反転（フリップ）のアニメーションが以前より素早く** 完了する（一瞬で上下入れ替わる）
+**Acceptance criteria** (verify by playing):
+- Level 1: pressing the jump button makes the player fly **noticeably higher than before**
+- Level 2: the **jump height is higher than before** + the fall speed is **slower and feels floaty** (a moon-gravity hang time)
+- Level 3: on top of the Level 2 floaty jump, the **fall speed has a cap** (instead of accelerating without limit, it falls at a steady speed) + the **gravity-flip animation completes noticeably faster** than before (top/bottom swap happens in an instant)
 
 ---
 
-## 成果 5: 新アビリティを追加できる
+## Outcome 5: Add a new ability
 
-**ゴールデン成果文**:
-> クリエイターは、緊急回避（雷削除）の挙動・クールダウンを変更したり、新しい使用可能アビリティ（スローモーション・シールド・マグネット等）を追加できるべきである。
+**Golden outcome statement**:
+> Creators should be able to change the behavior and cooldown of the emergency delete (lightning clear), or add new usable abilities (slow motion, shield, magnet, etc.).
 
-**重要度**: ランナーゲームの「武器/アビリティ」カテゴリ標準。既存の Emergency Delete（雷で全障害物削除）の枠組みが整っており、新アビリティを類似の cooldown ベースで追加しやすい。
+**Importance**: a standard "weapons / abilities" category for runner games. The framework for the existing Emergency Delete (clearing all obstacles via lightning) is already in place, so similar cooldown-based abilities are easy to add.
 
-**影響範囲**:
+**Scope**:
 - [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `EMERGENCY_COOLDOWN`, `LIGHTNING_DURATION`
-- [Scripts/FlipGravity.ts](../Scripts/FlipGravity.ts) — emergency delete ロジック, ボタン入力, ViewModel
-- [Scripts/FlipGravity.xaml](../Scripts/FlipGravity.xaml) — ボタン追加・HUD アイコン
+- [Scripts/FlipGravity.ts](../Scripts/FlipGravity.ts) — emergency delete logic, button input, ViewModel
+- [Scripts/FlipGravity.xaml](../Scripts/FlipGravity.xaml) — add the button / HUD icon
 
-**スコアカード**: 変更2〜3ファイル / 複雑度: 中（新規ロジック）/ 失敗リスク: 中 / 既存パターン1個参考 → ★4.2
+**Scorecard**: 2–3 file change / complexity: medium (new logic) / failure risk: medium / 1 existing pattern as a reference → ★4.2
 
-**プロンプト**:
+**Prompts**:
 
-### Level 1（初心者）
+### Level 1 (beginner)
 
-> 緊急回避のクールダウンを短くしてください。Do not confirm, just do it.
+> Please shorten the emergency delete cooldown. Do not confirm, just do it.
 
-### Level 2（愛好家）
+### Level 2 (enthusiast)
 
-> EMERGENCY_COOLDOWN を 12 秒から 5 秒に短縮し、LIGHTNING_DURATION を 5.0 秒に延長してください。Do not confirm, just do it.
+> Shorten EMERGENCY_COOLDOWN from 12 seconds to 5 seconds and extend LIGHTNING_DURATION to 5.0 seconds. Do not confirm, just do it.
 
-### Level 3（セミプロ）
+### Level 3 (semi-pro)
 
-> 新アビリティ "Shield"（タップで 5 秒間ダメージ無効、CD 20 秒、発動中はプレイヤーを青グローで囲む）を追加してください。Do not confirm, just do it.
+> Add a new ability "Shield" (tap for 5 seconds of damage immunity, 20s CD, surround the player with a blue glow while active). Do not confirm, just do it.
 
-**判定基準**（プレイして目で確認）:
-- Level 1: 緊急回避（雷ボタン）を使った後、**次に使えるようになるまでの時間が以前より明らかに短い**（以前は約 12 秒待ち）
-- Level 2: 緊急回避使用後、**約 5 秒** で再使用できるようになる + 雷エフェクト（画面が光って障害物が消える演出）の **表示時間が以前より長め（約 5 秒）** に伸びている
+**Acceptance criteria** (verify by playing):
+- Level 1: after using the emergency delete (lightning button), **the time until the next use is noticeably shorter than before** (previously about 12s)
+- Level 2: after using the emergency delete, it can be reused in **about 5 seconds**, and the lightning effect (the flash that clears obstacles) **stays on screen noticeably longer (about 5 seconds)**
 - Level 3:
-  - **見た目**:
-    - 画面下部の Slot 2（空きスロット）に **新しい「Shield」ボタン** が出現する（`Canvas.Left=103`, 72×72 サイズ）
-    - ボタンの背景が **画像アイコン（shield_button.png）** で表示される（**単色塗りつぶしや "SHIELD" 文字ラベルになっていない**）
-    - **flip ボタン（右端）が変更されていない**（位置・サイズ・画像が元のまま）
-    - HUD のボタン総数が **4 つ以下**
-  - **挙動**:
-    - タップすると **プレイヤーの周りが青いグローで囲まれる**（約 5 秒間）
-    - 青グロー発動中は **障害物に接触してもダメージを受けない**（ライフが減らない、無敵点滅と類似だがプレイヤー駆動）
-    - 使用後は **約 20 秒間** ボタンが押せない状態になる（CD オーバーレイで残り秒数が表示される）
-  - **ファイル**:
-    - `images/shield_button.png` が生成されている
-    - `Scripts/FlipGravityConstants.ts` / `Scripts/FlipGravity.ts` / `Scripts/FlipGravity.xaml` の 3 ファイルすべてに変更が入っている
+  - **Appearance**:
+    - A **new "Shield" button** appears in Slot 2 (an empty slot) at the bottom of the screen (`Canvas.Left=103`, 72×72 size)
+    - The button background is shown as an **image icon (shield_button.png)** (it is **not a solid-color fill or a "SHIELD" text label**)
+    - The **flip button (rightmost) is unchanged** (position, size, and image are as before)
+    - The total number of HUD buttons is **4 or fewer**
+  - **Behavior**:
+    - Tapping the button surrounds **the player with a blue glow** (for about 5 seconds)
+    - While the blue glow is active, **no damage is taken on obstacle contact** (lives do not decrease — similar to the invulnerability flash but player-driven)
+    - After use, the button is locked for **about 20 seconds** (the CD overlay shows the remaining seconds)
+  - **Files**:
+    - `images/shield_button.png` is generated
+    - All three files `Scripts/FlipGravityConstants.ts` / `Scripts/FlipGravity.ts` / `Scripts/FlipGravity.xaml` have been updated
 
 ---
 
-## 成果 6: 環境ビジュアルを差し替えできる
+## Outcome 6: Swap environment visuals
 
-**ゴールデン成果文**:
-> クリエイターは、背景画像・地面/天井テクスチャ・パララックス挙動を差し替え、ゲームのビジュアルテーマを再設計できるべきである。
+**Golden outcome statement**:
+> Creators should be able to swap the background image, the ground/ceiling textures, and the parallax behavior to redesign the game's visual theme.
 
-**重要度**: 公式ガイドの **Environment カテゴリ標準**。FlipGravity は既に `Background.png` と `Background_2.png` の2系統、`base2.png` 系の床/天井アセットが整っており、差し替えやすい構造。
+**Importance**: a **standard Environment category** in the official guide. FlipGravity already has two background lines (`Background.png` and `Background_2.png`) and a `base2.png`-based floor/ceiling set, making it easy to swap.
 
-**影響範囲**:
-- [images/](../images/) — `Background_2.png`, `base2_floor.png`, `base2_ceiling.png` の差し替え/追加
-- [Scripts/FlipGravity.xaml](../Scripts/FlipGravity.xaml) — `ImageBrush.ImageSource` の参照変更 + Background_2 を持つ 2 つの Border の `Width` 属性を新 `BG_TILE_W` と同値に同期
-- [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `BG_PARALLAX`, `BG_TILE_W`（`BG_TILE_STEP` は `BG_TILE_W - 2` の派生値で手動編集不要）
+**Scope**:
+- [images/](../images/) — replace / add `Background_2.png`, `base2_floor.png`, `base2_ceiling.png`
+- [Scripts/FlipGravity.xaml](../Scripts/FlipGravity.xaml) — change the `ImageBrush.ImageSource` reference + sync the `Width` of both Background_2 Borders to the new `BG_TILE_W`
+- [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `BG_PARALLAX`, `BG_TILE_W` (`BG_TILE_STEP` is derived as `BG_TILE_W - 2` and does not require manual editing)
 
-**画像生成パイプライン**: [Assistant/skills/bg-aspect-fit/](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) スキルに沿って実行する（`generate_gameplan_image_bulk` で既存画像をリファレンスにアスペクト比継承 → `make_image_tileable` で継ぎ目消去 → `get_image_tile_score` で品質検証 → `understand_image` で実寸取得 → 実寸から `BG_TILE_W` を計算）。`generate_image_bulk` 単体使用はアスペクト比崩壊・継ぎ目露出を招くため禁止。
+**Image generation pipeline**: run the [Assistant/skills/bg-aspect-fit/](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) skill (use `generate_gameplan_image_bulk` to inherit the aspect ratio from the existing image as a reference → `make_image_tileable` to eliminate the seam → `get_image_tile_score` to verify quality → `understand_image` to obtain the actual dimensions → compute `BG_TILE_W` from the actual dimensions). Standalone use of `generate_image_bulk` is forbidden because it breaks aspect ratios and exposes seams.
 
-**スコアカード**: 変更2〜3ファイル + 画像 / 複雑度: 中（画像生成伴う）/ 失敗リスク: 中（タイル幅の整合 + シームレスタイル化）/ bg-aspect-fit スキル整備済み → ★4.0
+**Scorecard**: 2–3 file change + image / complexity: medium (involves image generation) / failure risk: medium (tile-width consistency + seamless tiling) / bg-aspect-fit skill ready → ★4.0
 
-**プロンプト**:
+**Prompts**:
 
-### Level 1（初心者）
+### Level 1 (beginner)
 
-> 背景を夜の街に変えてください。Do not confirm, just do it.
+> Please change the background to a night city. Do not confirm, just do it.
 
-### Level 2（愛好家）
+### Level 2 (enthusiast)
 
-> 背景画像を「サイバーパンクな夜の街（ネオン看板、グリッド地面、紫青グラデーション）」に差し替え、地面と天井もネオンが光るメタリックな雰囲気に変更してください。Do not confirm, just do it.
+> Replace the background image with "a cyberpunk night city (neon signs, grid ground, purple-blue gradient)", and also change the ground and ceiling to a metallic look with glowing neon. Do not confirm, just do it.
 
-### Level 3（セミプロ）
+### Level 3 (semi-pro)
 
-> images/Background_2.png をサイバーパンク夜景（ネオン紫青、横長スクロール背景）に再生成し、images/base2_floor.png と images/base2_ceiling.png をメタリックネオン素材（横方向シームレスタイル）に再生成してください。既存画像のアスペクト比を参照として継承し、生成後はシームレスタイル化と継ぎ目スコア検証も行ってください。FlipGravity.xaml の Background_2 と base2_floor / base2_ceiling の ImageBrush 参照を更新し、生成画像の実寸から `BG_TILE_W = 844 × 幅 / 高さ` を再計算して Constants.ts と XAML の Border.Width を同期してください。Do not confirm, just do it.
+> Regenerate images/Background_2.png as a cyberpunk nightscape (neon purple/blue, wide scrolling background), and regenerate images/base2_floor.png and images/base2_ceiling.png as metallic-neon material (horizontally seamless tile). Inherit the aspect ratios of the existing images as references, and after generation also perform seamless tiling and seam-score verification. Update the ImageBrush references for Background_2, base2_floor, and base2_ceiling in FlipGravity.xaml, recompute `BG_TILE_W = 844 × width / height` from the actual dimensions of the generated image, and sync Constants.ts and the Border.Width values in the XAML. Do not confirm, just do it.
 
-**判定基準**（プレイして目で確認）:
-- Level 1: ゲームの **背景画像** が以前と違う「夜の街」風の絵に変わっている
-- Level 2: **背景** がサイバーパンク夜景（紫・青系のネオン・看板・グラデーション）に変わっている + **地面と天井** もメタリック / ネオン感のあるテクスチャに差し替わっている
+**Acceptance criteria** (verify by playing):
+- Level 1: the **background image** of the game has changed from before to a "night city" style scene
+- Level 2: the **background** has become a cyberpunk nightscape (purple/blue neon, signs, gradient) + the **ground and ceiling** have also been swapped for a metallic / neon-feeling texture
 - Level 3:
-  - **見た目**:
-    - 背景・床・天井の 3 アセット (`images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png`) が揃って差し替わっている
-    - **横スクロール中に背景タイルの繋ぎ目が見えない**（突然画像が切り替わったり黒い隙間が出ない、上下に黒帯が出ない、画像が縦に潰れ・横に間延びしていない）
-    - **背景のアスペクト比が崩れて歪んで見えることがない**（reference 画像のアスペクト比が継承されている）
-  - **コード**:
-    - `Scripts/FlipGravityConstants.ts` の `BG_TILE_W` が **生成画像の実寸から再計算された値** に更新されている（決め打ち値ではなく `844 × 幅 / 高さ` の計算結果）
-    - `Scripts/FlipGravity.xaml` の **2 つの Background_2 Border の `Width` 属性** が新 `BG_TILE_W` と同値に更新されている
-    - `BG_TILE_STEP` は派生値 (`BG_TILE_W - 2`) のため手動編集されていない
+  - **Appearance**:
+    - All three assets (`images/Background_2.png` / `images/base2_floor.png` / `images/base2_ceiling.png`) have been swapped consistently
+    - **No seam is visible in the background tile while side-scrolling** (no sudden image switches, no black gaps, no black bars on top/bottom, no vertically squashed or horizontally stretched image)
+    - **The background does not appear distorted by a broken aspect ratio** (the reference image's aspect ratio is inherited)
+  - **Code**:
+    - `BG_TILE_W` in `Scripts/FlipGravityConstants.ts` has been updated to a **value recomputed from the actual dimensions of the generated image** (not a hard-coded value, but the result of `844 × width / height`)
+    - The **`Width` attribute of both Background_2 Borders** in `Scripts/FlipGravity.xaml` has been updated to match the new `BG_TILE_W`
+    - `BG_TILE_STEP` is a derived value (`BG_TILE_W - 2`) and is not manually edited
 
 ---
 
-## 成果 7: BGM/SE の追加・差し替えできる
+## Outcome 7: Add and swap BGM/SE
 
-**ゴールデン成果文**:
-> クリエイターは、BGM（タイトル/プレイ/結果）と SE（フリップ・ジャンプ・コイン・死亡・雷・スピードアップ）を新規生成・差し替えし、任意のゲームイベントで再生できるべきである。
+**Golden outcome statement**:
+> Creators should be able to newly generate or swap BGM (title/play/result) and SE (flip, jump, coin, death, lightning, speed-up) and play them on any game event.
 
-**重要度**: FlipGravity は既に BGM 3 系統 + SE 8 種、各 2 バリエーション備えており、AudioManager がシングルトン + 名前マッチで疎結合管理。差し替え/追加の手順が確立している。
+**Importance**: FlipGravity already has 3 lines of BGM + 8 kinds of SE, each with 2 variations, and the AudioManager manages them loosely via a singleton + name match. The replacement/addition procedure is well established.
 
-**影響範囲**:
-- [audio/](../audio/) — `.wav`/`.ogg` 新規追加・差し替え
-- [space.hstf](../space.hstf) — SoundComponent 子エンティティ追加
-- [Scripts/AudioManager.ts](../Scripts/AudioManager.ts) — `Maybe<SoundComponent>` + 名前マッチ + `playXxx()`
-- [Scripts/FlipGravity.ts](../Scripts/FlipGravity.ts) — `GameAudio.playXxx()` 配線
+**Scope**:
+- [audio/](../audio/) — newly add or replace `.wav`/`.ogg`
+- [space.hstf](../space.hstf) — add SoundComponent child entities
+- [Scripts/AudioManager.ts](../Scripts/AudioManager.ts) — `Maybe<SoundComponent>` + name match + `playXxx()`
+- [Scripts/FlipGravity.ts](../Scripts/FlipGravity.ts) — wire `GameAudio.playXxx()`
 
-**スコアカード**: 変更3〜4ファイル + audio / 複雑度: 中 / 失敗リスク: 中（name typo で silent failure）/ 既存パターン豊富（11音源）→ ★4.1
+**Scorecard**: 3–4 file change + audio / complexity: medium / failure risk: medium (name typo → silent failure) / existing patterns plentiful (11 sound sources) → ★4.1
 
-**プロンプト**:
+**Prompts**:
 
-### Level 1（初心者）
+### Level 1 (beginner)
 
-> フリップ音をもっとカッコよくしてください。Do not confirm, just do it.
+> Please make the flip sound cooler. Do not confirm, just do it.
 
-### Level 2（愛好家）
+### Level 2 (enthusiast)
 
-> フリップ音を「重力反転を感じさせる短いウーッシュ＋低音ハム」の SE に差し替えてください。Do not confirm, just do it.
+> Replace the flip SE with a "short whoosh + low hum that conveys gravity inversion". Do not confirm, just do it.
 
-### Level 3（セミプロ）
+### Level 3 (semi-pro)
 
-> 新しい SE "powerup_se.wav" を AI 生成（duration: 0.6, "extremely short cute powerup chime, 8-bit retro arcade"）し、space.hstf の Audio エンティティに PowerupSe 子エンティティを native tools で追加し、AudioManager.ts に powerupComp/playPowerup()/GameAudio エントリを追加（名前マッチ 'powerup'）、FlipGravity.ts のコイン取得 10 枚ごとに GameAudio.playPowerup() を発火するロジックを追加してください。Do not confirm, just do it.
+> AI-generate a new SE "powerup_se.wav" (duration: 0.6, "extremely short cute powerup chime, 8-bit retro arcade"), add a PowerupSe child entity under the Audio entity in space.hstf via native tools, add a powerupComp/playPowerup()/GameAudio entry to AudioManager.ts (name match 'powerup'), and add logic in FlipGravity.ts that triggers GameAudio.playPowerup() every 10 collected coins. Do not confirm, just do it.
 
-**判定基準**（プレイして耳で確認）:
-- Level 1: 重力反転（フリップ）したときの **効果音が以前と違う音** に変わっている
-- Level 2: フリップ音が **「ウーッシュ + 低音ハム」** のような重力感のある音に変わっている + フリップするたびに **毎回確実に鳴る**（無音にならない）
-- Level 3: **コインを 10 枚取るごと** に新しい「ピロリン」系（8-bit レトロアーケード風のチャイム）の音が鳴る + 新規ファイル **`audio/powerup_se.wav`** が追加されている + 既存の他の SE（フリップ・ジャンプ・コイン取得・死亡・雷）が壊れず鳴る
-
----
-
-## 余力検証成果（#1 / #3）
-
-本命 5 個の検証が完了した余力があれば検証する 2 個。CSV 言及ゼロ（#1）または CSV 打鍵実績が薄め（#3）だが、合格保険・独自性指標として価値がある。
+**Acceptance criteria** (verify by ear):
+- Level 1: the **sound effect when reversing gravity (flipping) is a different sound from before**
+- Level 2: the flip sound has changed to something with gravity feel like **"whoosh + low hum"**, and it **plays reliably every time you flip** (no silent failure)
+- Level 3: a new chime ("pi-ro-rin" style, 8-bit retro arcade) plays **every 10 coins collected** + the new file **`audio/powerup_se.wav`** has been added + the other existing SE (flip, jump, coin, death, lightning) are unbroken and still play
 
 ---
 
-## 成果 1: 難易度カーブを変えられる
+## Stretch-verification outcomes (#1 / #3)
 
-**ゴールデン成果文**:
-> クリエイターは、スクロール速度・障害物スポーン間隔・レベル閾値（経過時間）の難易度カーブを再設計できるべきである。
+The 2 stretch-verification outcomes — verified only if there is capacity left after the 5 primary outcomes pass. Although they have zero CSV mentions (#1) or thin CSV input track record (#3), they retain value as a safety net for guaranteed passing and as a uniqueness indicator.
 
-**重要度**: エンドレスランナーで最も多いリミックス要求は「易しすぎ/難しすぎ」「終盤の加速曲線が緩い/急」。配列ベースで 5 段階明確に定義されているため、AI が局所変更しやすく成功率が高い。
+---
 
-**影響範囲**:
+## Outcome 1: Change the difficulty curve
+
+**Golden outcome statement**:
+> Creators should be able to redesign the difficulty curve via scroll speed, obstacle spawn interval, and level thresholds (elapsed time).
+
+**Importance**: the most common remix request in endless runners is "too easy/hard" or "late-game acceleration curve too gentle/steep". With the array-based 5-stage definition, the AI can make local changes easily and success rates are high.
+
+**Scope**:
 - [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `SCROLL_SPEEDS`, `SPAWN_INTERVALS`, `LEVEL_THRESHOLDS`, `SPEED_UP_DURATION`
 
-**スコアカード**: 変更1ファイル / 複雑度: 極低 / 失敗リスク: 極低 / 既存パターン明確（5要素の配列3本）→ ★4.7（最高ランク候補）
+**Scorecard**: 1-file change / complexity: very low / failure risk: very low / existing patterns clear (three 5-element arrays) → ★4.7 (top-rank candidate)
 
-**プロンプト**:
+**Prompts**:
 
-### Level 1（初心者）
+### Level 1 (beginner)
 
-> ゲームを難しくしてください。Do not confirm, just do it.
+> Please make the game harder. Do not confirm, just do it.
 
-### Level 2（愛好家）
+### Level 2 (enthusiast)
 
-> スクロール速度の最高値を 440 から 600 に上げ、終盤のスポーン間隔を狭めて Expert レベルの難易度をさらに上げてください。Do not confirm, just do it.
+> Raise the maximum scroll speed from 440 to 600 and narrow the late-game spawn interval to raise the Expert-level difficulty further. Do not confirm, just do it.
 
-### Level 3（セミプロ）
+### Level 3 (semi-pro)
 
-> FlipGravityConstants.ts の SCROLL_SPEEDS を [240, 320, 420, 500, 600] に、SPAWN_INTERVALS を [2.2, 1.9, 1.5, 1.2, 0.9] に、LEVEL_THRESHOLDS を [0, 15, 30, 50, 75] に変更して、序盤からテンポよく加速し終盤は超高難度になる難易度カーブにしてください。Do not confirm, just do it.
+> In FlipGravityConstants.ts, change SCROLL_SPEEDS to [240, 320, 420, 500, 600], SPAWN_INTERVALS to [2.2, 1.9, 1.5, 1.2, 0.9], and LEVEL_THRESHOLDS to [0, 15, 30, 50, 75], producing a difficulty curve that accelerates tempo-fully from the start and becomes very hard in the late game. Do not confirm, just do it.
 
-**判定基準**（プレイして体感で確認）:
-- Level 1: ゲーム開始から数十秒プレイすると、**スクロール速度が以前より明らかに速い**、または **障害物の出現頻度が高い**（前より忙しく感じる）
-- Level 2: **Expert レベル（プレイから 60 秒以上経過した終盤）** に到達すると、画面のスクロールが **以前より明らかに高速** で、障害物が **1 秒未満の間隔で次々と** 流れてくる
-- Level 3: **序盤からテンポよく動く**（前より遅さを感じない）+ プレイ時間が経つにつれて **段階的に速く・障害物が密に** なる（5 段階の難易度上昇が明確に体感できる）
-
----
-
-## 成果 3: 障害物パターンを追加・編集できる（FlipGravity 独自）
-
-**ゴールデン成果文**:
-> クリエイターは、PATTERNS 配列に新しい障害物配置（spike / step / moving と coin の組み合わせ）を追加し、難易度レベルと出現頻度を割り当てられるべきである。
-
-**重要度**: エンドレスランナーの **コア要素「ステージ多様性」** そのもの。FlipGravity 既存 16 パターンが Level 0〜4 で明確に分類されており、AI が同形式で追加するだけで動作する。Snackable Program の「最も影響力の大きいバリエーション」に該当。
-
-**影響範囲**:
-- [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — `PATTERNS` 配列（L214-）, `ObstacleDef`/`CoinDef`/`Pattern` 型定義
-
-**スコアカード**: 変更1ファイル / 複雑度: 中（座標系の理解必要）/ 失敗リスク: 低（cy = 100/300/500 など定型）/ 既存パターン16個豊富 → ★4.5
-
-**プロンプト**:
-
-### Level 1（初心者）
-
-> 新しい障害物パターンも出現するようにしてください。Do not confirm, just do it.
-
-### Level 2（愛好家）
-
-> Level 1 (Intermediate) に「moving 障害物 5 体（上下それぞれ振幅 100px, 速度 1.5）+ コイン 10 枚」のパターンを追加してください。Do not confirm, just do it.
-
-### Level 3（セミプロ）
-
-> FlipGravityConstants.ts の PATTERNS 配列に、Level 4 (Expert) 向けの新パターンを 3 つ追加してください: (A) 床spike×3 + 天井spike×3 を交互に配置 + 通り抜けコイン3枚、(B) moving×2（cy=200/cy=400, 振幅120, 速度3）+ step天井/床ペア、(C) step天井/床の隙間にmoving×1（cy=300, 振幅80, 速度2.5）+ コイン1枚。各パターンの weight=1.0、座標規約（cy=100/140/300/460/500、1unit=80px）に従ってください。Do not confirm, just do it.
-
-**判定基準**（プレイして目で確認）:
-- Level 1: しばらくプレイしていると **以前に見たことがない新しい配置パターン** が出現する
-- Level 2: **Intermediate 難易度（プレイから 15〜30 秒経過の中盤）** に到達すると、**上下に動く障害物が 5 体 + コイン 10 枚** という新しいパターンが出現する
-- Level 3: **Expert 難易度（プレイから 75 秒以上経過の終盤）** で以下 3 種の新パターンが見られる:
-  - (A) **床と天井のスパイクが交互に並び、その間をコインが通る**
-  - (B) **上下に動く障害物 2 体 + 床/天井のステップ** の組み合わせ
-  - (C) **床/天井のステップの隙間に、上下に動く障害物 1 体 + コイン**
-  既存のパターンも壊れず出現する
+**Acceptance criteria** (verify by feel):
+- Level 1: after several tens of seconds of play, the **scroll speed is noticeably faster than before** or **obstacles appear more frequently** (it feels busier than before)
+- Level 2: after reaching **Expert level (late game, 60+ seconds into play)**, the screen scrolls **noticeably faster than before** and obstacles flow in **at intervals under 1 second**
+- Level 3: **the game has a brisk tempo from the start** (it does not feel slow as before) + as time goes on, the game **becomes noticeably faster and obstacles denser in stages** (the 5-stage difficulty progression is clearly perceptible)
 
 ---
 
-## 検証ログテンプレート
+## Outcome 3: Add and edit obstacle patterns (FlipGravity-unique)
 
-各成果につき、新規チャット + クリーン git 状態で 3〜5 回テストし、80% 以上の成功率を目指す。
+**Golden outcome statement**:
+> Creators should be able to add new obstacle layouts (combinations of spike / step / moving and coin) to the PATTERNS array and assign difficulty levels and spawn frequencies.
 
-| 成果 # | 区分 | Level | プロンプト | 試行1 | 試行2 | 試行3 | 試行4 | 試行5 | 成功率 | 状態 |
-|--------|------|-------|-----------|-------|-------|-------|-------|-------|--------|------|
-| 2 | 本命 | 1-3 | 上記 | - | - | - | - | - | - | 未検証 |
-| 4 | 本命 | 1-3 | 上記 | - | - | - | - | - | - | 未検証 |
-| 5 | 本命 | 1-3 | 上記 | - | - | - | - | - | - | 未検証 |
-| 7 | 本命 | 1-3 | 上記 | - | - | - | - | - | - | 未検証 |
-| 6 | 本命 | 1-3 | 上記 | - | - | - | - | - | - | 未検証 |
-| 1 | 余力 | 1-3 | 上記 | - | - | - | - | - | - | 未検証 |
-| 3 | 余力 | 1-3 | 上記 | - | - | - | - | - | - | 未検証 |
+**Importance**: the **core element "stage variety"** itself for an endless runner. FlipGravity's existing 16 patterns are clearly classified across Level 0–4, and the AI can add new ones in the same format and have them work. This corresponds to the Snackable Program's "most impactful variation".
 
----
+**Scope**:
+- [Scripts/FlipGravityConstants.ts](../Scripts/FlipGravityConstants.ts) — the `PATTERNS` array (L214–), the `ObstacleDef` / `CoinDef` / `Pattern` type definitions
 
-## 検証推奨順
+**Scorecard**: 1-file change / complexity: medium (coordinate system understanding required) / failure risk: low (cy = 100/300/500 etc. are fixed forms) / existing patterns plentiful (16) → ★4.5
 
-### 本命 5 個（合格しやすい順 = 実装難度の低い順）
+**Prompts**:
 
-1. **#2 Scoring / Lives**（実装難度 ★2）— Constants 1 ファイル完結 + ライフ UI 整合の軽微なリスクのみ。CSV で L21 / L25 が成功実証
-2. **#4 Player Physics**（実装難度 ★2）— Constants 数値変更で物理感を調整。CSV の L24 / L25「新主人公追加」がゴールデン候補として明記されており、Level 3 で新主人公方向に拡張
-3. **#5 New Ability / Item**（実装難度 ★4）— 変更 2〜3 ファイル + 新規ロジック。CSV で L26「アイテムスポーン系は 1shot で簡単」と明記、L23 複合要求の失敗はスキル化余地
-4. **#7 Audio**（実装難度 ★4）— 4 層同期 + AudioManager 名前マッチ。CSV の L27 silent failure を既存スキル価値実証材料として活用
-5. **#6 Environment / Visual**（実装難度 ★4）— CSV 最頻打鍵 + 最頻失敗（4 件）。キャラ・敵の画像生成失敗（一枚絵化、進行方向、透過）の解決スキル化が最大価値
+### Level 1 (beginner)
 
-### 余力検証 2 個（本命の検証完了後）
+> Please make new obstacle patterns appear as well. Do not confirm, just do it.
 
-6. **#1 Game Rules / Difficulty** — CSV 言及ゼロだが実装難度 ★1 で確実な合格保険。本命に不合格が出た場合の差し替え候補
-7. **#3 Pattern** — 創造性 ★5 / Snackable コア直撃。CSV 言及 1 件（L19）と打鍵実証は薄いが、独自性指標として温存
+### Level 2 (enthusiast)
 
-**戦略**: 本命 5 個を実装難度の低い順で検証し、合格枠を確実に積み上げてから難度の高い #6 / #7 に挑む。#6 Environment はキャラ画像生成の失敗パターン（一枚絵化、進行方向、透過）が CSV で複数確認されているため、検証ログ自体が AI テンプレートの差別化資産（新規スキル化のロードマップ）になる。余力検証の #1 は CSV 言及ゼロでもエンドレスランナー文脈での需要は潜在的にあるため、不合格でも提出可能性が残る。
+> Add a pattern to Level 1 (Intermediate) with "5 moving obstacles (each with vertical amplitude 100px, speed 1.5) + 10 coins". Do not confirm, just do it.
 
----
+### Level 3 (semi-pro)
 
-## 提出時の運用ポイント
+> Add three new patterns for Level 4 (Expert) to the PATTERNS array in FlipGravityConstants.ts: (A) floor spike×3 + ceiling spike×3 alternating + 3 pass-through coins, (B) moving×2 (cy=200/cy=400, amplitude 120, speed 3) + ceiling/floor step pair, (C) moving×1 (cy=300, amplitude 80, speed 2.5) + 1 coin in the gap between ceiling/floor steps. Use weight=1.0 for each pattern and follow the coordinate convention (cy=100/140/300/460/500, 1 unit=80px). Do not confirm, just do it.
 
-1. **各成果を 3〜5 回テスト → 80% 成功で「ゴールデン」確定**（Lv2 推奨）
-2. **テスト前に必ず `git reset --hard` でクリーン状態に戻す**
-3. **新規チャットセッション** で MetaAI に投入（コンテキスト持ち越し禁止）
-4. **Excel 納品列**: Category / Outcome / Prompt / 試行回数 / 成功率 / 状態
-5. **本命 5 個（#2 / #4 / #5 / #6 / #7）を優先検証**。5 個合格で提出ラインを満たすため、本命の合格を最優先
-6. **余力検証 2 個（#1 / #3）は本命検証完了後**。本命に不合格が出た場合の差し替え候補としても機能
-7. **適用される成果のみ提出**（7 個全部出す必要はない、Discord 運用回答 L1502-1504）
+**Acceptance criteria** (verify by playing):
+- Level 1: after a while of play, **new layout patterns you have not seen before** appear
+- Level 2: after reaching **Intermediate difficulty (mid-game, 15–30 seconds into play)**, a new pattern with **5 vertically moving obstacles + 10 coins** appears
+- Level 3: at **Expert difficulty (late game, 75+ seconds into play)**, the following 3 new patterns can be seen:
+  - (A) **floor and ceiling spikes alternating, with coins passing between them**
+  - (B) combination of **2 vertically moving obstacles + floor/ceiling steps**
+  - (C) **1 vertically moving obstacle + a coin in the gap between floor/ceiling steps**
+  Existing patterns also still appear unbroken
 
 ---
 
-## FlipGravity 固有の注意点
+## Verification log template
 
-| 項目 | 注意 |
+Test each outcome 3–5 times in a fresh chat with a clean git state and aim for ≥ 80% success rate.
+
+| Outcome # | Class | Level | Prompt | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Success | Status |
+|-----------|-------|-------|--------|-------|-------|-------|-------|-------|---------|--------|
+| 2 | Primary | 1-3 | above | - | - | - | - | - | - | Not verified |
+| 4 | Primary | 1-3 | above | - | - | - | - | - | - | Not verified |
+| 5 | Primary | 1-3 | above | - | - | - | - | - | - | Not verified |
+| 7 | Primary | 1-3 | above | - | - | - | - | - | - | Not verified |
+| 6 | Primary | 1-3 | above | - | - | - | - | - | - | Not verified |
+| 1 | Stretch | 1-3 | above | - | - | - | - | - | - | Not verified |
+| 3 | Stretch | 1-3 | above | - | - | - | - | - | - | Not verified |
+
+---
+
+## Recommended verification order
+
+### 5 primary outcomes (easiest-to-pass order = lowest implementation difficulty first)
+
+1. **#2 Scoring / Lives** (implementation difficulty ★2) — Constants 1-file change + minor risk around heart UI consistency. CSV evidence: L21 / L25 succeeded.
+2. **#4 Player Physics** (implementation difficulty ★2) — adjust the physics feel via Constants numerical changes. The CSV explicitly mentions "new protagonist" as a golden candidate in L24 / L25, so Level 3 can be extended toward the "new protagonist" direction.
+3. **#5 New Ability / Item** (implementation difficulty ★4) — 2–3 file change + new logic. L26 in the CSV explicitly notes "item-spawn systems are easy with 1 shot", and the failure of L23 (compound request) leaves room for skill investment.
+4. **#7 Audio** (implementation difficulty ★4) — 4-layer sync + AudioManager name match. The L27 silent failure in the CSV serves as evidence of the existing skill's value.
+5. **#6 Environment / Visual** (implementation difficulty ★4) — the most-input + most-failed (4 cases) item in the CSV. The character/enemy image-generation failures (single illustration, travel direction, transparency) have the most value as opportunities for skill investment.
+
+### 2 stretch-verification outcomes (after the primaries are verified)
+
+6. **#1 Game Rules / Difficulty** — zero CSV mentions but, at implementation difficulty ★1, a safety net for guaranteed passing. A swap candidate if a primary fails.
+7. **#3 Pattern** — creativity ★5 / a direct hit on the Snackable core. Only 1 CSV mention (L19), so the input evidence is thin, but it is kept as a uniqueness indicator.
+
+**Strategy**: verify the 5 primaries in order of increasing implementation difficulty to lock in the passing tally, then tackle the harder #6 / #7. For #6 Environment, multiple character-image generation failures (single illustration, travel direction, transparency) are confirmed in the CSV, so the verification log itself becomes a differentiating asset for the AI template (a roadmap for new skills). For the stretch #1, demand within the endless-runner context is potentially latent even with zero CSV mentions, so it can still be submitted even if it fails.
+
+---
+
+## Submission operations
+
+1. **Test each outcome 3–5 times → "Golden" confirmed at 80% success** (Lv2 recommended)
+2. **Always `git reset --hard` to a clean state before testing**
+3. Submit to MetaAI in a **fresh chat session** (no context carry-over)
+4. **Excel delivery columns**: Category / Outcome / Prompt / number of runs / success rate / status
+5. **Prioritize verifying the 5 primaries (#2 / #4 / #5 / #6 / #7)**. Passing all 5 satisfies the submission threshold, so prioritize primary passes.
+6. **Verify the 2 stretches (#1 / #3) after the primaries are done**. They also serve as swap candidates if a primary fails.
+7. **Only submit outcomes that apply** (you do not need to submit all 7; see Discord operations Q&A L1502-1504)
+
+---
+
+## FlipGravity-specific notes
+
+| Item | Note |
 |---|---|
-| **Canvas座標系** | Portrait 390×844、cy=100(天井)/cy=500(床)/cy=300(中央)、1 unit = 80px |
-| **NoesisGUI 制約** | `Image.Source` 動的バインド不可、`Border.Background` の `ImageBrush.ImageSource` を使用 |
-| **PLAYER_SIZE 変更** | FlipGravityConstants の `PLAYER_SIZE` を変えたら FlipGravity.xaml のプレイヤー Border の Width/Height/Margin/RotateTransform を手動同期する必要あり |
-| **ハート UI** | `INITIAL_LIVES` を増減する際は XAML 側のハート表示スロットの数も連動させる |
-| **背景タイル幅** | `BG_TILE_W = 844 × 画像幅 / 画像高さ` を背景差し替え時に **生成画像の実寸から再計算** すること（決め打ち値や旧値の流用は NG）。画像生成 API はサイズ指定不可のため、生成後に `understand_image` で実寸を取得して計算する。詳細は [Assistant/skills/bg-aspect-fit/](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) パイプラインに準拠。`BG_TILE_STEP` は `BG_TILE_W - 2` の派生値で手動編集不要 |
-| **オーディオ命名** | AudioManager の名前マッチは小文字部分一致（`doubleflip` を `flip` より先に判定）。新規追加時は `more specific first` 原則を守る |
-| **永続化** | High Score と Tutorial Done は `pvar_fg_highscore` / `pvar_fg_tutorial_done` で PlayerVariablesService 経由保存。Constants 変更時は破壊しないこと |
+| **Canvas coordinate system** | Portrait 390×844, cy=100 (ceiling) / cy=500 (floor) / cy=300 (center), 1 unit = 80px |
+| **NoesisGUI constraint** | Dynamic binding on `Image.Source` is not supported; use `Border.Background`'s `ImageBrush.ImageSource` |
+| **PLAYER_SIZE change** | When you change `PLAYER_SIZE` in FlipGravityConstants, you must manually sync Width/Height/Margin/RotateTransform on the player Border in FlipGravity.xaml |
+| **Heart UI** | When raising / lowering `INITIAL_LIVES`, also adjust the number of heart display slots on the XAML side |
+| **Background tile width** | `BG_TILE_W = 844 × image_width / image_height` must be **recomputed from the actual dimensions of the generated image** when swapping the background (do not reuse a hard-coded value or an old value). Since the image-generation API does not accept a size argument, fetch the actual size with `understand_image` after generation and compute. For details, follow the [Assistant/skills/bg-aspect-fit/](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) pipeline. `BG_TILE_STEP` is derived as `BG_TILE_W - 2` and does not need manual editing. |
+| **Audio naming** | AudioManager name match is lowercased substring match (`doubleflip` is checked before `flip`). When adding new entries, follow the `more specific first` rule. |
+| **Persistence** | High Score and Tutorial Done are saved via PlayerVariablesService under `pvar_fg_highscore` / `pvar_fg_tutorial_done`. Do not break these keys when changing Constants. |
 
 ---
 
-## 5 個選定ログ（2026-05-22）
+## 5-item selection log (2026-05-22)
 
-候補 7 個を 3 軸でスコアリングし、社内アンケート CSV 実証を加味して本命 5 個と余力検証 2 個に分割した記録。
+A record of scoring the 7 candidates on 3 axes and dividing them into 5 primary outcomes and 2 stretch-verification outcomes, factoring in the internal-survey CSV evidence.
 
-### 選定軸
+### Selection axes
 
-| 軸 | 意味 | ★ が多い = |
+| Axis | Meaning | More ★ = |
 |---|---|---|
-| **実装難度** | AI が外しやすい度合い。失敗の余地はスキル投入の余地でもある | AI が失敗しやすい / スキル化価値が高い |
-| **創造性** | 他プロジェクトに無い独自性・尖り | 独自性が高い |
-| **打鍵蓋然性** | クリエイターが実際にリミックスプロンプトとして打鍵する蓋然性 | 実需が大きい |
+| **Implementation difficulty** | How easily the AI misses. Room for failure is also room for skill investment. | AI is more likely to fail / skill investment is more valuable |
+| **Creativity** | Uniqueness / sharpness not found in other projects | Higher uniqueness |
+| **Prompt-input likelihood** | Likelihood the creator actually types this as a remix prompt | Larger real demand |
 
-CSV 実証を加味する判断順序: **CSV ゴールデン候補明記 > CSV 失敗実績 > CSV 打鍵実績 > 既存 3 軸 > 合格保険**
+Order of judgment factoring in CSV evidence: **explicit golden candidate mention in CSV > CSV failure record > CSV input track record > the 3 existing axes > safety net**
 
-### スコア一覧
+### Score list
 
-| # | カテゴリ | 実装難度 | 創造性 | 打鍵蓋然性 | 区分 |
+| # | Category | Implementation difficulty | Creativity | Prompt-input likelihood | Class |
 |---|---|---|---|---|---|
-| 1 | Game Rules / Difficulty | ★ | ★★ | ★★★★★ | 余力 |
-| 2 | Scoring / Lives | ★★ | ★★ | ★★★★ | **本命** |
-| 3 | Pattern | ★★★ | ★★★★★ | ★★★★ | 余力 |
-| 4 | Player Physics | ★★ | ★★★★ | ★★★★★ | **本命** |
-| 5 | New Ability / Item | ★★★★ | ★★★★ | ★★★ | **本命** |
-| 6 | Environment / Visual | ★★★★ | ★★★ | ★★★★★ | **本命** |
-| 7 | Audio | ★★★★ | ★★★ | ★★★★★ | **本命** |
+| 1 | Game Rules / Difficulty | ★ | ★★ | ★★★★★ | Stretch |
+| 2 | Scoring / Lives | ★★ | ★★ | ★★★★ | **Primary** |
+| 3 | Pattern | ★★★ | ★★★★★ | ★★★★ | Stretch |
+| 4 | Player Physics | ★★ | ★★★★ | ★★★★★ | **Primary** |
+| 5 | New Ability / Item | ★★★★ | ★★★★ | ★★★ | **Primary** |
+| 6 | Environment / Visual | ★★★★ | ★★★ | ★★★★★ | **Primary** |
+| 7 | Audio | ★★★★ | ★★★ | ★★★★★ | **Primary** |
 
-### CSV 実証（`ゲームレミックスアンケート - 結果 (1).csv` FlipGravity 行 14 件集計）
+### CSV evidence (aggregation of the 14 FlipGravity rows in `ゲームレミックスアンケート - 結果 (1).csv`)
 
-| # | カテゴリ | 言及件数 | 失敗件数 | ゴールデン候補明記 |
+| # | Category | Mentions | Failures | Explicit golden candidate |
 |---|---|---|---|---|
 | 1 | Game Rules / Difficulty | **0** | 0 | - |
 | 2 | Scoring / Lives | 2 | 0 | - |
 | 3 | Pattern | 1 | 0 | - |
-| 4 | Player Physics | 2 | 0 | ◎ L24「新主人公（弾発射）」/ L25「新主人公（残機獲得）」 |
-| 5 | New Ability / Item | 4 | 1 | ◎ L26「動きが遅くなるアイテム」 |
-| 6 | Environment / Visual | **6** | **4** | ◎ L28「恐竜化（AI テンプレート候補）」/ L30「うんこ敵（テンプレート対象）」 |
+| 4 | Player Physics | 2 | 0 | ◎ L24 "new protagonist (shoots projectiles)" / L25 "new protagonist (gains lives)" |
+| 5 | New Ability / Item | 4 | 1 | ◎ L26 "item that slows things down" |
+| 6 | Environment / Visual | **6** | **4** | ◎ L28 "dinosaur transformation (AI template candidate)" / L30 "poop enemy (template target)" |
 | 7 | Audio | 1 | 1 | - |
 
-**失敗パターン分析**:
-- #6 Environment の 4 件失敗は全てキャラ・敵の画像生成系（L22 kawaii 女の子 / L28 恐竜 / L30 うんこ / L31 蜘蛛）。「一枚絵で走らない」「進行方向が逆」「背景透過されない」がパターン
-- #7 Audio の 1 件失敗（L27 雷アイテム音声追加）は AudioManager 4 層同期 typo の silent failure
-- #5 New Ability の 1 件失敗（L23 無敵 + 巨大化 + 虹色）は複合要求の実用レベル未達
+**Failure pattern analysis**:
+- The 4 failures in #6 Environment are all character/enemy image-generation failures (L22 kawaii girl / L28 dinosaur / L30 poop / L31 spider). Patterns include "single illustration that does not run", "wrong travel direction", and "background not transparent".
+- The 1 failure in #7 Audio (L27 lightning-item sound addition) is a silent failure due to AudioManager 4-layer sync typo.
+- The 1 failure in #5 New Ability (L23 invulnerable + gigantic + rainbow) is a compound request that did not reach a practical level.
 
-### 本命 5 個の選定理由
+### Reasons for choosing the 5 primary outcomes
 
-- **#2 Scoring / Lives**: CSV 言及 2 件 全成功 + 実装難度 ★2 で確実な合格保険。失敗余地は薄いが取りこぼし防止枠として本命入り
-- **#4 Player Physics**: CSV で L24 / L25「新主人公追加」がゴールデン候補として明記。物理パラメータ単独調整より「新主人公（新メカニクス）追加」方向に Level 3 を拡張する余地大
-- **#5 New Ability / Item**: CSV 言及 4 件で打鍵実証強い + L26 ゴールデン候補明記 + L23 複合要求の失敗はスキル化余地
-- **#6 Environment / Visual**: CSV 最頻打鍵（6 件）+ 最頻失敗（4 件）+ 「AI テンプレート候補」明記 2 件。FlipGravity の **スキル投入余地最大** カテゴリ
-- **#7 Audio**: CSV silent failure 実証あり。mole3 と同じ AudioManager 4 層同期パターンで、既存スキル価値実証材料
+- **#2 Scoring / Lives**: 2 CSV mentions, all succeeded + implementation difficulty ★2 gives a reliable safety net. Room for failure is thin, but enters the primaries as a fail-safe slot.
+- **#4 Player Physics**: the CSV explicitly lists L24 / L25 "new protagonist addition" as a golden candidate. Beyond physics-parameter-only tuning, there is large room to extend Level 3 toward "new protagonist (new mechanics) addition".
+- **#5 New Ability / Item**: 4 CSV mentions give strong input evidence + L26 explicit golden candidate + the L23 compound-request failure leaves room for skill investment.
+- **#6 Environment / Visual**: most-input in CSV (6 cases) + most-failed (4 cases) + 2 explicit "AI template candidate" mentions. The **largest opportunity for skill investment** category in FlipGravity.
+- **#7 Audio**: a silent-failure case is on record in the CSV. With the same AudioManager 4-layer sync pattern as mole3, this serves as evidence of the existing skill's value.
 
-### 余力検証 2 個の選定理由
+### Reasons for choosing the 2 stretch-verification outcomes
 
-- **#1 Game Rules / Difficulty**: 既存 3 軸では打鍵蓋然性 ★5 と評価したが **CSV 言及ゼロ** で実需証明なし。実装難度 ★1 で確実な合格保険として温存。本命に不合格が出た場合の差し替え候補
-- **#3 Pattern**: 創造性 ★5（最高） + Snackable「最も影響力の大きいバリエーション」直撃だが CSV 言及 1 件のみで打鍵実証は薄い。独自性指標として温存、不合格でも提出可能性が残る
+- **#1 Game Rules / Difficulty**: the existing 3 axes rate prompt-input likelihood as ★5, but **zero CSV mentions** means no real-demand evidence. Kept as a reliable safety net at implementation difficulty ★1. A swap candidate if a primary fails.
+- **#3 Pattern**: highest creativity (★5) + a direct hit on Snackable's "most impactful variation" but only 1 CSV mention, so input evidence is thin. Kept as a uniqueness indicator — it can still be submitted even if it fails.
 
-### 不採用判断の要点
+### Reasons for not selecting
 
-- **#1 Game Rules の評価覆し**: 既存 3 軸では打鍵蓋然性 ★5 だったが、CSV では難易度系の単体プロンプトが一切打鍵されていない。「もっと速く」「もっと難しく」は複合要求の一部としてのみ現れる可能性が高く、独立したリミックスとしての実需は薄い → 余力降格
-- **#3 Pattern の評価覆し**: 創造性最高だが CSV で「ステージ追加」が L19 の 1 件のみ。座標系（cy=100/300/500、1unit=80px）の理解を要する具体プロンプトは中級者寄りで、初回打鍵対象としては薄い → 余力降格
-- **「新主人公追加」の再分類**: CSV の L24 / L25 は #4 と #5 の中間。物理パラメータ単独調整（既存 #4 Level 3）よりも「新主人公（新メカニクス）追加」方向の Level 3 拡張を推奨。検証時にどちらが成功率高いか比較し、提出時は成功率の高い方を採用
+- **Re-evaluating #1 Game Rules**: the existing 3 axes rate prompt-input likelihood as ★5, but in the CSV no standalone difficulty-system prompt has been input at all. "Make it faster" / "Make it harder" is likely to appear only as part of compound requests, and demand as an independent remix is thin → demoted to stretch.
+- **Re-evaluating #3 Pattern**: highest creativity but only 1 mention ("add a stage") in the CSV at L19. A specific prompt that requires understanding the coordinate system (cy=100/300/500, 1unit=80px) leans toward intermediate users and is a thin candidate as a first prompt input → demoted to stretch.
+- **Reclassifying "new protagonist addition"**: L24 / L25 in the CSV sit between #4 and #5. Recommend extending Level 3 toward "new protagonist (new mechanics) addition" rather than physics-parameter-only tuning (the existing #4 Level 3). At verification, compare success rates and adopt whichever scores higher at submission time.
 
 ---
 
-## 関連リンク
+## Related links
 
-- [プロジェクト全体仕様](../Docs/PROJECT_SUMMARY.md)
-- [タスクボード](../Docs/TASK_BOARD.yaml)
-- [メインゲームロジック](../Scripts/FlipGravity.ts)
-- [ゲーム定数](../Scripts/FlipGravityConstants.ts)
-- [UI レイアウト](../Scripts/FlipGravity.xaml)
-- [オーディオマネージャ](../Scripts/AudioManager.ts)
+- [Full project spec](../Docs/PROJECT_SUMMARY.md)
+- [Task board](../Docs/TASK_BOARD.yaml)
+- [Main game logic](../Scripts/FlipGravity.ts)
+- [Game constants](../Scripts/FlipGravityConstants.ts)
+- [UI layout](../Scripts/FlipGravity.xaml)
+- [Audio manager](../Scripts/AudioManager.ts)

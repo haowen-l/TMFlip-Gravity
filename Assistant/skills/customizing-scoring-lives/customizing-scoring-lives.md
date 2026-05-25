@@ -1,62 +1,62 @@
 ---
 name: customizing-scoring-lives
-description: FlipGravity のスコアシステム (コイン報酬・距離スコア倍率) と残機システム (初期ライフ数・無敵時間) を変更する。「コインのスコアを N 倍に」「ライフを N 個に」「無敵時間を N 秒に」といったリクエストに対応。
+description: Change the FlipGravity scoring system (coin reward, distance score multiplier) and the lives system (initial life count, invulnerability duration). Use for requests like "multiply coin score by N", "set lives to N", or "set invulnerability to N seconds".
 include: as_needed
 agents: [scripting]
 ---
 
 # customizing-scoring-lives
 
-クリエイターが FlipGravity のスコア・ライフをリミックスするときに参照するスキル。
+Skill referenced when a creator remixes FlipGravity scoring and lives.
 
-## 触る場所
+## Where to edit
 
-すべて `Scripts/FlipGravityConstants.ts` の 1 ファイル完結。
+Everything is contained in a single file: `Scripts/FlipGravityConstants.ts`.
 
 ```ts
-export const COIN_SCORE = 100;          // コイン取得時の加算スコア (取得時の "+N" ポップアップ表示もこの値に追従)
-export const DISTANCE_SCORE_MULT = 10;  // 距離スコア倍率
-export const INITIAL_LIVES = 3;         // 開始時残機数 (1〜3 のみ可)
-export const INVULN_DURATION = 1.5;     // 被弾後の無敵時間 (秒)
+export const COIN_SCORE = 100;          // score added when a coin is collected (the "+N" pickup popup also follows this value)
+export const DISTANCE_SCORE_MULT = 10;  // distance score multiplier
+export const INITIAL_LIVES = 3;         // starting lives (only 1–3 allowed)
+export const INVULN_DURATION = 1.5;     // invulnerability duration after a hit (seconds)
 ```
 
-## 変更可能範囲
+## Adjustable ranges
 
-| 定数 | 範囲 | 備考 |
+| Constant | Range | Notes |
 |---|---|---|
-| `COIN_SCORE` | 50〜5000 | スコア加算 + 取得時 "+N" ポップアップが本定数から派生。書き換え 1 箇所で UI も追従する (`Scripts/FlipGravity.ts:spawnCoinPopup`) |
-| `DISTANCE_SCORE_MULT` | 1〜100 | 経過時間 × 倍率が距離スコアに加算 |
-| `INITIAL_LIVES` | **1〜3 のみ** | 4 以上は要 PNG 拡張 (下記制約参照) |
-| `INVULN_DURATION` | 0.5〜5.0 | 4 秒以下推奨 (長すぎると体感しにくい) |
+| `COIN_SCORE` | 50–5000 | Score addition + the "+N" pickup popup are both derived from this constant. A single edit propagates to the UI as well (`Scripts/FlipGravity.ts:spawnCoinPopup`) |
+| `DISTANCE_SCORE_MULT` | 1–100 | Elapsed time × multiplier is added to the distance score |
+| `INITIAL_LIVES` | **Only 1–3** | Values of 4 or more require additional PNG assets (see constraint below) |
+| `INVULN_DURATION` | 0.5–5.0 | 4 seconds or less recommended (longer is hard to perceive) |
 
-## INITIAL_LIVES > 3 にしたい場合の手順
+## Steps to set INITIAL_LIVES > 3
 
-`images/heart_0.png`〜`heart_3.png` の 4 段階しか用意されていないため、4 以上に増やすには:
+Only the 4-step gradient `images/heart_0.png`–`heart_3.png` is provided, so to increase beyond 3:
 
-1. `images/heart_4.png` 以上の新規 PNG を追加 (`heart_3.png` を雛形にハートを 1 個増やしたバリエーション)
-2. `Scripts/FlipGravity.ts` の `HEART_TEX` 配列を拡張:
+1. Add a new PNG such as `images/heart_4.png` (a variation of `heart_3.png` with one additional heart, used as a template)
+2. Extend the `HEART_TEX` array in `Scripts/FlipGravity.ts`:
    ```ts
    const TEX_HEART_4 = new TextureAsset('@images/heart_4.png');
    const HEART_TEX = [TEX_HEART_0, TEX_HEART_1, TEX_HEART_2, TEX_HEART_3, TEX_HEART_4];
    ```
-3. `Scripts/FlipGravity.ts:updateHeartUI()` の clamp 上限を引き上げ:
+3. Raise the clamp upper bound in `Scripts/FlipGravity.ts:updateHeartUI()`:
    ```ts
    const idx = Math.max(0, Math.min(HEART_TEX.length - 1, this.lives));
    ```
 
-3 ステップとも忘れずに同時実行すること。
+All three steps must be applied together.
 
-## 典型プロンプト → 変更パターン
+## Typical prompts → change patterns
 
-- 「コインのスコアを N 倍に」 → `COIN_SCORE` を N 倍する。取得時の "+N" ポップアップは
-  `spawnCoinPopup()` 内で `` `+${COIN_SCORE}` `` から派生するため自動追従する。
-  **ハードコード値を popup に書き戻さないこと** (過去にこの不整合で UI とロジックが乖離した経緯あり)。
-- 「ライフを 5 個に」 → 上記の PNG/HEART_TEX 拡張手順 + `INITIAL_LIVES = 5`
-- 「無敵時間を長く」 → `INVULN_DURATION = 1.5 → 2.5〜3.0`
+- "Multiply coin score by N" → multiply `COIN_SCORE` by N. The "+N" pickup popup is derived from
+  `` `+${COIN_SCORE}` `` inside `spawnCoinPopup()`, so it follows automatically.
+  **Do not write a hard-coded value back into the popup** (in the past this kind of mismatch caused the UI and logic to diverge).
+- "Set lives to 5" → the PNG/HEART_TEX extension steps above + `INITIAL_LIVES = 5`
+- "Make invulnerability longer" → `INVULN_DURATION = 1.5 → 2.5–3.0`
 
-## 関連
+## Related
 
-- `Scripts/FlipGravityConstants.ts` — 全定数の本体 (各定数の `AI-NOTE` に変更可能範囲と影響範囲)
-- `Scripts/FlipGravity.ts:spawnCoinPopup()` — COIN_SCORE を取り込んで "+N" 表示文字列を生成
-- `Scripts/FlipGravity.ts:updateHeartUI()` — ハート UI 切替ロジック
-- `Docs/PROJECT_SUMMARY.md` — Known Constraints セクションに同じ警告あり
+- `Scripts/FlipGravityConstants.ts` — home of all constants (each constant has `AI-NOTE` entries describing the adjustable range and impact)
+- `Scripts/FlipGravity.ts:spawnCoinPopup()` — reads COIN_SCORE to build the "+N" display string
+- `Scripts/FlipGravity.ts:updateHeartUI()` — heart-UI switching logic
+- `Docs/PROJECT_SUMMARY.md` — the same warning appears in the Known Constraints section

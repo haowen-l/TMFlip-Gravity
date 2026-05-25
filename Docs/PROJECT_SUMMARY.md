@@ -27,31 +27,31 @@ FlipGravity is a side-scrolling endless runner game ported to Meta Horizon Studi
 - Sound effects for actions (flip, jump, coin, death, lightning, speed-up)
 
 ## What Can Be Customized
-クリエイターがリミックスで一般的に変更する領域とエントリーポイント:
+Areas and entry points creators commonly modify during remixing:
 
-- **スコアシステム・ライフ数** — `Scripts/FlipGravityConstants.ts` の `COIN_SCORE` / `DISTANCE_SCORE_MULT` / `INITIAL_LIVES` / `INVULN_DURATION`。Constants 1 ファイル完結。
-- **プレイヤー物理** — `Scripts/FlipGravityConstants.ts` の `GRAVITY` / `JUMP_VELOCITY` / `MAX_FALL_SPEED` / `FLIP_DURATION`。Constants 1 ファイル完結。
-- **新アビリティ追加** — `Scripts/FlipGravityConstants.ts` + `Scripts/FlipGravity.ts` + `Scripts/FlipGravity.xaml` の 3 ファイル同期。緊急回避 (`doEmergencyDelete`) を雛形パターンとして使用可能。**HUD ボタン規約は [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md) を正本とすること** (最大 4 スロット、`flip` 固定、`ImageBrush` 必須、5 個目追加禁止)。
-- **環境ビジュアル** — `images/` 配下の `Background_2.png` / `base2_floor.png` / `base2_ceiling.png` の生成・差し替え・テーマ変更は **必ず [Assistant/skills/bg-aspect-fit/bg-aspect-fit.md](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) のパイプライン** (`generate_gameplan_image_bulk` → `make_image_tileable` → `get_image_tile_score` → `understand_image`) で実行する。`generate_image_bulk` 単体使用は禁止 (アスペクト比崩壊・継ぎ目露出を招く)。同期先は `Scripts/FlipGravity.xaml` の `ImageBrush.ImageSource` と `Scripts/FlipGravityConstants.ts` の `BG_TILE_W` / `BG_PARALLAX`。
-- **BGM/SE 追加・差替** — `audio/` 配下の `.ogg` + `space.hstf` の SoundComponent 子エンティティ + `Scripts/AudioManager.ts` + `Scripts/FlipGravity.ts` (呼び出し側) の 4 層同期。
-- **難易度カーブ** — `Scripts/FlipGravityConstants.ts` の `SCROLL_SPEEDS` / `SPAWN_INTERVALS` / `LEVEL_THRESHOLDS` (5 要素配列を 3 本)。
-- **障害物パターン** — `Scripts/FlipGravityConstants.ts` の `PATTERNS` 配列 (`level` / `weight` / `obstacles` / `coins`)。Canvas 座標系: cy=100(天井)/cy=300(中央)/cy=500(床)、1 unit = 80px。
+- **Scoring system / lives** — `COIN_SCORE` / `DISTANCE_SCORE_MULT` / `INITIAL_LIVES` / `INVULN_DURATION` in `Scripts/FlipGravityConstants.ts`. Contained in the single Constants file.
+- **Player physics** — `GRAVITY` / `JUMP_VELOCITY` / `MAX_FALL_SPEED` / `FLIP_DURATION` in `Scripts/FlipGravityConstants.ts`. Contained in the single Constants file.
+- **Adding a new ability** — 3-file sync across `Scripts/FlipGravityConstants.ts` + `Scripts/FlipGravity.ts` + `Scripts/FlipGravity.xaml`. Emergency delete (`doEmergencyDelete`) can be used as a template pattern. **Treat [Docs/HUD_BUTTONS.md](HUD_BUTTONS.md) as the canonical source for HUD button rules** (max 4 slots, `flip` is fixed, `ImageBrush` required, a 5th button is forbidden).
+- **Environment visuals** — Generating, replacing, or rethemeing `Background_2.png` / `base2_floor.png` / `base2_ceiling.png` under `images/` **must** go through the [Assistant/skills/bg-aspect-fit/bg-aspect-fit.md](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) pipeline (`generate_gameplan_image_bulk` → `make_image_tileable` → `get_image_tile_score` → `understand_image`). Using `generate_image_bulk` standalone is forbidden (it breaks aspect ratios and exposes seams). Sync targets are `ImageBrush.ImageSource` in `Scripts/FlipGravity.xaml` and `BG_TILE_W` / `BG_PARALLAX` in `Scripts/FlipGravityConstants.ts`.
+- **Adding / replacing BGM and SE** — 4-layer sync across `.ogg` under `audio/` + SoundComponent child entities in `space.hstf` + `Scripts/AudioManager.ts` + the call site in `Scripts/FlipGravity.ts`.
+- **Difficulty curve** — `SCROLL_SPEEDS` / `SPAWN_INTERVALS` / `LEVEL_THRESHOLDS` in `Scripts/FlipGravityConstants.ts` (three 5-element arrays).
+- **Obstacle patterns** — the `PATTERNS` array in `Scripts/FlipGravityConstants.ts` (`level` / `weight` / `obstacles` / `coins`). Canvas coordinate system: cy=100 (ceiling) / cy=300 (center) / cy=500 (floor), 1 unit = 80px.
 
 ## Known Constraints
-変更時に踏みやすい技術制約・ガード条件:
+Technical constraints and guard conditions that are easy to trip over when making changes:
 
-- **`INITIAL_LIVES` は 1〜3 のみ** — `images/heart_0.png`〜`heart_3.png` の 4 段階しか PNG が無いため、4 以上に増やす場合は (1) `heart_4.png` 以上の新規 PNG 追加、(2) `Scripts/FlipGravity.ts:HEART_TEX` 配列の拡張、(3) `updateHeartUI()` の clamp 上限 (現状 3) 引き上げ、の 3 点を同時修正する必要がある。
-- **NoesisGUI: `ImageBrush.ImageSource` は静的リテラル必須** — `Image.Source` の動的バインド (`{Binding}`) は不可。背景や障害物の画像を「動的に差し替える」UI 設計は採用できないため、ImageSource は `"/Root;component/images/foo.png"` 形式の固定文字列で書く。
-- **AudioManager は子エンティティ名の小文字部分一致でバインド** — typo は silent failure (無音)。新規追加時は **"more specific first" 原則** を守ること (例: `doubleflip` 判定を `flip` より先に置かないと `doubleflip` 名コンポが `flipComp` にバインドされる)。
-- **背景タイル幅の整合** — `BG_TILE_W = 844 * 画像幅 / 画像高さ` の式が崩れると継ぎ目に黒線/白線が出る。**画像差替は [Assistant/skills/bg-aspect-fit/bg-aspect-fit.md](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md) 必須** (`generate_image_bulk` 単体使用は禁止)。スキルが `understand_image` で実寸取得 → BG_TILE_W を自動再計算するため、決め打ち値 (`844` など) は使わない。
-- **`PLAYER_SIZE` 変更は XAML 手動同期** — XAML の Border の Width/Height/Margin/RotateTransform は定数バインド不可。`Scripts/FlipGravity.xaml` のプレイヤー Border を手動で同じ値に更新する必要がある。
-- **`MAX_FALL_SPEED` 上限** — `CORRIDOR_H=400px` を 1 フレーム (≈16ms @60fps) で超える値にすると衝突判定がすり抜ける可能性。安全範囲は 500〜1500 程度。
+- **`INITIAL_LIVES` only supports 1–3** — only the 4-step PNG gradient `images/heart_0.png`–`heart_3.png` exists, so to raise it above 3 you must simultaneously: (1) add new PNGs starting from `heart_4.png`, (2) extend the `HEART_TEX` array in `Scripts/FlipGravity.ts`, and (3) raise the clamp upper bound in `updateHeartUI()` (currently 3).
+- **NoesisGUI: `ImageBrush.ImageSource` must be a static literal** — dynamic binding (`{Binding}`) on `Image.Source` is not supported. A UI design that "dynamically swaps" background or obstacle images is not viable; write `ImageSource` as a fixed string of the form `"/Root;component/images/foo.png"`.
+- **AudioManager binds by lowercased substring match on the child entity name** — typos result in a silent failure (no sound). When adding a new entity, follow the **"more specific first" rule** (for example, place the `doubleflip` check before the `flip` check, otherwise a component named `doubleflip` will bind to `flipComp`).
+- **Background tile width must stay consistent** — if the formula `BG_TILE_W = 844 * image_width / image_height` breaks, black/white seam lines appear. **Image replacement must go through [Assistant/skills/bg-aspect-fit/bg-aspect-fit.md](../Assistant/skills/bg-aspect-fit/bg-aspect-fit.md)** (standalone `generate_image_bulk` is forbidden). The skill calls `understand_image` to obtain actual dimensions and recompute BG_TILE_W automatically, so do not use a hard-coded value such as `844`.
+- **Changing `PLAYER_SIZE` requires manual XAML sync** — Width/Height/Margin/RotateTransform on the XAML Border cannot bind to constants. You must manually update the player Border in `Scripts/FlipGravity.xaml` to the same value.
+- **`MAX_FALL_SPEED` upper bound** — a value that covers `CORRIDOR_H=400px` in a single frame (≈16ms @60fps) can tunnel through collision checks. The safe range is roughly 500–1500.
 
 ## What Should NOT Be Changed
-リミックスでも壊さない方が良い構造:
+Structures that are best left intact even when remixing:
 
-- **永続化キー名 (`pvar_fg_highscore` / `pvar_fg_tutorial_done`)** — 既存プレイヤーのハイスコアとチュートリアル状態が消える。
-- **`CANVAS_W=390` / `CANVAS_H=844` (Portrait 390×844)** — XAML 全レイアウトがこの数値に依存。変えると Viewbox 内のすべての Canvas 座標が破綻する。
-- **コリドー境界 (`CEILING_Y=100` / `FLOOR_Y=500`)** — すべてのパターン (PATTERNS 配列の cy 値) と衝突判定がこの座標系に依存。
-- **`AudioManager` のシングルトン構造** — 子エンティティ名前マッチ方式は MHS の `@editor` バインド不要というメリットがあるため、これを別パターンに置き換える理由は通常ない。
-- **`FlipGravityAudioComponent` の `OnEntityStartEvent` 購読** — space.hstf 側で Audio エンティティに本コンポーネントを付けている前提なので、リネーム/削除は実機で音が出なくなる。
+- **Persistence key names (`pvar_fg_highscore` / `pvar_fg_tutorial_done`)** — renaming would wipe existing players' high score and tutorial state.
+- **`CANVAS_W=390` / `CANVAS_H=844` (Portrait 390×844)** — every XAML layout depends on these numbers. Changing them breaks every Canvas coordinate inside the Viewbox.
+- **Corridor boundaries (`CEILING_Y=100` / `FLOOR_Y=500`)** — every pattern (the `cy` values in the PATTERNS array) and the collision logic depends on this coordinate system.
+- **The `AudioManager` singleton structure** — the child-entity name-match approach has the benefit of not requiring MHS `@editor` binding, so there is usually no reason to replace it with a different pattern.
+- **The `OnEntityStartEvent` subscription on `FlipGravityAudioComponent`** — `space.hstf` assumes this component is attached to the Audio entity, so renaming/removing it leaves the build silent at runtime.

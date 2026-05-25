@@ -1,6 +1,6 @@
 ---
 name: customizing-audio
-description: FlipGravity プロジェクトに新しいサウンド（フリップ・ジャンプ・コイン・死亡・雷・スピードアップなどの SE、タイトル/プレイ/リザルトの BGM、ボタン UI 音、ボイス・ジングルなど）を AI 生成して `audio/` に追加し、`space.hstf` に SoundComponent 子エンティティを作成し、`Scripts/AudioManager.ts` に再生メソッドを組み込み、`Scripts/FlipGravity.ts` の所定タイミングから呼び出すまでをワンストップで行うスキル。SE / sfx / sound / audio / BGM / music / voice / TTS / 効果音 / ジングル / ボイス / 鳴き声 / セリフ / 音差し替えの **新規追加・差し替え・発火タイミング設定** に該当する依頼が来た場合、master_coordinator / planning / scripting / task agent は必ず switch_skills でこのスキルをロードして全ステップに従うこと。
+description: One-stop skill for adding new sounds to the FlipGravity project (SE such as flip, jump, coin, death, lightning, speed-up; BGM for title/play/result; button UI sounds; voices and jingles) — AI-generate audio, place it in `audio/`, create a SoundComponent child entity in `space.hstf`, plug a playback method into `Scripts/AudioManager.ts`, and call it at the right point in `Scripts/FlipGravity.ts`. Whenever a request involves **adding, replacing, or wiring playback timings** for SE / sfx / sound / audio / BGM / music / voice / TTS / sound effects / jingles / voice lines / cries / dialogue / sound swaps, the master_coordinator / planning / scripting / task agent must load this skill via switch_skills and follow every step.
 version: 3.0.0
 include: as_needed
 agents:
@@ -26,32 +26,32 @@ local_tools:
 
 # Customizing Audio (FlipGravity)
 
-「**音を生成して鳴らせるまで**」を 1 スキルで完結させる。
-`generate_sfx_audio` / `generate_ambient_audio` / `generate_tts_audio` を呼び出して `.wav` を `audio/` に保存し、`space.hstf` の `Audio` エンティティ配下に SoundComponent 子エンティティを作成 (or 既存の `audioSource` を再バインド)、`Scripts/AudioManager.ts` への再生メソッド追加と `Scripts/FlipGravity.ts` の発火タイミング配線まで行う。
+A single skill that completes the loop "**from generating a sound to playing it**".
+Call `generate_sfx_audio` / `generate_ambient_audio` / `generate_tts_audio` to save a `.wav` under `audio/`, create a SoundComponent child entity under the `Audio` entity in `space.hstf` (or re-bind an existing `audioSource`), add a playback method to `Scripts/AudioManager.ts`, and wire the firing point in `Scripts/FlipGravity.ts`.
 
-mole3 プロジェクトと同じパターンで動作する（`audioSource` プロパティ setter に MHS の ID バインドを任せる）。
+Operates with the same pattern as the mole3 project (the `audioSource` property setter delegates ID binding to MHS).
 
-## トリガー（このスキルが必ず発火する条件）
+## Triggers (conditions that always fire this skill)
 
-- 「**フリップ音**をもっとカッコよく差し替えて」
-- 「**ダブルフリップ**専用の派手なジングルを追加して」
-- 「**ジャンプ音**をかわいい効果音に変えて」
-- 「**コイン取得時**にキラキラ音、10 枚ごとに **パワーアップ音** を鳴らして」
-- 「**死亡時**のドラマチックな SE を生成して入れて」
-- 「**雷エフェクト**の派手な SE を追加して」
-- 「**プレイ中 BGM** を 30 秒のループ素材に差し替えて」
-- 「**リザルト画面**にファンファーレ・ボイスを追加して」
-- 一般化: 効果音 / SE / sfx / sound / BGM / music / voice / TTS / ボイス / 鳴き声 / セリフ / ジングル の追加・差し替え・新規発火タイミング設定全般
+- "Please replace the **flip sound** with something cooler"
+- "Add a flashy jingle dedicated to **double flip**"
+- "Change the **jump sound** to a cute sound effect"
+- "On **coin pickup** play a sparkle, every 10 coins play a **powerup sound**"
+- "Generate a dramatic **death** SE and add it"
+- "Add a flashy SE to the **lightning effect**"
+- "Replace the **in-play BGM** with a 30-second looping track"
+- "Add a fanfare / voice to the **result screen**"
+- Generalized: any add / replace / new firing-point wiring for sound effects / SE / sfx / sound / BGM / music / voice / TTS / voice lines / cries / dialogue / jingles
 
-## 重要: ユーザーに手作業を依頼しない
+## Important: do not delegate manual work to the user
 
-全ステップを **AI Assistant 自身で実行する**。`space.hstf` への子エンティティ追加・`audioSource` 設定も新エディタ native tools で完結する。
+**The AI Assistant executes every step itself**. Adding child entities to `space.hstf` and setting `audioSource` is also completed in the new editor's native tools.
 
-旧エディタでの手作業依頼は **禁止**（typo silent failure 事故が発生する）。
+Delegating manual work in the legacy editor is **forbidden** (it causes typo-driven silent failures).
 
-## 前提アーキテクチャ
+## Architecture
 
-FlipGravity のオーディオは **シングルトン `FlipGravityAudioManager` + 子エンティティ名前発見** 方式（mole3 と同じ）。実装本体は `Scripts/AudioManager.ts`、配線フックは `Scripts/FlipGravity.ts`。
+FlipGravity audio uses **a singleton `FlipGravityAudioManager` + child-entity name discovery** (same as mole3). The implementation lives in `Scripts/AudioManager.ts`, and the wiring hook is in `Scripts/FlipGravity.ts`.
 
 ```
 Scripts/FlipGravity.ts
@@ -61,75 +61,75 @@ Scripts/FlipGravity.ts
                                 └── ...
 ```
 
-`FlipGravityAudioComponent` (space.hstf の `Audio` エンティティに付与) が `OnEntityStartEvent` で `this.entity.getChildren()` を走査し、各子エンティティ名を **小文字化 → 部分一致** でフィールドにバインドする。
+`FlipGravityAudioComponent` (attached to the `Audio` entity in `space.hstf`) traverses `this.entity.getChildren()` on `OnEntityStartEvent` and binds each child entity name to a field via **lowercase substring match**.
 
-### 4 層同期
+### 4-layer sync
 
-| 層 | 編集対象 | 内容 |
+| Layer | Edit target | Content |
 |---|---|---|
-| 1. **アセット** | `audio/<name>.wav` | AI 生成 (`generate_sfx_audio` 等) → `build_assets` |
-| 2. **エンティティ** | `space.hstf` の `Audio` 子エンティティ | `audioSource: "audio/<name>.wav"` で SoundComponent をバインド |
-| 3. **再生 API** | `Scripts/AudioManager.ts` | `Maybe<SoundComponent>` フィールド + 名前マッチ if 分岐 + `playXxx()` |
-| 4. **ゲーム配線** | `Scripts/FlipGravity.ts`（または他のスクリプト） | `GameAudio.playXxx()` の呼び出し |
+| 1. **Asset** | `audio/<name>.wav` | AI-generate (`generate_sfx_audio` etc.) → `build_assets` |
+| 2. **Entity** | `Audio` child entity in `space.hstf` | Bind a SoundComponent with `audioSource: "audio/<name>.wav"` |
+| 3. **Playback API** | `Scripts/AudioManager.ts` | `Maybe<SoundComponent>` field + name-match if branches + `playXxx()` |
+| 4. **Game wiring** | `Scripts/FlipGravity.ts` (or another script) | Call `GameAudio.playXxx()` |
 
-差し替えのみなら層 2 の `audioSource` 再バインドだけで完了（層 3・4 はスキップ可）。
+For replacement only, re-binding `audioSource` in layer 2 is enough (layers 3 and 4 can be skipped).
 
-## 既存音資産一覧と長さリファレンス（2026-05 時点）
+## Existing audio inventory and duration reference (as of 2026-05)
 
-space.hstf 側の対応エンティティ（PascalCase）: `TitleBgm`, `PlayingBgm`, `ResultBgm`, `ButtonSe`, `CoinSe`, `DeathSe`, `DoubleFlipSe`, `FlipSe`, `SpeedupSe` ほか。
+Corresponding entities in space.hstf (PascalCase): `TitleBgm`, `PlayingBgm`, `ResultBgm`, `ButtonSe`, `CoinSe`, `DeathSe`, `DoubleFlipSe`, `FlipSe`, `SpeedupSe`, etc.
 
-AudioManager の名前マッチキーワード: `bgm+title`, `bgm+play`, `bgm+result`, `doubleflip` / `double_flip`, `flip`, `jump`, `coin`, `death`, `lightning`, `speedup` / `speed_up`, `button` / `click`。
+AudioManager name-match keywords: `bgm+title`, `bgm+play`, `bgm+result`, `doubleflip` / `double_flip`, `flip`, `jump`, `coin`, `death`, `lightning`, `speedup` / `speed_up`, `button` / `click`.
 
-### SE 一覧（連続発火・短尺）
+### SE list (continuous-firing, short)
 
-| エンティティ | artifact | 長さ | 差し替え時の推奨 duration |
+| Entity | Artifact | Length | Recommended duration on replacement |
 |---|---|---|---|
-| ButtonSe | `button_se_ogg.ogg` | **0.06 秒** | `0.1` |
-| DoubleFlipSe | `double_flip_se_ogg.ogg` | **0.10 秒** | `0.15` |
-| FlipSe | `flip_se_ogg.ogg` | **0.12 秒** | `0.2` |
-| CoinSe | `coin_se_ogg.ogg` | **0.20 秒** | `0.3` |
-| SpeedupSe | `speedup_se_ogg.ogg` | **0.30 秒** | `0.4` |
-| DeathSe | `death_se_ogg.ogg` | **0.40 秒** | `0.5` |
+| ButtonSe | `button_se_ogg.ogg` | **0.06 s** | `0.1` |
+| DoubleFlipSe | `double_flip_se_ogg.ogg` | **0.10 s** | `0.15` |
+| FlipSe | `flip_se_ogg.ogg` | **0.12 s** | `0.2` |
+| CoinSe | `coin_se_ogg.ogg` | **0.20 s** | `0.3` |
+| SpeedupSe | `speedup_se_ogg.ogg` | **0.30 s** | `0.4` |
+| DeathSe | `death_se_ogg.ogg` | **0.40 s** | `0.5` |
 
-### BGM 一覧（ループ素材）
+### BGM list (looping tracks)
 
-| エンティティ | artifact | 長さ | 差し替え時の推奨 duration |
+| Entity | Artifact | Length | Recommended duration on replacement |
 |---|---|---|---|
-| ResultBgm | `result_bgm_ogg.ogg` / `result_bgm_2_ogg.ogg` | **14.28 秒** | `15` |
-| TitleBgm | `title_bgm_ogg.ogg` / `title_bgm_2_ogg.ogg` | **24.36 秒** | `25` |
-| (メイン) | `bgm_main_ogg.ogg` | **27.43 秒** | `28` |
-| PlayingBgm | `playing_bgm_ogg.ogg` / `playing_bgm_2_ogg.ogg` | **59.80 秒** | `60` |
+| ResultBgm | `result_bgm_ogg.ogg` / `result_bgm_2_ogg.ogg` | **14.28 s** | `15` |
+| TitleBgm | `title_bgm_ogg.ogg` / `title_bgm_2_ogg.ogg` | **24.36 s** | `25` |
+| (main) | `bgm_main_ogg.ogg` | **27.43 s** | `28` |
+| PlayingBgm | `playing_bgm_ogg.ogg` / `playing_bgm_2_ogg.ogg` | **59.80 s** | `60` |
 
-**新規ファイルは `_ogg` 接尾辞を付けない**（レガシー命名なので継承不要）。`audio/origin/` は **過去のソース退避フォルダ**で、ビルドパイプラインから切断済み（読むだけ可、新規書き込み禁止）。
+**Do not add the `_ogg` suffix to new files** (legacy naming, no need to inherit). `audio/origin/` is **a historical source-stash folder** disconnected from the build pipeline (read-only — do not write new files there).
 
 ---
 
-## ワークフロー
+## Workflow
 
-以下を **必ずこの順序** で実行する。
+Always execute the following **in order**.
 
-### Step 1: 音種別を決める
+### Step 1: Decide the kind of sound
 
-| ユーザーが欲しい音 | 使用ツール |
+| What the user wants | Tool to use |
 |---|---|
-| 効果音・打撃音・短いジングル・コイン音・コミカルな音 | **`generate_sfx_audio`** |
-| BGM・環境音・15 秒以上のループ素材 | **`generate_ambient_audio`** |
-| キャラのセリフ・"Get Ready!" などの掛け声 | **`generate_tts_audio`**（事前に `list_available_voices` で `wit*` ボイス取得） |
+| Sound effects, impact sounds, short jingles, coin sounds, comical sounds | **`generate_sfx_audio`** |
+| BGM, ambient sounds, looping tracks 15 seconds or longer | **`generate_ambient_audio`** |
+| Character dialogue, calls such as "Get Ready!" | **`generate_tts_audio`** (call `list_available_voices` in advance to obtain a `wit*` voice) |
 
-### Step 2: ファイル名と配置先の決定
+### Step 2: Decide the file name and destination
 
-- **配置先**: `audio/<name>.wav`（`audio/` 直下、サブディレクトリ無し、`audio/origin/` 不可）
-- **命名規則**: **snake_case + `.wav`**、`_ogg` 接尾辞は **付けない**
-  - SE: `<name>_se.wav`（例: `powerup_se.wav`）
-  - BGM: `<name>_bgm.wav`（例: `boss_bgm.wav`）
-  - Voice: `voice_<text>.wav`（例: `voice_get_ready.wav`）
-- 既存音と重複しないか `glob_local_files({pattern: "audio/*"})` で確認
+- **Destination**: `audio/<name>.wav` (directly under `audio/`, no subdirectories, `audio/origin/` not allowed)
+- **Naming rule**: **snake_case + `.wav`**, do **not** add the `_ogg` suffix
+  - SE: `<name>_se.wav` (example: `powerup_se.wav`)
+  - BGM: `<name>_bgm.wav` (example: `boss_bgm.wav`)
+  - Voice: `voice_<text>.wav` (example: `voice_get_ready.wav`)
+- Check `glob_local_files({pattern: "audio/*"})` to make sure the name does not collide with an existing sound
 
-#### 差し替えの場合の補足
+#### Note for replacement
 
-既存音（例: `flip_se_ogg.ogg`）を差し替えるときも、新 wav は **`_ogg` を含まない簡潔名**（例: `audio/flip_se.wav`）で出力する。Step 5 で SoundComponent の `audioSource` を新 wav に張り替える。旧 `_ogg.ogg` artifact は orphan になるが無害。
+When replacing an existing sound (e.g. `flip_se_ogg.ogg`), still output the new wav with **a concise name that does not include `_ogg`** (example: `audio/flip_se.wav`). In Step 5, re-point the SoundComponent's `audioSource` to the new wav. The old `_ogg.ogg` artifact becomes orphaned but is harmless.
 
-### Step 3: AI で `.wav` 生成
+### Step 3: Generate the `.wav` with AI
 
 #### SFX
 
@@ -141,25 +141,25 @@ generate_sfx_audio({
 })
 ```
 
-**duration 決定のルール**:
+**Rules for choosing duration**:
 
-1. **ユーザーが秒数を明示している** → その値を使う（例:「0.5 秒の派手なジングルに」→ `duration: 0.5`）
-2. **既存 SE / BGM の差し替え（明示なし）** → **「既存音資産一覧と長さリファレンス」表の「差し替え時の推奨 duration」を使う**（既存と同じ感覚を維持するため）
-   - 例: FlipSe 差し替え依頼で秒数指定なし → 推奨 `0.2`（既存が 0.12s）
-   - 例: CoinSe 差し替え依頼で秒数指定なし → 推奨 `0.3`（既存が 0.20s）
-3. **新規追加（明示なし）** → 用途に応じて以下のデフォルトを使う:
-   - 連続発火 SE (フリップ・ジャンプ・コイン系): `0.2〜0.4`
-   - 単発 SE (死亡・スピードアップ・雷系): `0.4〜0.7`
-   - ジングル (ボーナス・フィーバー系): `1.0〜1.5`
-   - ボタン UI 音: `0.1`
+1. **The user explicitly specifies a length** → use that value (e.g. "to a 0.5-second flashy jingle" → `duration: 0.5`)
+2. **Replacing an existing SE / BGM with no explicit length** → **use the "Recommended duration on replacement" column from the "Existing audio inventory and duration reference" table** (to maintain the same feel as the existing sound)
+   - Example: replacing FlipSe with no length specified → recommended `0.2` (existing is 0.12s)
+   - Example: replacing CoinSe with no length specified → recommended `0.3` (existing is 0.20s)
+3. **Newly adding with no explicit length** → use the following defaults per use case:
+   - Continuous-firing SE (flip / jump / coin): `0.2–0.4`
+   - One-shot SE (death / speed-up / lightning): `0.4–0.7`
+   - Jingle (bonus / fever): `1.0–1.5`
+   - Button UI sound: `0.1`
 
-**プロンプトのコツ**:
-- 英語で書く（日本語より精度が出る）
-- **長さを秒で明示** — `prompt` 内にも `"X seconds maximum"` を入れて `duration` 値と一致させる（duration だけだとモデルが上限以内で大きく下回ることがあるため、prompt 側からも誘導）
-- **連続発火 SFX は必ず `"extremely short"` `"single instant burst"` `"X seconds maximum"` を含める** — モデルが秒数指定を緩く解釈して 5〜10 秒の長尺音を出すことがあるため
-- **`duration` パラメータ必須**（公式未文書化だが実証済みで上限値として機能する）
-- **音色形容詞**: retro arcade, 8-bit, chiptune, punchy, snappy, bright, satisfying, woosh, sparkle, futuristic
-- **避ける**: realistic / scary / long / sustained / loop / ambient
+**Prompt tips**:
+- Write in English (precision is higher than Japanese)
+- **Explicitly specify the length in seconds** — include `"X seconds maximum"` inside the `prompt` matching the `duration` value (with `duration` alone the model can fall well below the cap, so steer from the prompt side too)
+- **For continuous-firing SFX, always include `"extremely short"`, `"single instant burst"`, and `"X seconds maximum"`** — the model can interpret the seconds loosely and produce 5–10 second long sounds
+- **The `duration` parameter is required** (officially undocumented but empirically works as an upper bound)
+- **Tone adjectives**: retro arcade, 8-bit, chiptune, punchy, snappy, bright, satisfying, woosh, sparkle, futuristic
+- **Avoid**: realistic / scary / long / sustained / loop / ambient
 
 #### Ambient (BGM)
 
@@ -170,16 +170,16 @@ generate_ambient_audio({
 })
 ```
 
-**長さの決定ルール**（SFX と同じ方針）:
+**Rules for length** (same policy as SFX):
 
-1. **ユーザーが秒数を明示している** → その値を使う
-2. **既存 BGM の差し替え（明示なし）** → 「既存音資産一覧と長さリファレンス」表の「差し替え時の推奨 duration」を使う
-   - 例: TitleBgm 差し替え → 推奨 `25`（既存が 24.36s）
-   - 例: PlayingBgm 差し替え → 推奨 `60`（既存が 59.80s）
-3. **新規追加（明示なし）** → `25` 秒をデフォルト
+1. **The user explicitly specifies a length** → use that value
+2. **Replacing an existing BGM with no explicit length** → use the "Recommended duration on replacement" column from the "Existing audio inventory and duration reference" table
+   - Example: replacing TitleBgm → recommended `25` (existing is 24.36s)
+   - Example: replacing PlayingBgm → recommended `60` (existing is 59.80s)
+3. **Newly adding with no explicit length** → default to `25` seconds
 
-- 必ず `"looping"` を含める
-- prompt 末尾にも `"<N> seconds"` を入れて誘導する
+- Always include `"looping"`
+- Include `"<N> seconds"` at the end of the prompt to steer the length
 
 #### TTS
 
@@ -192,30 +192,30 @@ generate_tts_audio({
 })
 ```
 
-- `wit*` 以外のボイスは動作しない
+- Voices outside `wit*` will not work
 
-### Step 4: アセット登録
+### Step 4: Register the asset
 
 ```
 build_assets({inputs: ["audio/<name>.wav"]})
 ```
 
-これで `audio/<name>.wav.assetmeta` が生成 / 更新される。
+This generates / updates `audio/<name>.wav.assetmeta`.
 
-### Step 5: SoundComponent の作成 or 再バインド（mole3 と同じパターン）
+### Step 5: Create or re-bind a SoundComponent (same pattern as mole3)
 
-**差し替えの場合**: 既存 SoundComponent エンティティを find して `audioSource` を新 wav に張り替えるだけ。
+**For replacement**: find the existing SoundComponent entity and re-point its `audioSource` to the new wav.
 
-**新規追加の場合**: 子エンティティを作成して `audioSource` を新 wav にバインド。
+**For new addition**: create a child entity and bind its `audioSource` to the new wav.
 
-#### 差し替えワークフロー
+#### Replacement workflow
 
 ```
-# 1. 既存エンティティ ID を取得（例: FlipSe）
+# 1. Get the existing entity ID (e.g. FlipSe)
 find_entity({target: "FlipSe", searchMethod: "by_name", template_path: "space.hstf"})
 → <flipSeEntityId>
 
-# 2. audioSource を新 wav に張り替え（MHS が soundAsset の ID バインドを自動更新）
+# 2. Re-point audioSource to the new wav (MHS auto-updates the soundAsset ID binding)
 bulk_set_entity_component_properties({
   entity_path: "<flipSeEntityId>",
   template_path: "space.hstf",
@@ -227,16 +227,16 @@ bulk_set_entity_component_properties({
 template_save({template_path: "space.hstf"})
 ```
 
-→ **これで完了**。MHS が `audio/flip_se.wav.assetmeta` の id を読み取って SoundComponent の `soundAsset.ingestionId` / `packageOrRemoteId` / `targetId` を自動でバインドする。
+→ **Done**. MHS reads the id from `audio/flip_se.wav.assetmeta` and automatically binds the SoundComponent's `soundAsset.ingestionId` / `packageOrRemoteId` / `targetId`.
 
-#### 新規追加ワークフロー
+#### New-addition workflow
 
 ```
-# 1. Audio 親エンティティを取得
+# 1. Get the Audio parent entity
 find_entity({target: "Audio", searchMethod: "by_name", template_path: "space.hstf"})
 → <audioEntityId>
 
-# 2. 子エンティティ作成（PascalCase 名前で）
+# 2. Create the child entity (with a PascalCase name)
 create_entity({
   parent_entity_path: "<audioEntityId>",
   template_path: "space.hstf",
@@ -244,50 +244,50 @@ create_entity({
 })
 → <newEntityId>
 
-# 3. SoundComponent 追加
+# 3. Add a SoundComponent
 add_component_to_entity({
   entity_path: "<newEntityId>",
   template_path: "space.hstf",
   componentType: "SoundComponent"
 })
 
-# 4. プロパティ設定（audioSource setter に ID バインドを任せる）
+# 4. Set properties (delegate ID binding to the audioSource setter)
 bulk_set_entity_component_properties({
   entity_path: "<newEntityId>",
   template_path: "space.hstf",
   properties: {
     "SoundComponent.audioSource": "audio/powerup_se.wav",
     "SoundComponent.soundEmitterType": "NonSpatial",
-    "SoundComponent.loop": false           // BGM なら true
+    "SoundComponent.loop": false           // true for BGM
   }
 })
 
 template_save({template_path: "space.hstf"})
 ```
 
-#### 検証
+#### Verify
 
 ```
 find_entity({target: "PowerupSe", searchMethod: "by_name", template_path: "space.hstf"})
 ```
 
-→ 作成したエンティティが返れば成功。typo していたら `modify_entity` で `name` を修正し再度 `template_save`。
+→ If the created entity is returned, success. If there is a typo, fix the `name` with `modify_entity` and `template_save` again.
 
-**名前マッチ規則**: AudioManager は子エンティティ名を **小文字化して `lname.includes(...)` で部分一致** する（例: `PowerupSe` → `'powerupse'` → `lname.includes('powerup')` でマッチ）。
+**Name-match rule**: AudioManager **lowercases the child entity name and matches via `lname.includes(...)`** (e.g. `PowerupSe` → `'powerupse'` → matches `lname.includes('powerup')`).
 
-### Step 6: `Scripts/AudioManager.ts` に再生メソッド追加（新規追加時のみ）
+### Step 6: Add a playback method to `Scripts/AudioManager.ts` (new addition only)
 
-差し替えのみなら **このステップは不要**（既存 SoundComponent の `audioSource` を張り替えただけで、AudioManager の名前バインドはそのまま動く）。
+For replacement only, **this step is unnecessary** (the existing SoundComponent's `audioSource` was re-pointed, and the AudioManager name binding still works as-is).
 
-新規追加時のみ、`AudioManager.ts` に **4 箇所** の編集を入れる:
+For a new addition, make **4 edits** in `AudioManager.ts`:
 
-#### 6-1. プロパティ追加
+#### 6-1. Add a property
 
 ```typescript
 private powerupComp: Maybe<SoundComponent> = null;
 ```
 
-#### 6-2. `initialize()` の名前マッチに分岐追加
+#### 6-2. Add a branch to the name match in `initialize()`
 
 ```typescript
 } else if (lname.includes('powerup') || lname.includes('power_up')) {
@@ -295,164 +295,164 @@ private powerupComp: Maybe<SoundComponent> = null;
 }
 ```
 
-**順序の注意 ("more specific first" 原則)**: 派生語を基本語より **先に** 判定する（例: `doubleflip` → `flip` の順、`bigjump` → `jump` の順）。違反すると派生語が基本語の Comp フィールドにバインドされて silent failure。
+**Ordering note ("more specific first" rule)**: judge a derived word **before** the base word (e.g. `doubleflip` before `flip`, `bigjump` before `jump`). Violating this binds the derived word to the base word's Comp field, causing a silent failure.
 
-#### 6-3. `playXxx()` メソッド追加
+#### 6-3. Add a `playXxx()` method
 
 ```typescript
 playPowerup(): void { this.playSfx('powerup', this.powerupComp); }
 ```
 
-BGM 用なら `switchBGM('boss', this.bossBgmComp)` を使う。
+For BGM use `switchBGM('boss', this.bossBgmComp)`.
 
-#### 6-4. `GameAudio` オブジェクトに公開
+#### 6-4. Expose on the `GameAudio` object
 
 ```typescript
 export const GameAudio = {
-  // ... 既存 ...
+  // ... existing ...
   playPowerup: () => FlipGravityAudioManager.getInstance().playPowerup(),
 };
 ```
 
-### Step 7: `Scripts/FlipGravity.ts` に呼び出し配線（新規追加時のみ）
+### Step 7: Wire the call site in `Scripts/FlipGravity.ts` (new addition only)
 
-代表的なフック箇所（行番号は 2026-05 時点）:
+Representative hook points (line numbers as of 2026-05):
 
-| 鳴らしたいタイミング | 編集箇所 | 既存例 |
+| When to play | Edit location | Existing example |
 |---|---|---|
-| タイトル画面表示 | `Scripts/FlipGravity.ts:731` | `GameAudio.playTitleBGM()` |
-| ゲーム開始 | `Scripts/FlipGravity.ts:780` | `GameAudio.playPlayBGM()` |
-| 死亡時 | `Scripts/FlipGravity.ts:831, 872` | `GameAudio.playDeath()` |
-| リザルト表示 | `Scripts/FlipGravity.ts:908` | `GameAudio.playResultBGM()` |
-| 重力フリップ | `Scripts/FlipGravity.ts:1022, 1030` | `GameAudio.playFlip()` / `playDoubleFlip()` |
-| ジャンプ | `Scripts/FlipGravity.ts:1057` | `GameAudio.playJump()` |
-| 雷エフェクト | `Scripts/FlipGravity.ts:1150` | `GameAudio.playLightning()` |
-| スピードアップ | `Scripts/FlipGravity.ts:1232` | `GameAudio.playSpeedup()` |
-| コイン取得 | `Scripts/FlipGravity.ts:1389` | `GameAudio.playCoin()` |
-| ボタンタップ全般 | `Scripts/FlipGravity.ts:632, 640, 643, 671, 677, 683` | `GameAudio.playButton()` |
+| Title screen display | `Scripts/FlipGravity.ts:731` | `GameAudio.playTitleBGM()` |
+| Game start | `Scripts/FlipGravity.ts:780` | `GameAudio.playPlayBGM()` |
+| On death | `Scripts/FlipGravity.ts:831, 872` | `GameAudio.playDeath()` |
+| Result display | `Scripts/FlipGravity.ts:908` | `GameAudio.playResultBGM()` |
+| Gravity flip | `Scripts/FlipGravity.ts:1022, 1030` | `GameAudio.playFlip()` / `playDoubleFlip()` |
+| Jump | `Scripts/FlipGravity.ts:1057` | `GameAudio.playJump()` |
+| Lightning effect | `Scripts/FlipGravity.ts:1150` | `GameAudio.playLightning()` |
+| Speed-up | `Scripts/FlipGravity.ts:1232` | `GameAudio.playSpeedup()` |
+| Coin pickup | `Scripts/FlipGravity.ts:1389` | `GameAudio.playCoin()` |
+| Any button tap | `Scripts/FlipGravity.ts:632, 640, 643, 671, 677, 683` | `GameAudio.playButton()` |
 
-**例**: 「コイン 10 枚ごとにパワーアップ音」なら `Scripts/FlipGravity.ts:1389` の `GameAudio.playCoin()` 直後に挿入:
+**Example**: for "play a powerup sound every 10 coins", insert right after `GameAudio.playCoin()` at `Scripts/FlipGravity.ts:1389`:
 
 ```typescript
 GameAudio.playCoin();
 if (this.coinsCollected % 10 === 0) GameAudio.playPowerup();
 ```
 
-### Step 8: チェックリスト
+### Step 8: Checklist
 
-#### 差し替えの場合（最小ケース）
+#### For replacement (minimal case)
 
-- [ ] 新 wav が `audio/<name>.wav`（`_ogg` 不要、`audio/origin/` 不可）に配置されている
-- [ ] `build_assets({inputs: ["audio/<name>.wav"]})` 実行済み
-- [ ] 既存 SoundComponent エンティティの `audioSource` が新 wav に張り替えられている (`bulk_set_entity_component_properties`)
-- [ ] `template_save` 実行済み
+- [ ] The new wav is placed at `audio/<name>.wav` (`_ogg` not needed, `audio/origin/` not allowed)
+- [ ] `build_assets({inputs: ["audio/<name>.wav"]})` has been run
+- [ ] The existing SoundComponent entity's `audioSource` has been re-pointed to the new wav (`bulk_set_entity_component_properties`)
+- [ ] `template_save` has been run
 
-#### 新規追加の場合（4 層同期）
+#### For new addition (4-layer sync)
 
-- [ ] **層 1**: `audio/<name>.wav` が `audio/` 直下に存在し、`build_assets` で assetmeta 生成済み
-- [ ] **層 2**: `space.hstf` の `Audio` エンティティ配下に SoundComponent 子エンティティが追加され、`audioSource: "audio/<name>.wav"` でバインド済み。エンティティ名にマッチ用キーワード（小文字部分一致）を含む。`find_entity` で綴り検証済み
-- [ ] **層 3**: `Scripts/AudioManager.ts` に (a) `Maybe<SoundComponent>` フィールド、(b) `initialize()` の `lname.includes(...)` 分岐（"more specific first" 順序）、(c) `playXxx()` メソッド、(d) ファイル末尾 `GameAudio` エントリ が **すべて** 揃っている
-- [ ] **層 4**: 呼び出し側（例: `Scripts/FlipGravity.ts`）で `GameAudio.playXxx()` を発火している
+- [ ] **Layer 1**: `audio/<name>.wav` exists directly under `audio/` and `build_assets` has generated the assetmeta
+- [ ] **Layer 2**: a SoundComponent child entity is added under the `Audio` entity in `space.hstf`, bound with `audioSource: "audio/<name>.wav"`. The entity name contains a match keyword (lowercase substring match). The spelling has been verified with `find_entity`.
+- [ ] **Layer 3**: `Scripts/AudioManager.ts` has **all** of: (a) a `Maybe<SoundComponent>` field, (b) an `lname.includes(...)` branch in `initialize()` (with "more specific first" ordering), (c) a `playXxx()` method, (d) a `GameAudio` entry at the bottom of the file
+- [ ] **Layer 4**: the caller (e.g. `Scripts/FlipGravity.ts`) fires `GameAudio.playXxx()`
 
-### Step 9: 検証
+### Step 9: Verify
 
-`build_assets` でエラーが出ないことを確認。可能なら以下も実機で確認するようユーザーに依頼:
+Confirm that `build_assets` runs without errors. If possible, ask the user to verify the following on device too:
 
-1. **エンティティ確認** — Step 5 で `space.hstf` に追加 / 編集した SoundComponent エンティティが正しい綴りで存在し、`audioSource` が `audio/<name>.wav` を指している
-2. **動作確認** — 該当フックを発火させて音が鳴り、**連続発火の場合は意図通り一瞬で終わる**こと（5 秒以上鳴り続けたら `audio/<name>.wav` を再生成）
-3. **ログ確認** — コンソールに `[FlipAudio] playSfx(xxx) initialized=true comp=true` `[FlipAudio] playSfx(xxx) play() succeeded` が出ていること。`comp=false` なら層 2 か層 3 の名前マッチで失敗
+1. **Entity check** — the SoundComponent entity added / edited in Step 5 exists in `space.hstf` with the correct spelling, and `audioSource` points to `audio/<name>.wav`
+2. **Behavior check** — trigger the relevant hook and confirm the sound plays. **For continuous-firing cases, confirm it ends instantly as intended** (if it keeps playing for 5+ seconds, regenerate `audio/<name>.wav`)
+3. **Log check** — the console shows `[FlipAudio] playSfx(xxx) initialized=true comp=true` and `[FlipAudio] playSfx(xxx) play() succeeded`. If `comp=false`, the name match in layer 2 or layer 3 failed
 
 ---
 
-## 命名規則まとめ
+## Naming conventions summary
 
-| 種類 | 例 | 規則 |
+| Kind | Example | Rule |
 |---|---|---|
-| ファイル名（wav） | `flip_se.wav`, `playing_bgm.wav`, `voice_get_ready.wav` | **snake_case + .wav**、`_ogg` 接尾辞は **付けない** |
-| エンティティ名 (space.hstf) | `FlipSe`, `PlayingBgm`, `VoiceGetReady` | **PascalCase** |
-| AudioManager プロパティ | `flipComp`, `playBgmComp`, `voiceGetReadyComp` | **camelCase + Comp 接尾辞** |
-| 名前マッチ判定 | `lname.includes('flip')`, `lname.includes('bgm') && lname.includes('play')` | **全部小文字化、部分一致** |
-| 再生メソッド | `playFlip()`, `playPlayBGM()`, `playVoiceGetReady()` | **playPascalCase** |
-| GameAudio キー | `playFlip`, `playPlayBGM` | **playPascalCase** |
+| File name (wav) | `flip_se.wav`, `playing_bgm.wav`, `voice_get_ready.wav` | **snake_case + .wav**, do **not** add the `_ogg` suffix |
+| Entity name (space.hstf) | `FlipSe`, `PlayingBgm`, `VoiceGetReady` | **PascalCase** |
+| AudioManager property | `flipComp`, `playBgmComp`, `voiceGetReadyComp` | **camelCase + Comp suffix** |
+| Name-match check | `lname.includes('flip')`, `lname.includes('bgm') && lname.includes('play')` | **All lowercased, substring match** |
+| Playback method | `playFlip()`, `playPlayBGM()`, `playVoiceGetReady()` | **playPascalCase** |
+| GameAudio key | `playFlip`, `playPlayBGM` | **playPascalCase** |
 
-レガシー `<name>_ogg.ogg` は既存ファイルのみ存続。新規ファイルは `_ogg` を付けない。
+Legacy `<name>_ogg.ogg` survives only for existing files. New files must not use the `_ogg` suffix.
 
 ---
 
-## 音響パラメータの目安（新規追加時のデフォルト）
+## Audio parameter guidelines (defaults for new additions)
 
-差し替えの場合は冒頭の「既存音資産一覧と長さリファレンス」表を優先する。新規追加の場合のみ以下のデフォルトを使う。
+For replacement, prefer the "Existing audio inventory and duration reference" table at the top. Use the defaults below only for new additions.
 
-| 用途 | 長さ (duration) | volume | pitch |
+| Use | Length (duration) | volume | pitch |
 |---|---|---|---|
-| フリップ音（連続発火 SFX） | `0.2`（既存 FlipSe = 0.12s） | `SE_VOLUME = 0.5` | 一定 |
-| ジャンプ音 | `0.2` | 0.5 | 一定 |
-| コイン取得音 | `0.3`（既存 CoinSe = 0.20s） | 0.5 | コンボ連動なら 1.0→1.4 |
-| 死亡 SE | `0.5`（既存 DeathSe = 0.40s） | 0.5 | 一定 |
-| ボタン SE | `0.1`（既存 ButtonSe = 0.06s） | 0.5 | 一定 |
-| 雷 / スピードアップ SE | `0.4`（既存 SpeedupSe = 0.30s） | 0.5 | 一定 |
-| ジングル (ボーナス・フィーバー等) | `1.2` | 0.5 | 一定 |
-| TTS セリフ | テキスト依存 (duration 指定不要) | 0.5 | 一定 |
-| ループ BGM | `25`（既存タイトル/メイン基準） | `BGM_VOLUME = 0.3`（クロスフェード 1.8s） | 一定 |
+| Flip sound (continuous-firing SFX) | `0.2` (existing FlipSe = 0.12s) | `SE_VOLUME = 0.5` | Constant |
+| Jump sound | `0.2` | 0.5 | Constant |
+| Coin pickup sound | `0.3` (existing CoinSe = 0.20s) | 0.5 | If combo-linked, 1.0→1.4 |
+| Death SE | `0.5` (existing DeathSe = 0.40s) | 0.5 | Constant |
+| Button SE | `0.1` (existing ButtonSe = 0.06s) | 0.5 | Constant |
+| Lightning / Speed-up SE | `0.4` (existing SpeedupSe = 0.30s) | 0.5 | Constant |
+| Jingle (bonus, fever, etc.) | `1.2` | 0.5 | Constant |
+| TTS dialogue | Depends on text (duration not required) | 0.5 | Constant |
+| Looping BGM | `25` (based on existing title / main) | `BGM_VOLUME = 0.3` (crossfade 1.8s) | Constant |
 
-`AudioManager.ts` 上部の定数 (`BGM_VOLUME`, `SE_VOLUME`, `BGM_FADE_IN`, `BGM_FADE_OUT`) で全体調整可能。
+Constants at the top of `AudioManager.ts` (`BGM_VOLUME`, `SE_VOLUME`, `BGM_FADE_IN`, `BGM_FADE_OUT`) can be tweaked for global adjustments.
 
 ---
 
-## アンチパターン
+## Anti-patterns
 
-| やってはいけないこと | 理由 |
+| Do not do this | Reason |
 |---|---|
-| **`audio/origin/` に新音源を書く** | ⚠ **silent failure 直結** (2026-05-24 11:53 実例)。`audio/origin/` は孤立フォルダで、SoundComponent から参照不能。新音源は必ず `audio/<name>.wav`（`audio/` 直下）に置く |
-| **手動で `soundAsset.ingestionId` / `packageOrRemoteId` / `targetId` を書く** | MHS の `audioSource` setter に任せれば自動でバインドされる。手動編集は MHS 内部 ID と不整合を起こすリスク |
-| **新規ファイル名に `_ogg` 接尾辞を付ける** | レガシー命名なので継承不要。シンプルな `<name>.wav` で OK |
-| ユーザーに旧エディタでの手作業を依頼する | typo silent failure。Step 5 native tool 自動化を必ず使用 |
-| 連続発火 SFX（フリップ・ジャンプ・コイン）を 1 秒以上で生成 | 複数発火でカオス。prompt に `"extremely short"` `"X seconds maximum"` を含め、`duration: 0.4` 以下指定 |
-| `duration` パラメータ省略 | prompt の秒数指定だけでは保証されない。SFX は必須 |
-| ファイル名を `camelCase` / `PascalCase` | 既存は snake_case |
-| `audio/sub_dir/foo.wav` のようにサブディレクトリ作成 | AudioManager は `Audio` 親直下の子エンティティしか発見しない |
-| `lname.includes('flip')` を `lname.includes('doubleflip')` より先に置く | `doubleflip` が `flipComp` にバインドされる silent failure。**派生語を基本語より先に判定** |
-| BGM を `generate_sfx_audio` で生成 | ループしない。必ず `generate_ambient_audio` + `loop=true` |
-| TTS で `wit*` 以外のボイス | 動作しない |
-| `wav` 以外（mp3, ogg）を直接保存 | MHS の入力は `.wav` 前提（`audioSource` setter が wav パスを期待） |
-| BGM 再生中に直接 `comp.play()` を呼ぶ | `switchBGM()` 経由でクロスフェード+切替させる |
+| **Write a new sound source under `audio/origin/`** | ⚠ **Directly causes silent failure** (real case on 2026-05-24 11:53). `audio/origin/` is an isolated folder, unreachable from SoundComponent. Always place new sources at `audio/<name>.wav` (directly under `audio/`) |
+| **Manually write `soundAsset.ingestionId` / `packageOrRemoteId` / `targetId`** | Delegate to the MHS `audioSource` setter for automatic binding. Manual edits risk inconsistency with MHS's internal IDs |
+| **Adding the `_ogg` suffix to a new file name** | Legacy naming, no need to inherit. Plain `<name>.wav` is fine |
+| Delegating manual work in the legacy editor to the user | Typo silent failure. Always use Step 5 native-tool automation |
+| Generating continuous-firing SFX (flip / jump / coin) at 1+ seconds | Causes chaos on multiple firings. Include `"extremely short"` / `"X seconds maximum"` in the prompt and specify `duration: 0.4` or less |
+| Omitting the `duration` parameter | The seconds specified in the prompt alone is not guaranteed. Required for SFX |
+| Using `camelCase` / `PascalCase` for file names | Existing files use snake_case |
+| Creating a subdirectory like `audio/sub_dir/foo.wav` | AudioManager only discovers child entities directly under `Audio` |
+| Putting `lname.includes('flip')` before `lname.includes('doubleflip')` | `doubleflip` binds to `flipComp`, a silent failure. **Judge the derived word before the base word** |
+| Generating BGM with `generate_sfx_audio` | Will not loop. Always use `generate_ambient_audio` + `loop=true` |
+| Using a voice other than `wit*` for TTS | Does not work |
+| Saving anything other than `wav` (mp3, ogg) directly | MHS input assumes `.wav` (the `audioSource` setter expects a wav path) |
+| Calling `comp.play()` directly while a BGM is playing | Go through `switchBGM()` for crossfade + switch |
 
 ---
 
-## トラブルシューティング
+## Troubleshooting
 
-| 症状 | 原因 | 対処 |
+| Symptom | Cause | Fix |
 |---|---|---|
-| **音は生成されたが旧音が鳴り続ける（その 1）** (2026-05-24 11:53 実例) | 新 wav を `audio/origin/<name>.wav` に置いた | 新 wav を `audio/<name>.wav`（`audio/` 直下）に置き直して再実行 |
-| **音は生成されたが旧音が鳴り続ける（その 2）** (2026-05-24 12:20 実例) | wav は正しい場所だが `audioSource` setter を呼んでいない | Step 5 の `bulk_set_entity_component_properties` で `SoundComponent.audioSource: "audio/<name>.wav"` を実行 |
-| 連続発火 SFX が 5〜10 秒鳴り続ける | prompt 秒数指定だけ守られない / `duration` 未指定 | `"extremely short"` `"single instant burst"` `"X seconds maximum"` + `duration: 0.4` 指定 |
-| 新規 SoundComponent 追加したが音が出ない（`comp=false` ログ） | エンティティ名 typo / 名前マッチ判定文字列と不一致 | `find_entity` で名前確認、`lname.includes(...)` のキーワードと一致するか確認 |
-| 他の音と取り違えて再生される | 名前マッチが部分一致で先に既存音にあたる（例: `BigJumpSe` が `jump` で `jumpComp` にバインド） | より具体的な判定（`bigjump`）を先頭に移す |
-| TTS が無音 | `wit*` 以外のボイス指定 | `list_available_voices` で `wit*` 取得 |
-| BGM が途切れる | `generate_sfx_audio` で生成 / `loop=false` | `generate_ambient_audio` で再生成 + space.hstf の `loop=true` 設定 |
-| BGM が二重再生 | `switchBGM` 経由していない | `playXxxBGM()` 経由（`switchBGM` がフェードアウト+切替担当） |
+| **Sound was generated but the old sound keeps playing (case 1)** (real case on 2026-05-24 11:53) | Placed the new wav at `audio/origin/<name>.wav` | Re-place the new wav at `audio/<name>.wav` (directly under `audio/`) and re-run |
+| **Sound was generated but the old sound keeps playing (case 2)** (real case on 2026-05-24 12:20) | wav is in the right place but the `audioSource` setter was not called | Run Step 5's `bulk_set_entity_component_properties` with `SoundComponent.audioSource: "audio/<name>.wav"` |
+| Continuous-firing SFX plays for 5–10 seconds | The prompt-only seconds specification is not honored / `duration` not set | Include `"extremely short"` / `"single instant burst"` / `"X seconds maximum"` and specify `duration: 0.4` |
+| Added a new SoundComponent but no sound plays (`comp=false` log) | Entity name typo / mismatch with the name-match string | Verify the name with `find_entity`, confirm it matches the keyword in `lname.includes(...)` |
+| The wrong sound plays | The name-match substring hits an existing sound first (e.g. `BigJumpSe` matches `jump` and binds to `jumpComp`) | Move a more specific check (`bigjump`) earlier |
+| TTS is silent | A voice other than `wit*` is specified | Use `list_available_voices` to obtain a `wit*` voice |
+| BGM cuts off | Generated with `generate_sfx_audio` / `loop=false` | Regenerate with `generate_ambient_audio` + set `loop=true` in space.hstf |
+| BGM plays twice | Did not go through `switchBGM` | Go through `playXxxBGM()` (which delegates fade-out + switch to `switchBGM`) |
 
 ---
 
-## mole3 との比較
+## Comparison with mole3
 
-| 項目 | mole3 | FlipGravity |
+| Item | mole3 | FlipGravity |
 |---|---|---|
-| 既存 artifact 命名 | `audio/<name>.ogg` | `audio/<name>_ogg.ogg`（レガシー） |
-| 新規 wav 配置 | `audio/<name>.wav` | `audio/<name>.wav`（`_ogg` 不要） |
-| `audioSource` setter 利用 | ✓ | ✓ (3.0.0 から) |
-| ingestionId 手動編集 | 不要 | 不要 (3.0.0 から) |
-| SoundComponent 名前発見方式 | 同じ | 同じ |
+| Existing artifact naming | `audio/<name>.ogg` | `audio/<name>_ogg.ogg` (legacy) |
+| New wav placement | `audio/<name>.wav` | `audio/<name>.wav` (no `_ogg`) |
+| Uses the `audioSource` setter | ✓ | ✓ (since 3.0.0) |
+| Manual ingestionId edits | Not needed | Not needed (since 3.0.0) |
+| SoundComponent name-discovery method | Same | Same |
 
-**v3.0.0 で mole3 と同じ workflow に統合**。差し替え時の特殊処理（ingestionId 手動書き換え等）は廃止し、`audioSource` setter による MHS 自動バインドに統一した。
+**In v3.0.0, integrated with the mole3 workflow**. The special-case processing for replacement (manual ingestionId rewrite, etc.) is removed and unified onto MHS auto-binding via the `audioSource` setter.
 
 ---
 
-## 関連リソース
+## Related resources
 
-- `Scripts/AudioManager.ts` — 実装本体（`initialize()` 直上に AI-NOTE で手順記載）
-- `Scripts/FlipGravity.ts` — ゲームロジックと配線フック
-- `Docs/PROJECT_SUMMARY.md` — Known Constraints セクションに silent failure 警告
-- `mhs-audio-setup` スキル — `space.hstf` 直接編集による Step 5 自動化
-- 公式組み込みスキル `generating-audio` / `generating-tts-audio` — ネイティブツール提供元
-- `C:\Users\umezy\StudioProjects\mole3\Assistant\skills\generating-mole-audio\generating-mole-audio.md` — 参考にした mole3 のスキル
+- `Scripts/AudioManager.ts` — the implementation (procedure noted in an AI-NOTE directly above `initialize()`)
+- `Scripts/FlipGravity.ts` — game logic and wiring hooks
+- `Docs/PROJECT_SUMMARY.md` — silent-failure warning in the Known Constraints section
+- `mhs-audio-setup` skill — Step 5 automation via direct editing of `space.hstf`
+- Official built-in skills `generating-audio` / `generating-tts-audio` — providers of the native tools
+- `C:\Users\umezy\StudioProjects\mole3\Assistant\skills\generating-mole-audio\generating-mole-audio.md` — the mole3 skill used as a reference
