@@ -1,153 +1,128 @@
 ---
 name: sprites
-summary: How to generate and process 2D sprite images using image generation and transformation tools
+summary: >-
+  Always-on guide for generating and installing ordinary 2D sprite images
+  (enemies, props, icons, logos, backgrounds). Not for the FlipGravity player
+  atlas — that is owned by customizing-player-sprites (3×3 GRID + JSON).
 include: always
 agents: [global]
 ---
 
 # Sprite Generation and Processing
 
-**⚠️ CRITICAL: Sprites should be the DEFAULT for nearly all visual game elements.** Generated sprite images look significantly better than procedural vector graphics or plain text. You should generate sprites for:
+## Role of this skill
 
-- **Characters** — Player characters, enemies, NPCs, bosses
-- **Game objects** — Collectibles, obstacles, projectiles, power-ups
-- **Backgrounds** — Environments, terrain, sky, ground
-- **Logos and titles** — Game title, "Game Over", "You Win" graphics
-- **HUD labels** — Stylized labels like "SCORE", "TIME LEFT", "HEALTH" (the label image, not the dynamic number)
-- **Icons** — Hearts, stars, coins, arrows, and any symbolic element
+This skill teaches the **default pipeline for ordinary single-frame sprites**.
 
-**The first step when planning any 2D game should be identifying which sprite assets need to be generated.**
+| In scope | Out of scope |
+|---|---|
+| Enemies, NPCs, bosses (static pose) | **Player atlas** `images/player_spritesheet.png` |
+| Coins, obstacles, projectiles, power-ups | Player `player_spritesheet.json` / multi-frame player sheet |
+| Backgrounds, logos, title art, HUD label art | Interactive play-area boundaries (use path graphics) |
+| Icons (hearts, stars, arrows, buttons art) | Dynamic numbers / tutorial text |
 
-Exceptions where sprites are NOT needed:
-- Dynamic numeric values (actual score number, timer countdown) — use `drawText()` or XAML
-- Gameplay instructions or tutorial text — use standard text
-- Particle effects — simple vector primitives are fine
-- **Interactive boundaries** — containers, play areas, or any element where collision/interaction boundaries must exactly match visual boundaries (e.g., a Tetris well, puzzle board edges, goal zones). Use path graphics instead to ensure pixel-perfect alignment between what the player sees and what the game logic uses.
-- When the user explicitly requests procedural/path-based art
+**First step of any 2D visual task:** list which ordinary sprites to generate.  
+**Exception:** if the task changes the **player look / walk / jump / air frames**, stop using this skill’s pipeline and follow **`customizing-player-sprites`** instead.
 
-### Why Use Path Graphics for Interactive Boundaries
+## FlipGravity player atlas — HARD redirect
 
-Sprites are raster images that may have anti-aliased edges, transparency variations, or slight visual padding. When you use a sprite for something like a game container or boundary wall, mismatches can occur:
+Triggers (any of these):
 
-- The visual edge may not align exactly with the collision boundary
-- Players may see gaps or overlaps between the sprite and game elements
-- Scaling or positioning may introduce sub-pixel discrepancies
+- 替换/更换玩家角色、主角形象、男孩/女孩/魔法师/宇航员…
+- `player_spritesheet` / `images/player_spritesheet.png` / `player_spritesheet.json`
+- 玩家走路动作、jump/air 帧、角色图集背景/棋盘格
 
-For any element where **the visual boundary IS the interactive boundary**, draw it procedurally with path graphics:
+Then:
+
+1. **Do not** generate a generic sprite sheet with this skill.
+2. **Do not** overwrite `images/player_spritesheet.png` with a single static character, an 8×1 strip, or a contact sheet of the wrong order.
+3. Follow **`customizing-player-sprites`** end-to-end  
+   (temp path → flat neutral key bg → `remove_image_background` →  
+   `understand_image` QA → install PNG **and** sync `images/player_spritesheet.json`).
+4. Layout **must** be **3×3 GRID**, ROW_MAJOR:  
+   `jump=0`, `walk=1..6`, `air=7`, cell 8 empty.  
+   Match `schemaVersion: "0.2"` JSON (ai-template sheet is a **schema-shape reference only** —
+   its `idle` frame name/pose is **not** authoritative).
+5. Cell 0 must be a **jump pose with both feet off the ground**, never standing/idle.
+6. Sheet width and height must be **divisible by 3**, and every cell must keep a
+   **≥10% transparent dead zone** so slicing never bleeds neighbour cells
+   (runtime also insets the viewbox by 3%).
+7. If that skill body is missing, `switch_skills` add `customizing-player-sprites` before any `generate_image*`.
+
+This skill’s own prompt rule (“static sprites only / no animated sheets”) does **not** apply to that dedicated player-atlas skill.
+
+## Prefer sprites for visuals
+
+Sprites beat plain vectors/text for almost all art:
+
+- Characters (non-player), enemies, NPCs, bosses  
+- Collectibles, obstacles, projectiles, power-ups  
+- Backgrounds, terrain, sky  
+- Logos, titles, stylized HUD labels (the word art, not the live number)  
+- Icons and symbolic UI art  
+
+Do **not** use sprites for:
+
+- Live score / timer numbers → `drawText()` or XAML  
+- Long tutorial / instruction copy → text  
+- Particles → simple vectors OK  
+- **Interactive boundaries** (wells, boards, goal zones whose hitbox must match the drawing) → path graphics  
+- When the user explicitly wants procedural art  
+
+### Why path graphics for interactive boundaries
+
+Raster sprites have soft edges and padding. If the drawn edge must equal the collision edge, draw with paths:
 
 ```typescript
-// CORRECT: Draw a Tetris-style game well with path graphics
-// The visual boundary exactly matches the logical boundary
+// CORRECT — visual edge == logical edge
 private drawGameWell(ctx: DrawingContext2D): void {
-  const wellLeft = this.kWellX;
-  const wellTop = this.kWellY;
-  const wellWidth = this.kCols * this.kCellSize;
-  const wellHeight = this.kRows * this.kCellSize;
-
   ctx.beginPath();
-  ctx.rect(wellLeft, wellTop, wellWidth, wellHeight);
+  ctx.rect(this.kWellX, this.kWellY, this.kCols * this.kCellSize, this.kRows * this.kCellSize);
   ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = 2;
   ctx.stroke();
 }
-
-// WRONG: Using a sprite for the game well
-// The sprite's visual edges may not align with kWellX, kWellY, etc.
-// ctx.drawImage(this.wellSprite, x, y);  // Don't do this!
 ```
 
-Use sprites for characters, items, and decorative backgrounds. Use path graphics for play areas, containers, and collision boundaries.
+## Tools
 
-You have three tools available for creating sprite assets directly:
+| Tool | Purpose |
+|---|---|
+| `generate_image` / `generate_image_bulk` | Create art on a **flat solid** background |
+| `remove_image_background` | Real transparent PNG (required) |
+| `crop_image_to_content` | Trim empty margins |
+| `understand_image` | Optional QA for odd results |
+| `copy_local_file` | Install into `images/` (or project asset folder) |
 
-| Tool | Purpose | Batch Support |
-|------|---------|---------------|
-| `generate_image_bulk` | Generate multiple images in parallel from prompt variations | ✅ Multiple images per call |
-| `remove_image_background` | Remove backgrounds from images, producing transparent PNGs | ✅ Multiple images per call |
-| `crop_image_to_content` | Crop images to visible content bounds, trimming transparent margins | ✅ Multiple images per call |
+Prefer batch calls when generating/processing many assets.
 
-## Sprite Creation Workflow
+## Pipeline (ordinary sprites only)
 
-Follow this pipeline for every sprite you create:
+1. **Generate** to a temp path under `generatedImages/`.  
+   Prompt: solid flat background (white or high-contrast).  
+   **Forbidden in prompt:** `transparent`, `checkerboard`, `no background`.
+2. **`remove_image_background`** on every generated file.
+3. **`crop_image_to_content`** when margins matter.
+4. **Copy + rename** into the game asset folder (`images/…`), delete temp originals.
+5. **`premultiplyAlpha: true`** in the matching `.assetmeta`.
 
-1. **Generate images** — Use `generate_image_bulk` with descriptive prompts. Always request images on a **solid color background** (white or a contrasting flat color). The image generation model cannot produce transparent backgrounds directly. You can generate multiple images in a single call.  Do NOT tell generate_image_bulk that you are working on sprites or that you want transparency, as it will try to do it itself and produce poor results.
-2. **Remove backgrounds** — Use `remove_image_background` on the generated images to produce transparent PNGs. You can process multiple images in a single call.
-3. **Crop to content** — Use `crop_image_to_content` on the transparent images to trim excess transparent margins so the visible sprite touches all four edges. You can process multiple images in a single call.
-4. **Copy, rename, and clean up** — Copy each processed sprite from the `generatedImages/` folder into the game package's asset folder (e.g., `sprites/` or `images/`) with a clear, descriptive filename, then **delete the original files** from `generatedImages/`. The generated filenames contain hashes and are not human-readable. Use names that match what the sprite represents, e.g., `player.png`, `enemy_slime.png`, `background_forest.png`, `logo_game_title.png`, `label_score.png`.
-5. **Set Premultiply Alpha** — **CRITICAL: You MUST do this step or transparency will be broken.** After copying each sprite to the assets folder, modify its `.assetmeta` file to enable premultiplied alpha. See the detailed instructions below.
+Do not skip steps 2 or 5.
 
-⚠️ **IMPORTANT:** All three tools support batch processing — you can pass multiple images in a single call for maximum efficiency.
+## Premultiply Alpha
 
-## ⚠️ CRITICAL: Setting Premultiply Alpha on Sprite Textures
+After install, open `*.png.assetmeta` and set `"premultiplyAlpha": true`.
 
-**Every sprite texture with transparency MUST have Premultiply Alpha enabled, or the sprite will render with ugly black/white fringing around edges.**
+## Prompt rules (ordinary sprites)
 
-After copying a sprite to the assets folder (e.g., `sprites/player.png`), the engine creates a corresponding `.assetmeta` file (e.g., `sprites/player.png.assetmeta`). You MUST modify this file to set `premultiplyAlpha` to `true`.
+- **Static single image** per asset — do not invent multi-frame animation sheets here.
+- Be specific (style, colors, facing, silhouette).
+- Always include a **flat solid background** color.
+- Generate all variants first, then run background removal in batch.
 
-### How to Set Premultiply Alpha
+## Example (enemy set)
 
-1. **Read the `.assetmeta` file** for the sprite (e.g., `sprites/player.png.assetmeta`)
-2. **Find and replace** `"premultiplyAlpha": false` with `"premultiplyAlpha": true`
-3. **Repeat for every sprite** that has transparency
-
-### Example `.assetmeta` Structure
-
-The relevant section is inside `textureSettings`:
-
-```json
-{
-    "class": "horizon::AssetMetadata",
-    "data": {
-        "assetBuilderSettings": [{
-            "class": "horizon::renderer::tool::TextureAssetBuilderSettings",
-            "data": {
-                "textureSettings": {
-                    "class": "horizon::renderer::tool::TextureAssetBuilderTextureSettings",
-                    "data": {
-                        "premultiplyAlpha": true,  // <-- MUST be true for transparency
-                        ...
-                    }
-                }
-            }
-        }]
-    }
-}
-```
-
-### Batch Processing Tip
-
-After copying all sprites to the assets folder, you can update all `.assetmeta` files in a batch by reading each one and replacing `"premultiplyAlpha": false` with `"premultiplyAlpha": true`.
-
-**DO NOT SKIP THIS STEP.** If you forget to set premultiply alpha, the user will see broken transparency with visible fringing around sprite edges.
-
-## File Handling
-
-The transformation tools (`remove_image_background`, `crop_image_to_content`) overwrite the input file in place with the processed result. This means:
-
-- If `generate_image_bulk` produces `generatedImages/cute_slime_enemy_1234.png`, after background removal the same path contains the transparent version, and after cropping the same path contains the final cropped sprite.
-- **No manual cleanup is needed.** Each transformation step overwrites the previous file, so after the full pipeline the project contains only the final processed sprites.
-- The final file paths are the same as the originally generated ones, just with the content progressively transformed.
-
-## Prompt Guidelines
-
-- Generate **static sprites only** — do not attempt animated sprite sheets.
-- Use descriptive, specific prompts (e.g., "a cute pixel-art slime enemy with green body, white eyes, front-facing, on a solid white background").
-- Always specify **"on a solid white background"** (or another flat color) in the prompt.
-- Generate all requested images before processing them through the pipeline.
-
-## Example
-
-To create a set of enemy sprites for a 2D game:
-
-1. Call `generate_image_bulk` with variations like:
-   - "a cute pixel-art slime enemy with green body, front-facing, on a solid white background"
-   - "a pixel-art skeleton warrior with sword, side view, on a solid white background"
-   - "a pixel-art bat with purple wings spread, on a solid white background"
-2. Call `remove_image_background` on all generated images to get transparent PNGs.
-3. Call `crop_image_to_content` on all transparent images to trim the empty space.
-4. Copy and rename the processed files into your game's asset folder, then delete the originals:
-   - `generatedImages/cute_pixel_art_slime_enemy_a1b2.png` → `sprites/enemy_slime.png`
-   - `generatedImages/pixel_art_skeleton_warrior_c3d4.png` → `sprites/enemy_skeleton.png`
-   - `generatedImages/pixel_art_bat_e5f6.png` → `sprites/enemy_bat.png`
-5. **Set Premultiply Alpha** on each sprite's `.assetmeta` file by replacing `"premultiplyAlpha": false` with `"premultiplyAlpha": true`.
-6. The sprites are now ready to use in your game.
+1. `generate_image_bulk`: slime / skeleton / bat, each “on a solid white background”.
+2. `remove_image_background` on all.
+3. `crop_image_to_content` on all.
+4. Copy → `images/enemy_slime.png`, etc.; delete temps.
+5. Set `premultiplyAlpha: true` on each `.assetmeta`.
