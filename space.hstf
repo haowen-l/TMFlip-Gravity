@@ -226,7 +226,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::PhysicsBodyPlatformComponent",
-                        "version": 9,
+                        "version": 11,
                         "data": {
                             "type": "StaticCollision"
                         }
@@ -317,7 +317,7 @@
                 {
                     "data": {
                         "class": "horizon::platform_api::PhysicsBodyPlatformComponent",
-                        "version": 9,
+                        "version": 11,
                         "data": {
                             "type": "StaticCollision"
                         }

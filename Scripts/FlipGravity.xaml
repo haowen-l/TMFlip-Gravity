@@ -381,7 +381,9 @@
 
       <!-- ══════════════════════════════════════════════════
            Layer 4: Player (Border + ImageBrush + Rotate + ScaleX)
-           - 72x72 sprite (PlayerSrc = player_1 / player_air_1)
+           - 72x72。見た目は images/player_spritesheet.png のみ (PlayerVb でセル切替)
+           - レイアウト固定: 3×3 GRID (272×263) = jump / walk_1..6 / air（右下セル未使用）
+           - 旁置 images/player_spritesheet.json（换皮用 schema，运行时不读）
            - PlayerAngle: 回転アニメ (0° ⇄ 180°)
            - PlayerScaleX: gravityDir と連動 (1=床, -1=天井)。Rotate(180°)*ScaleX(-1)=ScaleY(-1) で
              天井でも左右の向きを維持。フリップ押下の瞬間に scaleX が snap する
@@ -391,7 +393,8 @@
               Opacity="{Binding Path=PlayerOp, FallbackValue=0}"
               Canvas.Left="80" Canvas.Top="{Binding Path=PlayerTop, FallbackValue=464}">
         <Border.Background>
-          <ImageBrush ImageSource="{Binding Path=PlayerSrc}" Stretch="Uniform"/>
+          <ImageBrush ImageSource="/Root;component/images/player_spritesheet.png" Stretch="Uniform"
+                      Viewbox="{Binding Path=PlayerVb}" ViewboxUnits="RelativeToBoundingBox"/>
         </Border.Background>
         <Border.RenderTransform>
           <TransformGroup>

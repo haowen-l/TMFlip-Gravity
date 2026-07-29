@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "0.2",
+  "assetType": "SPRITE_SHEET",
+  "source": "images/player_spritesheet.png",
+  "layout": "GRID",
+  "artStyle": "CARTOON",
+  "cols": 3,
+  "rows": 3,
+  "originCorner": "TOP_LEFT",
+  "readingOrder": "ROW_MAJOR",
+  "animations": [
+    {
+      "name": "jump",
+      "frames": [
+        0
+      ],
+      "loop": 1
+    },
+    {
+      "name": "walk",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "loop": 1,
+      "fps": 8.333333333333334
+    },
+    {
+      "name": "air",
+      "frames": [
+        7
+      ],
+      "loop": 0
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 272,
+        "h": 263
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 12,
+        "w": 226,
+        "h": 251
+      },
+      "footY": 263,
+      "airborne": false
+    },
+    {
+      "index": 1,
+      "frame": {
+        "x": 272,
+        "y": 0,
+        "w": 272,
+        "h": 263
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 2,
+        "w": 217,
+        "h": 261
+      },
+      "footY": 263,
+      "airborne": false
+    },
+    {
+      "index": 2,
+      "frame": {
+        "x": 544,
+        "y": 0,
+        "w": 272,
+        "h": 263
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 2,
+        "w": 218,
+        "h": 261
+      },
+      "footY": 263,
+      "airborne": false
+    },
+    {
+      "index": 3,
+      "frame": {
+        "x": 0,
+        "y": 263,
+        "w": 272,
+        "h": 263
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 2,
+        "w": 217,
+        "h": 261
+      },
+      "footY": 526,
+      "airborne": false
+    },
+    {
+      "index": 4,
+      "frame": {
+        "x": 272,
+        "y": 263,
+        "w": 272,
+        "h": 263
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 2,
+        "w": 217,
+        "h": 261
+      },
+      "footY": 526,
+      "airborne": false
+    },
+    {
+      "index": 5,
+      "frame": {
+        "x": 544,
+        "y": 263,
+        "w": 272,
+        "h": 263
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 1,
+        "w": 217,
+        "h": 262
+      },
+      "footY": 526,
+      "airborne": false
+    },
+    {
+      "index": 6,
+      "frame": {
+        "x": 0,
+        "y": 526,
+        "w": 272,
+        "h": 263
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 0,
+        "w": 216,
+        "h": 263
+      },
+      "footY": 789,
+      "airborne": false
+    },
+    {
+      "index": 7,
+      "frame": {
+        "x": 272,
+        "y": 526,
+        "w": 272,
+        "h": 263
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 54,
+        "w": 272,
+        "h": 209
+      },
+      "footY": 789,
+      "airborne": false
+    }
+  ],
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

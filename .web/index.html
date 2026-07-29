@@ -185,8 +185,6 @@ const IMG = {
   flipBtn:      'assets/images/flip_button2.png',
   deleteBtn:    'assets/images/delete_obstacle.png',
   coin:         'assets/images/coin.png',
-  player:       'assets/images/player_1.png',
-  playerAir:    'assets/images/player_air_1.png',
   slimeRed:     'assets/images/slime_red_0.png',
   slimePurple:  'assets/images/slime_purple_0.png',
   birdBlue:     'assets/images/bird_blue_0.png',
@@ -195,13 +193,47 @@ const IMG = {
   heart1:       'assets/images/heart_1.png',
   heart2:       'assets/images/heart_2.png',
   heart3:       'assets/images/heart_3.png',
-  walk1:        'assets/images/player_walk_1.png',
-  walk3:        'assets/images/player_walk_3.png',
-  walk5:        'assets/images/player_walk_5.png',
-  walk7:        'assets/images/player_walk_7.png',
-  walk9:        'assets/images/player_walk_9.png',
-  walk11:       'assets/images/player_walk_11.png',
+  // Player look + walk: 3×3 GRID atlas — see images/player_spritesheet.json
+  // Used cells: jump=0, walk=1..6, air=7 (bottom-right unused)
+  charSheet:    'assets/images/player_spritesheet.png',
 };
+
+// Must match Scripts/character_sprites_atlas.ts / images/player_spritesheet.json
+const CHAR_SHEET_COLS = 3;
+const CHAR_SHEET_CELL_W = 272;
+const CHAR_SHEET_CELL_H = 263;
+const CHAR_SPRITE_INDEX = {
+  jump: 0,
+  walk1: 1, walk2: 2, walk3: 3, walk4: 4, walk5: 5, walk6: 6,
+  playerAir: 7,
+};
+
+// Match Scripts/character_sprites_atlas.ts CHAR_SHEET_VIEWBOX_INSET
+const CHAR_SHEET_VIEWBOX_INSET = 0.03;
+
+function sheetCell(sheetTex, index) {
+  const col = index % CHAR_SHEET_COLS;
+  const row = Math.floor(index / CHAR_SHEET_COLS);
+  const ix = Math.round(CHAR_SHEET_CELL_W * CHAR_SHEET_VIEWBOX_INSET);
+  const iy = Math.round(CHAR_SHEET_CELL_H * CHAR_SHEET_VIEWBOX_INSET);
+  return new PIXI.Texture({
+    source: sheetTex.source,
+    frame: new PIXI.Rectangle(
+      col * CHAR_SHEET_CELL_W + ix,
+      row * CHAR_SHEET_CELL_H + iy,
+      CHAR_SHEET_CELL_W - 2 * ix,
+      CHAR_SHEET_CELL_H - 2 * iy,
+    ),
+  });
+}
+
+function buildCharTextures() {
+  const sheet = tex.charSheet;
+  if (!sheet) return;
+  for (const [key, idx] of Object.entries(CHAR_SPRITE_INDEX)) {
+    tex[key] = sheetCell(sheet, idx);
+  }
+}
 
 const AUDIO = {
   titleBgm:   'assets/audio/title_bgm.mp3',
@@ -1398,9 +1430,9 @@ function syncRender() {
   let texKey;
   if (state.isFlipAir) texKey = 'playerAir';
   else if (isWalking) {
-    const walkKeys = ['walk1','walk3','walk5','walk7','walk9','walk11'];
+    const walkKeys = ['walk1','walk2','walk3','walk4','walk5','walk6'];
     texKey = walkKeys[state.walkFrameIndex];
-  } else texKey = 'player';
+  } else texKey = 'jump';
   if (tex[texKey] && playerSprite.texture !== tex[texKey]) {
     playerSprite.texture = tex[texKey];
   }
@@ -1678,6 +1710,7 @@ async function boot() {
     // 2) Images
     const progEl = document.getElementById('prog');
     await loadAllImages(p => { progEl.style.width = (p*100) + '%'; });
+    buildCharTextures();
 
     // 3) Build static visuals
     setupBg(bg0); setupBg(bg1);
@@ -1690,7 +1723,7 @@ async function boot() {
     floor0.x = 0; floor1.x = CANVAS_W;
     layerGround.addChild(ceiling0, ceiling1, floor0, floor1);
 
-    playerSprite.texture = tex.player;
+    playerSprite.texture = tex.jump;
     playerSprite.x = PLAYER_X; playerSprite.y = PLAYER_Y_ON_FLOOR;
     layerPlayer.addChild(playerSprite);
 

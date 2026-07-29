@@ -58,19 +58,42 @@ For details, see the [bg-aspect-fit skill](../Assistant/skills/bg-aspect-fit/bg-
 
 ---
 
-## Player sprite
+## Player sprite atlas (single-file swap)
 
 | Asset | Resolution / purpose |
 |---|---|
-| `images/player_1.png` | Grounded (neutral pose) |
-| `images/player_air_1.png` | Airborne pose |
-| `images/player_walk_1.png`–`player_walk_12.png` | 12-frame running animation |
-| `images/walk_1.png`–`walk_6.png` | (legacy) old 6-frame running animation |
+| `images/player_spritesheet.png` | **唯一**プレイヤー図集。**3×3 GRID**，单元格 272×263 → 整图 816×789 |
+| `images/player_spritesheet.json` | 换皮 schema（`schemaVersion: "0.2"`；运行时不读；必须与 PNG 同目录） |
+| `Scripts/character_sprites_atlas.ts` | セル索引と `PlayerVb` 用 Viewbox 文字列 |
+| `tools/pack_character_sprites.py` | ソースセルから再パック / 校验用ツール |
+| `tools/verify_player_sheet.py` | 切图安全边距校验（`--fix` で余白を自動補正） |
+| `tools/key_out_background.py` | 确定性色键抠底（`--self-test` 验 KEY 选色） |
+
+**Atlas layout（3×3，ROW_MAJOR，左上原点）**:
+
+| index | 0 | 1 | 2 |
+|---|---|---|---|
+| row0 | **jump** | walk_1 | walk_2 |
+| row1 | walk_3 | walk_4 | walk_5 |
+| row2 | walk_6 | **air** | *(unused)* |
+
+**JSON animations**（必须与图一致）:
+
+- `jump` → `[0]`
+- `walk` → `[1,2,3,4,5,6]`（fps ≈ 8.33）
+- `air` → `[7]`
+
+**换角只需换这一张图 + 同步 JSON**：保持 3×3 / 等格 / 朝右 / 透明底，覆盖 `images/player_spritesheet.png`，并保持旁置 `player_spritesheet.json` 的 `schemaVersion`、`cols/rows`、`animations`、`frames` 与图一致。不要再引入分散的 `player_*.png`（除非走 packer 重建）。
 
 **Replacement rules**:
-- The travel direction is **to the right** (the character faces right while running). Always specify the travel direction when generating a new character.
-- A transparent PNG (background transparent) is required. A single illustration (with a frame, opaque background) is NG.
-- If you change `PLAYER_SIZE = 72`, manually sync the player Border in the XAML (Width/Height/Margin/RotateTransform).
+- Travel direction **to the right**. Transparent PNG cells required.
+- Keep `premultiplyAlpha: true` on the atlas `.assetmeta`.
+- **Order is fixed** by the JSON template (ai-template FlipGravity sheet).
+- **Registration**: equal cells; same visual scale; torso on cell midline; walk feet share one baseline within their cells; jump/air stay centered; no limb cross into neighbor cells; cell 8 may stay empty.
+- **Cell 0 = jump pose**（双脚离地），非站立/idle。外部 ai-template 里的 `idle` 只是 schema 形状参考。
+- **Slice safety**: 宽高必须被 3 整除；每格四边留 **≥10%（≈27px）完全透明死区**，帽尖不贴顶、脚底不贴底，air 帧不得左右贴边。运行时 Viewbox 另有 3% 内缩（`CHAR_SHEET_VIEWBOX_INSET`）作保险。用 `python tools/verify_player_sheet.py` 校验。
+- Regenerate on **one flat key colour, near-white `#F2F2F2`** + thick closed near-black outline, then remove the background. **Never key on near-black** — it collides with the mandated outline and eats it. Deterministic alternative: `python tools/key_out_background.py <sheet> --report`.
+- If you change `PLAYER_SIZE = 72`, sync the player Border in XAML (Width/Height/Margin/RotateTransform).
 
 ---
 

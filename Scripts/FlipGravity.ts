@@ -39,6 +39,7 @@ import {
 } from 'meta/worlds';
 
 import { GameAudio } from './AudioManager';
+import { CHAR_VB, CHAR_WALK_VB } from './character_sprites_atlas';
 
 import {
   CANVAS_W,
@@ -156,21 +157,10 @@ const TEX_SLIME_RED    = new TextureAsset('@images/slime_red_0.png');
 const TEX_SLIME_PURPLE = new TextureAsset('@images/slime_purple_0.png');
 const TEX_BIRD_BLUE    = new TextureAsset('@images/bird_blue_0.png');
 const TEX_STEP_OBSTACLE = new TextureAsset('@images/step_obstacle_0.png');
-const TEX_PLAYER     = new TextureAsset('@images/player_1.png');
-const TEX_PLAYER_AIR = new TextureAsset('@images/player_air_1.png');
 
-// 接地移動時の歩行アニメ (player_walk_{1,3,5,7,9,11} の奇数6枚を WALK_FRAME_DUR ごとに順次切替)
-const TEX_PLAYER_WALK_1  = new TextureAsset('@images/player_walk_1.png');
-const TEX_PLAYER_WALK_3  = new TextureAsset('@images/player_walk_3.png');
-const TEX_PLAYER_WALK_5  = new TextureAsset('@images/player_walk_5.png');
-const TEX_PLAYER_WALK_7  = new TextureAsset('@images/player_walk_7.png');
-const TEX_PLAYER_WALK_9  = new TextureAsset('@images/player_walk_9.png');
-const TEX_PLAYER_WALK_11 = new TextureAsset('@images/player_walk_11.png');
-const PLAYER_WALK_TEX: TextureAsset[] = [
-  TEX_PLAYER_WALK_1, TEX_PLAYER_WALK_3, TEX_PLAYER_WALK_5,
-  TEX_PLAYER_WALK_7, TEX_PLAYER_WALK_9, TEX_PLAYER_WALK_11,
-];
-const WALK_FRAME_DUR_BASE = 0.12; // 秒/frame (Lv0 基準)。6枚で周期0.72秒を維持。スクロール速度が上がるほど比例で短縮
+// プレイヤー見た目・歩行は images/player_spritesheet.png 1枚のみ（旁置 player_spritesheet.json 供换皮；3×3 GRID）。
+// 差し替えはこの図集を同じレイアウト (3×3 GRID + player_spritesheet.json) で置き換えるだけで完了。
+const WALK_FRAME_DUR_BASE = 0.12; // 秒/frame (Lv0 基準)。walk_1..6 で周期 0.72 秒。スクロール速度が上がるほど比例で短縮
 
 // 残基ハート (0〜3 を index で切替、heart_0 = 空、heart_3 = 満タン)
 const TEX_HEART_0 = new TextureAsset('@images/heart_0.png');
@@ -276,7 +266,8 @@ class FlipGravityVM extends UiViewModel {
   @property() PlayerAngle: number = 0;
   @property() PlayerScaleX: number = 1;
   @property() PlayerColor: string = '#FF00FFFF';
-  @property() PlayerSrc: Maybe<TextureAsset> = null;
+  /** player_spritesheet.png 上の相対 Viewbox "x,y,w,h"（3×3 GRID） */
+  @property() PlayerVb: string = CHAR_VB.jump;
 
   // ── Background parallax ──
   @property() Bg0L: number = 0;
@@ -1001,7 +992,7 @@ export class FlipGravity extends Component {
       this.walkTimer += dt;
       while (this.walkTimer >= frameDur) {
         this.walkTimer -= frameDur;
-        this.walkFrameIndex = (this.walkFrameIndex + 1) % PLAYER_WALK_TEX.length;
+        this.walkFrameIndex = (this.walkFrameIndex + 1) % CHAR_WALK_VB.length;
       }
     } else {
       this.walkTimer = 0;
@@ -1606,14 +1597,14 @@ export class FlipGravity extends Component {
     // 180° 回転で発生する左右反転を ScaleX=-1 で打ち消し、ScaleY(-1) 相当にする
     // (gravityDir と連動してフリップ押下の瞬間に snap — 回転アニメで視覚的に馴染ませる)
     this.viewModel.PlayerScaleX = this.gravityDir === 1 ? 1 : -1;
-    // 接地 & 走行中 (playing state) は player_walk_1〜12 を循環、空中フリップ中は AIR、それ以外は静止 player_1
+    // 接地走行中は walk_1..6、空中フリップ中は air、それ以外は jump（JSON animations）
     const isWalking = this.state === 'playing' && this.isGrounded && !this.isFlipAir;
     if (this.isFlipAir) {
-      this.viewModel.PlayerSrc = TEX_PLAYER_AIR;
+      this.viewModel.PlayerVb = CHAR_VB.air;
     } else if (isWalking) {
-      this.viewModel.PlayerSrc = PLAYER_WALK_TEX[this.walkFrameIndex];
+      this.viewModel.PlayerVb = CHAR_WALK_VB[this.walkFrameIndex];
     } else {
-      this.viewModel.PlayerSrc = TEX_PLAYER;
+      this.viewModel.PlayerVb = CHAR_VB.jump;
     }
 
     // Background parallax
